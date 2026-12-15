@@ -1,0 +1,109 @@
+/* ============================================================
+   ACERVO · mesa em perspectiva estilo Hearthstone (Agente 1/5)
+   A CAIXA inclina (fundo, moldura, pergaminho, ornamentos);
+   cartas, herói, botões e textos contra-inclinam e ficam
+   frontais e legíveis, como os lacaios em pé do HS.
+   Técnica: perspective no palco + rotateX na #mesa +
+   `rotate: x` (propriedade independente) nos elementos
+   verticais — não briga com transform de hover/animação/leque.
+   ============================================================ */
+
+#tela-jogo{
+  perspective:1500px;
+  perspective-origin:50% 34%;
+}
+
+/* Parede/fundo da sala atrás da caixa: vinheta alta, horizonte
+   atrás do lado da IA — profundidade sem tocar no layout. */
+#tela-jogo::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(72% 42% at 50% 0%,rgba(255,196,96,.16),transparent 62%),
+    linear-gradient(180deg,rgba(10,5,1,.66),transparent 30%,transparent 74%,rgba(0,0,0,.72));
+}
+
+#tela-jogo #mesa{
+  --inclinacao:7.5deg;
+  transform:rotateX(var(--inclinacao)) scale(.968);
+  transform-origin:50% 60%;
+  transform-style:preserve-3d;
+  /* Borda frontal da caixa: espessura da mesa virada pra câmera */
+  box-shadow:
+    inset 0 0 0 2px rgba(255,238,190,.72),
+    inset 0 0 0 5px rgba(58,38,12,.92),
+    inset 0 0 0 7px rgba(201,162,39,.55),
+    inset 0 22px 44px rgba(84,52,14,.42),
+    inset 0 -26px 48px rgba(84,52,14,.46),
+    0 14px 0 -2px #241605,
+    0 22px 0 -4px #170e04,
+    0 52px 84px rgba(0,0,0,.9),
+    0 12px 26px rgba(0,0,0,.72)!important;
+}
+
+/* Cadeia 3D até os elementos verticais (sem isso o navegador
+   achata e a contra-inclinação vira só um giro no plano). */
+#tela-jogo #mesa .lado,
+#tela-jogo #mesa .campo,
+#tela-jogo #mesa .hs-esq,
+#tela-jogo #mesa .hs-meio,
+#tela-jogo #mesa .hs-dir,
+#tela-jogo #mesa .hs-centro,
+#tela-jogo #mesa .zona,
+#tela-jogo #mesa .fileira,
+#tela-jogo #mesa #acoes,
+#tela-jogo #mesa .mao-wrap,
+#tela-jogo #mesa #mao{
+  transform-style:preserve-3d;
+}
+
+/* Elementos em pé sobre a mesa inclinada: frontais pra câmera.
+   `rotate: x` soma com o transform existente (leque, hover,
+   animações) em vez de substituí-lo. */
+#tela-jogo #mesa .carta,
+#tela-jogo #mesa .vazio,
+#tela-jogo #mesa .hs-heroi,
+#tela-jogo #mesa .hs-retrato,
+#tela-jogo #mesa .pilha,
+#tela-jogo #mesa .fonte,
+#tela-jogo #mesa .trilha,
+#tela-jogo #mesa .zona-fontes,
+#tela-jogo #mesa #botoes .btn,
+#tela-jogo #mesa #recado{
+  rotate:x calc(var(--inclinacao) * -1);
+  transform-origin:50% 100%;
+}
+
+/* Profundidade por fileira: lado da IA (fundo) um pouco menor e
+   mais frio; teu lado (frente) maior e quente — leitura HS. */
+#tela-jogo #lado-ia .campo{filter:saturate(.88) brightness(.96)}
+#tela-jogo #lado-voce .campo{filter:saturate(1.04) brightness(1.02)}
+
+/* Faixa central como viga na dobra da mesa: sombra embaixo dela
+   separa os dois planos do tabuleiro. */
+#tela-jogo #acoes{
+  box-shadow:0 14px 24px rgba(43,30,12,.5),0 -8px 18px rgba(43,30,12,.34)!important;
+}
+
+/* Mão mais perto da câmera: leque frontal, sombra longa pra trás */
+#tela-jogo .mao-wrap{transform:translateZ(26px)}
+#tela-jogo #mao .carta{
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.5)) drop-shadow(0 26px 24px rgba(0,0,0,.55))!important;
+}
+
+/* Notebook de altura curta: inclinação menor pra não comer tela */
+@media(max-height:820px) and (min-width:768px){
+  #tela-jogo #mesa{--inclinacao:4deg;transform:rotateX(var(--inclinacao)) scale(.99)}
+}
+/* Celular: perspectiva sutil — legibilidade manda */
+@media(max-width:767px){
+  #tela-jogo{perspective:1100px;perspective-origin:50% 30%}
+  #tela-jogo #mesa{--inclinacao:3deg;transform:rotateX(var(--inclinacao)) scale(.995)}
+  #tela-jogo .mao-wrap{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  #tela-jogo #mesa{transform:none}
+  #tela-jogo #mesa .carta,#tela-jogo #mesa .vazio,#tela-jogo #mesa .hs-heroi,
+  #tela-jogo #mesa .hs-retrato,#tela-jogo #mesa .pilha,#tela-jogo #mesa .fonte,
+  #tela-jogo #mesa .trilha,#tela-jogo #mesa .zona-fontes,
+  #tela-jogo #mesa #botoes .btn,#tela-jogo #mesa #recado{rotate:none}
+}

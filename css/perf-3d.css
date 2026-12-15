@@ -1,0 +1,84 @@
+/* Acervo — performance/responsivo do 3D (Agente 4/5). Camada por último.
+   Regra: 3D bonito onde cabe, leve onde não cabe, NUNCA sobre a mesa.
+   Níveis vêm de js/perf-3d.js: html[data-qualidade] + body.qualidade-*. */
+
+/* contenção: zona 3D não vaza pra vizinha nem cria scroll */
+html,body{overflow-x:clip}
+#mesa,#tela-jogo .campo,#tela-jogo .hs-esq,#tela-jogo .hs-meio,#tela-jogo .hs-dir{
+  min-width:0;max-width:100%}
+#efeitos-fundo,#efeitos-ativacao{pointer-events:none!important}
+canvas[data-3d],.modelo-3d,.cena-3d{
+  display:block;max-width:100%;max-height:100%;
+  contain:layout paint size; /* repaint do 3D não repinta a mesa */
+}
+/* objetos 3D da mesa: camada decorativa, nunca captura toque */
+#mesa3d{pointer-events:none!important}
+body.qualidade-baixa #mesa3d,body.qualidade-minima #mesa3d{display:none!important}
+/* props GLB (relógio/lanterna/busto): leves, só somem no mínimo */
+body.qualidade-minima #modelos3d-props{display:none!important}
+#modelos3d-props{pointer-events:none!important}
+/* will-change só enquanto anima: camada permanente = memória no celular */
+.carta,.campo .carta,.fontes .fonte{will-change:auto}
+.anim-pousar,.anim-carimbo-marco,.anim-fonte-acende,
+.anim-atacar,.anim-atacar-ia,.anim-evoluir,.anim-mito{will-change:transform,opacity}
+
+/* aba oculta: congela animação CSS (canvas já pausa no efeitos.js) */
+html.perf-oculto *,html.perf-oculto *::before,html.perf-oculto *::after{
+  animation-play-state:paused!important;transition:none!important}
+
+/* ---------- média: corta o caro, mantém a cara ---------- */
+body.qualidade-media #efeitos-fundo{mix-blend-mode:normal}
+body.qualidade-media .carta.jogavel::after{animation-duration:4.5s}
+
+/* ---------- baixa: sem blur/mistura/foil infinito/sombra longa ---------- */
+body.qualidade-baixa #efeitos-fundo{mix-blend-mode:normal;opacity:.45}
+body.qualidade-baixa .hist-caixa,
+body.qualidade-baixa #lateral,
+body.qualidade-baixa .anim-ativacao-carta .ativ-legenda{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.qualidade-baixa .carta.jogavel::after{animation:none;opacity:.35}
+body.qualidade-baixa .campo{transform-style:flat}
+body.qualidade-baixa #mao .carta:hover{transform:translateY(-18px) scale(1.08)!important}
+body.qualidade-baixa .anim-pousar,body.qualidade-baixa .anim-carimbo-marco,
+body.qualidade-baixa .anim-fonte-acende{filter:none}
+
+/* ---------- mínima / reduced-motion: estático e legível ---------- */
+body.qualidade-minima #efeitos-fundo{display:none!important}
+body.qualidade-minima *,body.qualidade-minima *::before,body.qualidade-minima *::after{
+  animation-duration:.01s!important;animation-iteration-count:1!important;
+  transition-duration:.01s!important}
+body.qualidade-minima .carta.jogavel::after{display:none}
+body.qualidade-minima .campo{transform-style:flat}
+body.qualidade-minima .hist-caixa,body.qualidade-minima #lateral{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* ---------- celular: 3D contido, zero sobreposição nova ---------- */
+@media(max-width:767px){
+  /* perspectiva só no elemento animado, nunca na grade da mesa:
+     preserve-3d em contêiner grande achata z-index e sobrepõe zona */
+  #tela-jogo .campo,#tela-jogo #mesa{transform-style:flat}
+  #efeitos-fundo{mix-blend-mode:normal;opacity:.55}
+  .hist-caixa,#lateral{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .carta.jogavel::after{animation:none;opacity:.3}
+  /* hover não existe no toque: sem lift que invade o campo */
+  #mao .carta:hover{transform:none!important;box-shadow:none}
+  .campo .carta:hover{transform:none;filter:none}
+  /* ativação/evento 3D contido: nunca gigante sobre a carta
+     inspetora nem cobrindo botões/mão no celular */
+  .anim-ativacao-carta{width:min(132px,36vw);top:38%}
+  .anim-ativacao-carta .ativ-legenda{bottom:-46px;max-width:82vw;padding:.32rem .6rem}
+  .anim-ativacao-numero{font-size:clamp(28px,9vw,44px)}
+  #efeitos-eventos3d{pointer-events:none!important}
+  canvas[data-3d],.modelo-3d,.cena-3d{width:100%;height:auto;aspect-ratio:16/10}
+  /* objetos 3D moram nos cantos inferiores, menores e nas bordas
+     (mesa3d.js); recorte leve da faixa de baixo pra nada pousar
+     sobre mão, Encerrar ou trilha no celular. */
+  #mesa3d{clip-path:inset(0 0 10% 0);opacity:.9}
+  /* props GLB já nascem escondidos <1100px (modelos3d.js) */
+  #modelos3d-props{display:none!important}
+}
+/* celular deitado / altura curta: 3D encolhe, mesa manda */
+@media(max-height:480px) and (max-width:920px){
+  .anim-ativacao-carta{width:min(128px,34vw);top:40%}
+  #efeitos-fundo{opacity:.35}
+}

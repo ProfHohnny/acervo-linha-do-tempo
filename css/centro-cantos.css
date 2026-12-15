@@ -1,0 +1,54 @@
+/* ============================================================
+   ACERVO · centro vivo (sem decorativos pré-3D)
+   Removidos a pedido: cantos fotográficos/medalhões de latão,
+   objetos laterais CSS (mapa/chaves/arquivo esmaecidos) e os
+   cantos vivos em gradiente das camadas antigas. Decorativo
+   na mesa agora é só modelo 3D (mesa3d.js/modelos3d.js).
+   Ficam apenas tamanho do centro, halo de luz e pedestal.
+   ============================================================ */
+
+/* Ativo/banco maiores: centro manda no pergaminho (desktop/tablet).
+   Celular mantém os tamanhos medidos das camadas anteriores. */
+@media(min-width:768px){
+  :root{
+    --hs-ativo:clamp(56px,min(calc(16.5dvh - 42px),15vw),142px)!important;
+    --hs-ativo-ia:calc(var(--hs-ativo)*.94)!important;
+    --hs-banco:calc(var(--hs-ativo)*.76)!important;
+    --hs-banco-ia:calc(var(--hs-ativo)*.70)!important;
+  }
+}
+
+/* Neutraliza os cantos decorativos pré-3D das camadas antigas
+   (gradiente vela/mapa/livros/selo em jogo.css e medalhões
+   fotográficos que esta camada trazia). Sem ::before, sem
+   objeto colado no canto: só os props 3D enfeitam a mesa. */
+#tela-jogo #mesa::before{
+  content:none!important;
+  background:none!important;
+  filter:none!important;
+}
+
+/* Laterais do centro limpas: nada de objeto CSS esmaecido
+   atrás das cartas. */
+body #tela-jogo .hs-meio,
+body #tela-jogo .hs-voce .hs-meio{
+  background:none!important;
+  background-blend-mode:normal!important;
+}
+
+@media(min-width:900px){
+  /* Luz focada no centro: halo quente atrás de ativo/banco,
+     bordas do pergaminho afundam (profundidade sem caixa). */
+  body #tela-jogo .hs-centro{
+    background:radial-gradient(58% 92% at 50% 52%,
+      rgba(255,248,218,.55), rgba(255,240,200,.18) 55%, transparent 78%);
+    border-radius:50%;
+  }
+  /* Pedestal do ativo: sombra oval de contato maior, carta pousada */
+  body #tela-jogo .zona-ativo{position:relative}
+  body #tela-jogo .zona-ativo::after{
+    content:""; position:absolute; left:50%; bottom:-9px; width:118%; height:26px;
+    transform:translateX(-50%); pointer-events:none; z-index:-1;
+    background:radial-gradient(50% 50% at 50% 50%, rgba(62,38,10,.55), transparent 72%);
+  }
+}

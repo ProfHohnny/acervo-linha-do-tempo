@@ -1,0 +1,1742 @@
+/* Acervo — responsivo.css
+   Camada final de escala (carrega após tema.css). Uma variável manda nos
+   tamanhos: --u = menor entre largura e altura útil, então a mesa cabe em
+   360x740, 390x844, 768x1024, 1024x768, 1366x768 e 1920x1080 sem rolagem
+   horizontal e sem carta cortada. Carta sempre 5:7 (aspect-ratio). */
+:root{
+  --u:min(1vw,1.35dvh);
+  --ativo:clamp(92px,calc(var(--u)*15.5),178px);
+  --ativo-ia:clamp(80px,calc(var(--u)*13),150px);
+  --banco:clamp(72px,calc(var(--u)*11.8),138px);
+  --banco-ia:clamp(64px,calc(var(--u)*10.2),120px);
+  --mao-w:clamp(116px,calc(var(--u)*15),180px);
+  --mao-h:calc(var(--mao-w)*1.4);
+  --inspetor:clamp(240px,24vw,308px);
+}
+html,body{overflow-x:clip;max-width:100%}
+*,*::before,*::after{min-width:0}
+img{max-width:100%}
+main.container-fluid{padding-left:.4rem;padding-right:.4rem}
+#tela-jogo .row{margin:0}
+#mesa{max-width:100%;padding:.2rem .5rem calc(var(--mao-h) + 64px);margin:0 auto}
+@media(min-width:1200px){#mesa{margin-right:var(--inspetor)}}
+
+/* carta: proporção travada, nunca cortada */
+.carta{aspect-ratio:5/7;height:auto!important;flex:0 0 auto}
+.carta>img{object-fit:contain}
+.zona-ativo .carta,.zona-ativo .vazio{width:var(--ativo)}
+#lado-ia .zona-ativo .carta,#lado-ia .zona-ativo .vazio{width:var(--ativo-ia)}
+.zona-banco .carta{width:var(--banco)}
+#lado-ia .zona-banco .carta{width:var(--banco-ia)}
+.zona-banco{min-height:0;flex-wrap:nowrap;overflow:visible}
+.vazio{aspect-ratio:5/7;height:auto!important}
+.campo{grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(.5rem,2vw,1.6rem);
+  padding:clamp(.35rem,1.2dvh,.7rem) clamp(.5rem,1.6vw,1.2rem)}
+.zona-fontes{max-width:min(250px,26vw)}
+.zona-fontes .fonte{width:clamp(30px,calc(var(--u)*3.6),42px);height:auto;aspect-ratio:5/7}
+.jogador-barra{flex-wrap:wrap;gap:.45rem .8rem}
+.retrato{width:clamp(44px,calc(var(--u)*5.6),64px);height:clamp(44px,calc(var(--u)*5.6),64px)}
+#lado-ia .retrato{width:clamp(40px,calc(var(--u)*4.8),54px);height:clamp(40px,calc(var(--u)*4.8),54px)}
+.pip{width:clamp(22px,calc(var(--u)*2.6),30px);height:clamp(22px,calc(var(--u)*2.6),30px)}
+.pilhas{white-space:normal;text-align:right}
+
+/* ações: sempre visível, alvos >=44px */
+#acoes{flex-wrap:wrap;gap:.5rem .9rem;padding:.45rem .8rem;margin:.4rem auto}
+.recado{flex:1 1 220px;font-size:clamp(.9rem,1.6vw,1.02rem)}
+.botoes .btn,.btn-controle,.btn-fechar-detalhe{min-height:44px;min-width:44px}
+.botoes .btn{padding:.5rem 1.1rem}
+
+/* mão ancorada: legível, tocável, sem corte lateral */
+.mao-wrap{left:0;right:0}
+@media(min-width:1200px){.mao-wrap{right:var(--inspetor)}}
+#mao{justify-content:center;overflow:visible;padding:.35rem .5rem .5rem;gap:0}
+#mao .carta{width:var(--mao-w);margin-left:calc(var(--mao-w)*-.16)}
+#mao .carta:first-child{margin-left:0}
+@media(hover:hover) and (min-width:768px){
+  #mao .carta:hover,#mao .carta:focus-visible{
+    transform:translateY(calc(var(--mao-h)*-.34)) scale(1.5) rotate(0deg);z-index:95}
+}
+
+/* inspetor desktop */
+#lateral{width:var(--inspetor)}
+#detalhe .carta.grande{width:min(272px,calc(var(--inspetor) - 28px))}
+
+/* ---------- tablet / janela estreita ---------- */
+@media(max-width:1199px){
+  #lateral{left:0;right:0;width:auto;top:auto;
+    bottom:calc(var(--mao-h) + 44px); /* nunca cobre a mão */
+    max-height:min(54dvh,560px);transform:translateY(calc(100% + var(--mao-h) + 60px));
+    border-radius:14px 14px 0 0;z-index:96}
+  #lateral:has(#detalhe.aberto){transform:none}
+  #detalhe .carta.grande{width:min(262px,72vw)}
+  .btn-fechar-detalhe{display:grid;place-items:center;margin-left:auto}
+}
+/* ---------- celular ---------- */
+@media(max-width:767px){
+  :root{--mao-w:clamp(118px,36vw,150px)}
+  header.topo{padding:.25rem .5rem}
+  .marca{font-size:1rem}
+  .subtitulo{display:none}
+  .jogador-nome{font-size:.98rem}
+  .jogador-nome small{display:none}
+  .pilhas{display:none}
+  .campo{grid-template-columns:auto minmax(0,1fr);gap:.55rem}
+  .zona-fontes{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;
+    justify-content:flex-start;max-width:100%}
+  .zona-banco{gap:.45rem}
+  #mao{justify-content:flex-start;overflow-x:auto;overflow-y:visible;
+    padding-top:.6rem;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  #mao .carta{scroll-snap-align:center;margin-left:calc(var(--mao-w)*-.1)}
+  #mao .carta:first-child{margin-left:0}
+  #mao .carta.selecionada{transform:translateY(-14px) scale(1.06)}
+  /* escolha dos historiadores: bloco próprio no fim do arquivo */
+  .titulo-escolha{font-size:1.7rem}
+}
+/* ---------- altura curta (1366x768, 1024x768, notebook) ---------- */
+@media(max-height:820px) and (min-width:768px){
+  :root{--ativo:clamp(88px,19dvh,140px);--ativo-ia:clamp(76px,16dvh,118px);
+        --banco:clamp(68px,14.5dvh,108px);--banco-ia:clamp(60px,12.5dvh,94px);
+        --mao-w:clamp(108px,19dvh,148px)}
+  .jogador-barra{padding:.15rem .2rem}
+  .retrato{width:46px;height:46px}
+  #log{max-height:20dvh}
+  #detalhe .carta.grande{width:min(232px,calc(var(--inspetor) - 28px))}
+}
+@media(max-height:640px) and (min-width:768px){
+  :root{--ativo:clamp(76px,17dvh,116px);--ativo-ia:clamp(66px,14.5dvh,100px);
+        --banco:clamp(58px,13dvh,92px);--banco-ia:clamp(52px,11.5dvh,82px);
+        --mao-w:clamp(96px,17dvh,128px)}
+  .hist-texto{display:none}
+}
+/* ---------- telas grandes ---------- */
+@media(min-width:1700px) and (min-height:950px){
+  :root{--ativo:190px;--ativo-ia:160px;--banco:146px;--banco-ia:128px;--mao-w:188px}
+}
+@media(prefers-reduced-motion:reduce){
+  #mao .carta:hover{transform:translateY(-24px) scale(1.22)}
+}
+
+/* v6 correções dos prints reais */
+.mao-wrap{position:sticky;bottom:0}
+#mesa{padding-bottom:.4rem!important}
+.campo{min-height:0}
+.zona-banco{min-height:0}
+#lado-voce .jogador-barra{margin-top:.2rem}
+@media(max-width:767px){
+  #acoes{flex-direction:column;align-items:stretch}
+  .botoes{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+  .botoes .btn{min-width:0;width:100%}
+  #mao{padding-bottom:.8rem}
+}
+
+/* ---------- escolha dos 10 historiadores (grade alinhada) ----------
+   responsivo.css carrega ANTES de jogo.css, então as regras usam
+   #tela-inicial #escolha (especificidade maior) para vencer o
+   #escolha{display:grid;auto-fit minmax(215px,1fr)} de lá — com auto-fit
+   as colunas ficavam mais estreitas que a ficha fixa de 272px do tema
+   (1024→235px, 1366→253px, 1920→230px) e a ficha vazava/cortava.
+   Colunas explícitas: 10 fichas sempre em fileiras completas. */
+#tela-inicial{max-width:100%;overflow-x:clip}
+#tela-inicial #escolha{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:clamp(.6rem,1.2vw,1.1rem);max-width:min(1560px,100%);margin:0 auto;
+  padding:1rem clamp(.5rem,1.5vw,1rem);box-sizing:border-box}
+#escolha .deck-opcao{display:flex;flex-direction:column;width:auto;min-width:0;
+  max-width:100%;height:100%;padding:clamp(.6rem,1vw,.95rem);overflow-wrap:break-word}
+/* a arte do historiador (img.escolha-carta) não tinha tamanho em CSS
+   nenhum: entrava no tamanho natural e estourava a ficha */
+#escolha .deck-opcao .escolha-carta,#escolha .deck-opcao .carta{
+  display:block;width:100%;max-width:232px;height:auto;aspect-ratio:5/7;
+  object-fit:contain;margin:0 auto}
+#escolha .deck-opcao h3{font-size:clamp(1.05rem,1.5vw,1.35rem);line-height:1.15;
+  margin:.55rem 0 .15rem}
+#escolha .deck-opcao .tempos{font-size:clamp(.78rem,1vw,.92rem);line-height:1.3}
+#escolha .deck-opcao p{font-size:clamp(.82rem,1vw,.92rem);line-height:1.4;min-height:0}
+/* botão primário do jogo.css tem min-width:168px: maior que a coluna
+   em 1024px e no celular — aqui ele obedece à ficha */
+#escolha .deck-opcao .btn{width:100%;min-width:0;min-height:52px;margin-top:auto;
+  padding:.55rem .45rem;font-size:clamp(.9rem,1.15vw,1.05rem);line-height:1.15;
+  white-space:normal}
+/* tablet (768): 3 colunas legíveis; a 10ª ficha centra na coluna do meio */
+@media(max-width:1023px){
+  #tela-inicial #escolha{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #escolha .deck-opcao:nth-child(10){grid-column:2}
+}
+/* celular (360/390): grade compacta 2×5, sem scroll horizontal nem corte */
+@media(max-width:639px){
+  #tela-inicial{padding-left:.5rem;padding-right:.5rem}
+  #tela-inicial #escolha{grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.6rem;padding:.7rem .25rem}
+  #escolha .deck-opcao:nth-child(10){grid-column:auto}
+  #escolha .deck-opcao{padding:.55rem .5rem .65rem}
+  #escolha .deck-opcao h3{font-size:1.02rem;margin:.45rem 0 .1rem}
+  #escolha .deck-opcao .tempos{font-size:.76rem}
+  #escolha .deck-opcao p{font-size:.8rem;margin:.4rem 0 .55rem}
+  #escolha .deck-opcao .btn{min-height:48px;font-size:.88rem}
+}
+
+/* v7 — mesa nos 6 tamanhos: especificidade alta vence jogo.css/ui injetado */
+#tela-jogo .btn-log-gaveta{min-height:44px}
+#tela-jogo .campo{max-width:100%;box-sizing:border-box}
+#tela-jogo .zona-pilhas{flex-wrap:wrap}
+#tela-jogo .pilha{min-width:44px;min-height:44px}
+@media(max-width:767px){
+  #tela-jogo #mesa{padding:.2rem .35rem .4rem}
+  #tela-jogo .campo{grid-template-columns:auto minmax(0,1fr);gap:.45rem;padding:.45rem}
+  #tela-jogo .zona-historiador{grid-row:span 2}
+  #tela-jogo .historiador.full-art{width:88px}
+  #tela-jogo .zona-ativo .carta,#tela-jogo .zona-ativo .vazio{width:104px}
+  #tela-jogo #lado-ia .zona-ativo .carta,#tela-jogo #lado-ia .zona-ativo .vazio{width:92px}
+  #tela-jogo .zona-banco{flex-wrap:wrap;gap:.35rem}
+  #tela-jogo .zona-banco .carta,#tela-jogo .zona-banco .slot-banco{width:76px}
+  #tela-jogo .zona-fontes,#tela-jogo .zona-pilhas{grid-column:1/-1;justify-content:center;max-width:100%}
+  #tela-jogo .zona-fontes{flex-direction:row;flex-wrap:wrap}
+  #tela-jogo .jogador-barra{flex-wrap:wrap;max-width:100%}
+  #tela-jogo #mao{justify-content:flex-start;overflow-x:auto;padding-left:.6rem;scroll-padding-left:.6rem}
+  #tela-jogo #mao .carta:first-child{margin-left:0}
+  .hud{max-width:100vw;box-sizing:border-box}
+}
+@media(min-width:768px) and (max-width:1023px){
+  #tela-jogo .historiador.full-art{width:112px}
+  #tela-jogo .zona-pilhas{gap:.45rem}
+}
+.btn-log-gaveta{min-height:44px!important}
+body .btn-log-gaveta{height:44px!important;min-height:44px!important}
+@media(max-width:767px){
+  #tela-jogo .historiador.full-art.virada{transform:rotate(90deg) scale(.68)}
+  #tela-jogo #mao{scroll-padding-left:.6rem}
+}
+#btn-log-gaveta{height:44px!important;min-height:44px!important}
+#tela-jogo .zona-banco .slot-banco,#tela-jogo .zona-banco .vazio{width:var(--banco);flex:0 0 auto}
+#tela-jogo #lado-ia .zona-banco .slot-banco,#tela-jogo #lado-ia .zona-banco .vazio{width:var(--banco-ia)}
+@media(max-width:767px){#tela-jogo .historiador.full-art.virada{transform:rotate(90deg) scale(.62)!important}}
+@media(max-width:767px){body{overflow-x:hidden}#acoes{max-width:100vw;box-sizing:border-box}.botoes{flex-wrap:wrap;justify-content:center}.banner-turno{top:22%!important;pointer-events:none}}
+
+/* ============================================================
+   v9 · RESPONSIVO MESA-CAIXA HEARTHSTONE (agente 4/5)
+   Dono: css/responsivo.css. Carrega ANTES de jogo.css e do
+   <style> injetado pela UI, por isso especificidade alta
+   (#tela-jogo ...) + !important onde a camada de lá manda.
+   Contrato: 360–1920 sem corte horizontal nem scroll de
+   página, mão legível, botão gigante sempre dentro da tela.
+   Anatomia: mesa em grade de altura fechada (IA / ações /
+   você / mão); dentro da caixa o centro manda e herói,
+   trilha, pilhas e Fontes pousam nas bordas (como no
+   Hearthstone), sem somar linhas que estouram a altura.
+   ============================================================ */
+:root{
+  --hs-ativo:clamp(82px,12.5dvh,150px);
+  --hs-ativo-ia:clamp(74px,11dvh,134px);
+  --hs-banco:clamp(62px,9.5dvh,114px);
+  --hs-banco-ia:clamp(56px,8.5dvh,102px);
+  --hs-heroi:clamp(80px,11dvh,134px);
+  --hs-heroi-ia:clamp(70px,9.5dvh,118px);
+  --mao-w:clamp(104px,14dvh,168px);
+  --mao-h:calc(var(--mao-w)*1.4);
+}
+html,body{overflow-x:clip!important;max-width:100vw}
+body.jogando{height:100dvh;overflow:hidden!important}
+#tela-jogo{height:100%;min-height:0;box-sizing:border-box}
+#tela-jogo #mesa{
+  height:100%;min-height:0;max-width:100%;box-sizing:border-box;
+  display:grid!important;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,.92fr) auto minmax(0,1fr) auto;
+  gap:.3rem;padding:.25rem .55rem .3rem!important;margin:0 auto;
+}
+@media(min-width:1200px){#tela-jogo #mesa{margin-right:var(--inspetor)}}
+#tela-jogo .lado{min-height:0;min-width:0;padding:0!important}
+#tela-jogo .campo.hs-campo{
+  position:relative;height:100%;min-height:0;max-width:100%;box-sizing:border-box;
+  display:grid!important;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr);
+  grid-template-areas:"centro"!important;
+  padding:.35rem .6rem;overflow:visible;
+}
+/* centro: ativo grande no meio, banco menor dos lados, respiro */
+#tela-jogo .hs-centro{
+  grid-area:centro;display:flex;align-items:center;justify-content:center;
+  gap:clamp(.35rem,1.2vw,.8rem);min-width:0;min-height:0;z-index:2;
+}
+#tela-jogo .zona-ativo .carta,#tela-jogo .zona-ativo .vazio{width:var(--hs-ativo)!important}
+#tela-jogo #lado-ia .zona-ativo .carta,#tela-jogo #lado-ia .zona-ativo .vazio{width:var(--hs-ativo-ia)!important}
+#tela-jogo .zona-banco .carta,#tela-jogo .zona-banco .slot-banco,#tela-jogo .zona-banco .vazio{width:var(--hs-banco)!important}
+#tela-jogo #lado-ia .zona-banco .carta,#tela-jogo #lado-ia .zona-banco .slot-banco,#tela-jogo #lado-ia .zona-banco .vazio{width:var(--hs-banco-ia)!important}
+#tela-jogo .zona-banco{display:flex;gap:clamp(.3rem,.9vw,.65rem);min-height:0!important;flex-wrap:nowrap}
+#tela-jogo .slot-vazio{min-height:calc(var(--hs-banco)*1.4)}
+#tela-jogo #lado-ia .slot-vazio{min-height:calc(var(--hs-banco-ia)*1.4)}
+/* herói em arco pousado na borda da caixa, sem somar linha */
+#tela-jogo .hs-heroi-linha{
+  position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);
+  z-index:6;display:flex;align-items:flex-end;justify-content:center;pointer-events:none;
+}
+#tela-jogo .hs-ia .hs-heroi-linha{bottom:auto;top:-4px;align-items:flex-start}
+#tela-jogo .hs-heroi-linha .historiador.full-art{pointer-events:auto}
+#tela-jogo .hs-heroi .historiador.full-art{width:var(--hs-heroi)!important}
+#tela-jogo .hs-ia .hs-heroi .historiador.full-art{width:var(--hs-heroi-ia)!important}
+#tela-jogo .hs-heroi .historiador.full-art.virada{transform:rotate(90deg) scale(.72)!important}
+#tela-jogo .hs-poder{width:clamp(40px,6dvh,52px)!important;height:clamp(40px,6dvh,52px)!important;flex:none}
+#tela-jogo .hs-nome-heroi{max-width:calc(var(--hs-heroi)*1.5);margin-inline:auto;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* trilha, pilhas e Fontes nas bordas da caixa */
+#tela-jogo .hs-trilha{position:absolute;left:.55rem;bottom:.45rem;z-index:5;min-width:0;max-width:42%}
+#tela-jogo .hs-ia .hs-trilha{bottom:auto;top:.45rem}
+#tela-jogo .hs-pilhas{position:absolute;left:.55rem;top:.45rem;z-index:5;min-width:0}
+#tela-jogo .hs-ia .hs-pilhas{top:auto;bottom:.45rem}
+#tela-jogo .hs-fontes{position:absolute;right:.55rem;bottom:.45rem;z-index:5;
+  min-width:0;max-width:min(250px,38%)}
+#tela-jogo .hs-ia .hs-fontes{bottom:auto;top:.45rem}
+#tela-jogo .hs-pilhas .zona-pilhas{display:flex;flex-direction:row!important;gap:.45rem;
+  padding:.15rem .15rem 1.15rem;justify-content:flex-start}
+#tela-jogo .hs-pilhas .pilha{width:clamp(46px,7dvh,62px)!important;min-width:44px;min-height:44px}
+#tela-jogo .hs-pilhas .pilha-descarte{width:clamp(50px,7.6dvh,68px)!important}
+#tela-jogo .trilha{max-width:100%;box-sizing:border-box}
+#tela-jogo .zona-fontes{max-width:100%;box-sizing:border-box}
+/* ações: recado + botões numa faixa só, gigante à direita */
+#tela-jogo #acoes{
+  position:relative;z-index:80;display:flex!important;align-items:center;
+  gap:.5rem .9rem;flex-wrap:nowrap;max-width:100%;box-sizing:border-box;
+  margin:0!important;padding:.35rem .8rem;min-height:0;
+}
+#tela-jogo .recado{flex:1 1 auto;min-width:0;margin:0;
+  font-size:clamp(.88rem,1.4vw,1.02rem);line-height:1.25}
+#tela-jogo #botoes{margin-left:auto;display:flex;align-items:center;gap:.5rem;
+  flex-wrap:wrap;justify-content:flex-end;min-width:0}
+#tela-jogo #botoes .btn{min-height:48px;min-width:44px;white-space:normal}
+#tela-jogo .btn-encerrar-gigante,#tela-jogo .btn-primario-gigante{
+  order:99;flex:none;min-width:196px;min-height:74px!important;
+  font-size:1.45rem!important;line-height:1.1;padding:.6rem 1.6rem!important;
+}
+#tela-jogo #botoes .btn:focus-visible,#tela-jogo .pilha:focus-visible,
+#tela-jogo .historiador.full-art:focus-visible,#mao .carta:focus-visible{
+  outline:3px solid #ffd968!important;outline-offset:3px;z-index:99;
+}
+#banner-turno{pointer-events:none!important;max-width:100vw}
+#banner-turno .faixa{max-width:94vw;box-sizing:border-box}
+/* mão ancorada embaixo, fora da caixa: nunca cobre o herói */
+#tela-jogo .mao-wrap{position:relative!important;bottom:auto;z-index:70;
+  max-width:100%;box-sizing:border-box;padding-top:.1rem}
+#tela-jogo #rotulo-mao{font-size:.66rem;line-height:1.2;margin:0;text-align:center}
+#tela-jogo #mao{display:flex;justify-content:center;align-items:flex-end;gap:0;
+  min-height:0!important;padding:.3rem .6rem .35rem;overflow:visible}
+#tela-jogo #mao .carta{width:var(--mao-w)!important;margin-left:calc(var(--mao-w)*-.18)}
+#tela-jogo #mao .carta:first-child{margin-left:0}
+@media(hover:hover) and (min-width:768px){
+  #tela-jogo #mao .carta:hover,#tela-jogo #mao .carta:focus-visible{
+    transform:translateY(-42px) rotate(0deg) scale(1.34)!important;z-index:95!important}
+}
+/* HUD sem encostar na borda */
+.hud{max-width:100vw;box-sizing:border-box}
+.hud-marca{left:.55rem!important}
+.hud-controles{right:.55rem!important}
+.hud-controles .btn-hud{min-width:44px;min-height:44px}
+
+/* ---------- tablet / janela média ---------- */
+@media(max-width:1199px){
+  #tela-jogo #mesa{margin-right:0}
+  #tela-jogo .hs-trilha{max-width:38%}
+  #tela-jogo .hs-fontes{max-width:min(220px,36%)}
+}
+@media(max-width:900px){
+  :root{--hs-ativo:clamp(84px,12dvh,128px);--hs-ativo-ia:clamp(76px,10.5dvh,112px);
+        --hs-banco:clamp(62px,9dvh,98px);--hs-banco-ia:clamp(56px,8dvh,88px);
+        --hs-heroi:clamp(78px,10.5dvh,112px);--hs-heroi-ia:clamp(68px,9dvh,98px)}
+  #tela-jogo .hs-pilhas .pilha{width:50px!important}
+  #tela-jogo .hs-pilhas .pilha-descarte{width:54px!important}
+  #tela-jogo .trilha{gap:.35rem;padding:.3rem .45rem}
+  #tela-jogo .trilha .casa{width:30px}
+  #tela-jogo .trilha-fio{gap:.4rem}
+}
+/* ---------- celular: 360–767, uma tela, sem corte ---------- */
+@media(max-width:767px){
+  :root{--hs-ativo:clamp(80px,12dvh,104px);--hs-ativo-ia:clamp(70px,10dvh,92px);
+        --hs-banco:clamp(54px,8.2dvh,72px);--hs-banco-ia:clamp(48px,7.4dvh,64px);
+        --hs-heroi:clamp(68px,9.5dvh,88px);--hs-heroi-ia:clamp(58px,8.2dvh,76px);
+        --mao-w:clamp(116px,34vw,142px)}
+  #tela-jogo #mesa{gap:.22rem;padding:.18rem .3rem .25rem!important;
+    grid-template-rows:minmax(0,.86fr) auto minmax(0,1fr) auto}
+  #tela-jogo .campo.hs-campo{padding:.25rem .35rem;border-width:10px}
+  #tela-jogo .hs-centro{gap:.3rem;flex-wrap:nowrap!important}
+  #tela-jogo .zona-banco{gap:.3rem}
+  #tela-jogo .hs-poder{width:40px!important;height:40px!important;font-size:1.05rem}
+  #tela-jogo .hs-nome-heroi{font-size:.72rem}
+  #tela-jogo .hs-nome-heroi small{display:none}
+  /* bordas compactas: trilha no canto, pilhas mini, Fontes em fichas */
+  #tela-jogo .hs-trilha{left:.3rem;bottom:.3rem;max-width:52%}
+  #tela-jogo .hs-ia .hs-trilha{top:.3rem;bottom:auto}
+  #tela-jogo .hs-pilhas{left:.3rem;top:.3rem}
+  #tela-jogo .hs-ia .hs-pilhas{bottom:.3rem;top:auto}
+  #tela-jogo .hs-pilhas .zona-pilhas{gap:.3rem;padding:.1rem .1rem .95rem}
+  #tela-jogo .hs-pilhas .pilha{width:44px!important}
+  #tela-jogo .hs-pilhas .pilha-descarte{width:46px!important}
+  #tela-jogo .pilha .rotulo-pilha{font-size:.54rem;bottom:-.95rem}
+  #tela-jogo .hs-fontes{right:.3rem;bottom:.3rem;max-width:44%}
+  #tela-jogo .hs-ia .hs-fontes{top:.3rem;bottom:auto}
+  #tela-jogo .zona-fontes{padding:.3rem .4rem}
+  #tela-jogo .zona-fontes .fonte{width:28px!important;height:28px!important}
+  #tela-jogo .fontes-contador{font-size:1.2rem}
+  #tela-jogo .trilha{gap:.25rem;padding:.25rem .35rem}
+  #tela-jogo .trilha .casa{width:24px}
+  #tela-jogo .trilha-fio{gap:.28rem;padding:0 .1rem}
+  #tela-jogo .casa-selo{width:22px;height:22px;font-size:.8rem}
+  #tela-jogo .casa-nome{font-size:.46rem;letter-spacing:.02em}
+  #tela-jogo .casa-carta{display:none}
+  #tela-jogo .trilha-rotulo{font-size:.5rem;letter-spacing:.04em;
+    max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #tela-jogo .trilha-contador{font-size:1.25rem}
+  #tela-jogo .mao-oponente{display:none}
+  /* ações em grade: secundários lado a lado, gigante inteiro embaixo */
+  #tela-jogo #acoes{flex-direction:column;align-items:stretch;gap:.35rem;padding:.4rem .55rem}
+  #tela-jogo .recado{flex:none;text-align:center;font-size:.9rem}
+  #tela-jogo #botoes{margin-left:0;display:grid;grid-template-columns:1fr 1fr;gap:.4rem;width:100%}
+  #tela-jogo #botoes .btn{width:100%;min-width:0;padding:.45rem .4rem;font-size:.95rem}
+  #tela-jogo .btn-encerrar-gigante,#tela-jogo .btn-primario-gigante{
+    grid-column:1/-1;min-width:0;width:100%;min-height:64px!important;font-size:1.3rem!important}
+  /* mão legível com rolagem só dentro dela; 1ª carta inteira */
+  #tela-jogo #mao{justify-content:flex-start;overflow-x:auto;overflow-y:visible;
+    padding:.45rem .7rem .4rem;scroll-snap-type:x proximity;
+    scroll-padding-left:.7rem;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #tela-jogo #mao::-webkit-scrollbar{display:none}
+  #tela-jogo #mao .carta{scroll-snap-align:start;margin-left:calc(var(--mao-w)*-.12);transform:none!important}
+  #tela-jogo #mao .carta:first-child{margin-left:0}
+  #tela-jogo #mao .carta.selecionada{transform:translateY(-14px) scale(1.06)!important}
+  #banner-turno .faixa{padding:.8rem 1.2rem}
+  #banner-turno h2{font-size:clamp(1.6rem,9vw,2.4rem)}
+}
+/* altura curta de notebook: encolhe pela altura, nunca corta */
+@media(max-height:820px) and (min-width:768px){
+  :root{--mao-w:clamp(100px,13.5dvh,140px)}
+  #tela-jogo #rotulo-mao{display:none}
+  #tela-jogo .btn-encerrar-gigante,#tela-jogo .btn-primario-gigante{min-height:64px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #tela-jogo #mao .carta:hover{transform:translateY(-18px) scale(1.16)!important}
+}
+
+/* v9.1 · correções medidas no navegador (360–1920):
+   HUD fora do fluxo, laterais absolutas também <=1100px
+   (o estilo injetado empilhava trilha/pilhas/Fontes e a
+   caixa estourava a altura), lados esticados na grade. */
+.hud{position:fixed!important;top:.4rem;z-index:130}
+.hud-marca{left:.55rem!important;right:auto!important;margin:0!important}
+.hud-controles{right:.55rem!important;left:auto!important;display:flex;gap:.4rem;margin:0!important}
+body.jogando main{height:100dvh!important;padding-top:3.4rem!important;box-sizing:border-box}
+#tela-jogo .lado{align-self:stretch!important;min-height:0!important}
+#tela-jogo .campo.hs-campo{max-height:100%}
+#tela-jogo .hs-trilha,#tela-jogo .hs-pilhas,#tela-jogo .hs-fontes{position:absolute!important}
+#tela-jogo .hs-fontes{transform:none!important;top:auto}
+#tela-jogo .hs-ia .hs-fontes{top:.45rem;bottom:auto}
+#tela-jogo .hs-heroi-linha{position:absolute!important}
+@media(max-width:767px){
+  body.jogando main{padding-top:3.1rem!important}
+  #tela-jogo .hs-ia .hs-fontes{top:.3rem}
+  #tela-jogo .hs-trilha{max-width:56%}
+  #tela-jogo .trilha{flex-wrap:nowrap}
+}
+
+/* v9.2 · centro de verdade no centro, gigante >=196x74,
+   mão sem corte embaixo, cantos compactos no celular */
+:root{--mao-w:clamp(100px,13dvh,160px)}
+#tela-jogo .campo.hs-campo{justify-items:stretch;align-items:stretch}
+#tela-jogo .hs-centro{justify-self:stretch;width:100%;box-sizing:border-box}
+#tela-jogo .hs-heroi-linha{bottom:.3rem}
+#tela-jogo .hs-ia .hs-heroi-linha{top:.3rem;bottom:auto}
+#tela-jogo #botoes .btn{min-height:48px!important;flex:none}
+#tela-jogo #botoes .btn-encerrar-gigante,#tela-jogo #botoes .btn-primario-gigante{
+  min-width:196px!important;min-height:74px!important}
+#tela-jogo #mao{padding-bottom:.85rem}
+@media(min-width:768px){
+  #tela-jogo #botoes{flex-wrap:nowrap}
+  #tela-jogo .recado{overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:767px){
+  :root{--mao-w:clamp(116px,34vw,142px)}
+  #tela-jogo .hs-pilhas .pilha{width:40px!important;min-width:40px}
+  #tela-jogo .hs-pilhas .pilha-descarte{width:42px!important}
+  #tela-jogo .hs-pilhas .zona-pilhas{gap:.25rem;padding:.1rem}
+  #tela-jogo .pilha .rotulo-pilha{display:none}
+  #tela-jogo .fontes-cab span,#tela-jogo .fontes-cab b:not(.fontes-contador){display:none}
+  #tela-jogo .zona-fontes .fonte{width:24px!important;height:24px!important}
+  #tela-jogo .hs-fontes{max-width:38%}
+  #tela-jogo .trilha .casa{width:21px}
+  #tela-jogo .casa-selo{width:20px;height:20px}
+  #tela-jogo .trilha-rotulo{max-width:63px}
+  #tela-jogo #botoes .btn-encerrar-gigante,#tela-jogo #botoes .btn-primario-gigante{
+    min-width:0!important;min-height:64px!important}
+  #tela-jogo #mao{padding-bottom:.55rem}
+}
+
+/* v9.3 · grade de ações no celular vence o flex injetado */
+#tela-jogo #mao{padding-bottom:1.05rem}
+@media(min-width:768px){#tela-jogo #botoes{display:flex!important;flex-wrap:nowrap!important}}
+@media(max-width:767px){
+  #tela-jogo #botoes{display:grid!important;grid-template-columns:1fr 1fr!important}
+  #tela-jogo #mao{padding-bottom:.55rem}
+}
+
+/* v9.4 · grade da caixa vence colunas antigas injetadas */
+#tela-jogo .campo.hs-campo{
+  grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-template-areas:"centro"!important;
+}
+#tela-jogo .hs-centro{justify-content:center!important;width:100%!important}
+
+/* v9.5 · celular: centro menor, cantos sem engolir a trilha */
+@media(max-width:767px){
+  :root{--hs-ativo:clamp(72px,11dvh,92px);--hs-ativo-ia:clamp(64px,9.5dvh,82px);
+        --hs-banco:clamp(48px,7.6dvh,64px);--hs-banco-ia:clamp(44px,7dvh,58px)}
+  #tela-jogo .hs-trilha{transform:scale(.86);transform-origin:bottom left}
+  #tela-jogo .hs-ia .hs-trilha{transform-origin:top left}
+  #tela-jogo .hs-fontes{transform:scale(.88);transform-origin:bottom right}
+  #tela-jogo .hs-ia .hs-fontes{transform-origin:top right}
+}
+
+/* ============================================================
+   v10 · ANTI-SOBREPOSIÇÃO: GRADE FIXA HEARTHSTONE (agente 4/5)
+   Dono: css/responsivo.css (só este arquivo).
+   A v9 pousava herói/trilha/pilhas/Fontes ABSOLUTOS sobre o
+   centro — era a causa da sobreposição. Agora cada campo é
+   uma grade fixa de 3 colunas com áreas nomeadas e NENHUMA
+   zona importante é absoluta:
+     "esq meio dir"  esq=trilha+pilhas · meio=centro+herói
+                     dir=Fontes (mana)
+   IA: herói em cima, centro embaixo. Você: centro em cima,
+   herói embaixo (anatomia HS). Tamanhos por altura E largura
+   (dvh/vw) pra caber 360–1920 sem interseção de bounding box.
+   Especificidade body+#tela-jogo+!important vence jogo.css
+   (carrega depois) e o <style> injetado pela UI.
+   ============================================================ */
+:root{
+  --hs-ativo:clamp(52px,min(calc(16dvh - 40px),15vw),128px);
+  --hs-ativo-ia:calc(var(--hs-ativo)*.92);
+  --hs-banco:calc(var(--hs-ativo)*.72);
+  --hs-banco-ia:calc(var(--hs-ativo)*.66);
+  --hs-heroi:clamp(54px,calc(13dvh - 30px),106px);
+  --hs-heroi-ia:calc(var(--hs-heroi)*.9);
+  --mao-w:clamp(96px,calc(15dvh - 22px),154px);
+  --mao-h:calc(var(--mao-w)*1.4);
+}
+body.jogando{height:100dvh;overflow:hidden!important}
+body.jogando main{height:100dvh!important;padding-top:3.4rem!important;box-sizing:border-box}
+body #tela-jogo{height:100%;min-height:0;box-sizing:border-box}
+body #tela-jogo #mesa{
+  height:100%;min-height:0;max-width:100%;box-sizing:border-box;
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto minmax(0,1.06fr) auto!important;
+  gap:.3rem;padding:.3rem .5rem!important;margin:0 auto;
+}
+@media(min-width:1200px){body #tela-jogo #mesa{margin-right:var(--inspetor)!important}}
+body #tela-jogo .lado{min-height:0;min-width:0;height:100%;padding:0!important;align-self:stretch!important}
+/* --- campo: grade fixa 3 colunas, zero absoluto --- */
+body #tela-jogo .campo.hs-campo{
+  position:relative;height:100%;max-height:100%;min-height:0;max-width:100%;
+  box-sizing:border-box;display:grid!important;
+  grid-template-columns:minmax(150px,196px) minmax(0,1fr) minmax(132px,176px)!important;
+  grid-template-rows:minmax(0,1fr)!important;
+  grid-template-areas:"esq meio dir"!important;
+  gap:.55rem;padding:.4rem .55rem;overflow:hidden;
+}
+body #tela-jogo .hs-esq{grid-area:esq;position:static!important;transform:none!important;
+  display:flex;flex-direction:column;justify-content:space-between;gap:.4rem;
+  min-width:0;min-height:0;max-width:100%!important;overflow:hidden;box-sizing:border-box}
+body #tela-jogo .hs-ia .hs-esq{flex-direction:column-reverse}
+body #tela-jogo .hs-meio{grid-area:meio;position:static!important;transform:none!important;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.25rem;
+  min-width:0;min-height:0;max-width:100%!important;overflow:hidden;box-sizing:border-box}
+body #tela-jogo .hs-dir{grid-area:dir;position:static!important;transform:none!important;
+  display:flex;align-items:center;min-width:0;min-height:0;max-width:100%!important;
+  overflow:hidden;box-sizing:border-box}
+body #tela-jogo .hs-trilha,body #tela-jogo .hs-pilhas,body #tela-jogo .hs-fontes,
+body #tela-jogo .hs-centro,body #tela-jogo .hs-heroi-linha{
+  position:static!important;transform:none!important;max-width:100%!important;min-width:0;box-sizing:border-box}
+/* --- meio: centro (ativo+banco) e herói empilhados, sem tocar --- */
+body #tela-jogo .hs-centro{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;
+  gap:clamp(.3rem,.9vw,.6rem);width:100%;min-height:0;overflow:hidden}
+body #tela-jogo .hs-ia .hs-heroi-linha{order:-1}
+body #tela-jogo .zona-ativo .carta,body #tela-jogo .zona-ativo .vazio{width:var(--hs-ativo)!important}
+body #tela-jogo #lado-ia .zona-ativo .carta,body #tela-jogo #lado-ia .zona-ativo .vazio{width:var(--hs-ativo-ia)!important}
+body #tela-jogo .zona-banco{display:flex;flex-wrap:nowrap;gap:clamp(.25rem,.7vw,.5rem);min-height:0!important;align-items:center}
+body #tela-jogo .zona-banco .carta,body #tela-jogo .zona-banco .slot-banco,
+body #tela-jogo .zona-banco .vazio{width:var(--hs-banco)!important;flex:none}
+body #tela-jogo #lado-ia .zona-banco .carta,body #tela-jogo #lado-ia .zona-banco .slot-banco,
+body #tela-jogo #lado-ia .zona-banco .vazio{width:var(--hs-banco-ia)!important}
+body #tela-jogo .slot-vazio{display:grid;place-items:center;width:100%;
+  min-height:calc(var(--hs-banco)*1.4);height:calc(var(--hs-banco)*1.4);box-sizing:border-box}
+body #tela-jogo #lado-ia .slot-vazio{min-height:calc(var(--hs-banco-ia)*1.4);height:calc(var(--hs-banco-ia)*1.4)}
+body #tela-jogo .hs-heroi-linha{display:flex;justify-content:center;width:100%}
+body #tela-jogo .hs-heroi{display:flex;flex-direction:column;align-items:center;min-width:0}
+body #tela-jogo .hs-heroi-linha-inner{gap:.45rem!important;align-items:flex-end!important}
+body #tela-jogo .hs-retrato{width:var(--hs-heroi)!important;flex:none}
+body #tela-jogo .hs-ia .hs-retrato{width:var(--hs-heroi-ia)!important}
+body #tela-jogo .hs-poder{width:clamp(34px,calc(7dvh - 10px),48px)!important;
+  height:clamp(34px,calc(7dvh - 10px),48px)!important;flex:none;margin-bottom:.5rem}
+body #tela-jogo .hs-nome-heroi{max-width:calc(var(--hs-heroi)*1.9);margin-inline:auto;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.15}
+body #tela-jogo .hs-nome-heroi small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* --- esq: trilha compacta em cima, pilhas embaixo --- */
+body #tela-jogo .hs-trilha{display:flex;flex-direction:column;gap:.3rem;align-items:stretch;overflow:hidden}
+body #tela-jogo .trilha{display:flex;flex-direction:column;align-items:stretch;gap:.2rem;
+  width:100%;box-sizing:border-box;padding:.35rem .5rem}
+body #tela-jogo .trilha-sep{display:none}
+body #tela-jogo .trilha-tempo{gap:.1rem;min-width:0}
+body #tela-jogo .trilha-rotulo{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body #tela-jogo .trilha-fio{gap:.3rem;padding:0;justify-content:space-between}
+body #tela-jogo .trilha .casa{width:auto;flex:1;min-width:0}
+body #tela-jogo .casa-selo{width:24px;height:24px;font-size:.85rem}
+body #tela-jogo .casa-nome{font-size:.5rem}
+body #tela-jogo .casa-carta{display:none}
+body #tela-jogo .trilha-contador{align-self:center;font-size:1.25rem;line-height:1}
+body #tela-jogo .mao-oponente{margin:0;padding:0;align-self:flex-start;max-width:100%}
+body #tela-jogo .mao-oponente .verso-mini{width:24px;height:34px;margin-left:-12px}
+body #tela-jogo .mao-oponente .verso-mini:first-child{margin-left:0}
+body #tela-jogo .hs-pilhas .zona-pilhas{display:flex;flex-direction:row!important;flex-wrap:nowrap;
+  gap:.4rem;padding:.1rem .1rem 1rem;justify-content:flex-start;align-items:flex-start}
+body #tela-jogo .hs-pilhas .pilha{width:44px!important;min-width:0;flex:none}
+body #tela-jogo .hs-pilhas .pilha-descarte{width:48px!important}
+/* --- dir: Fontes (mana) em fichas que quebram linha dentro da coluna --- */
+body #tela-jogo .hs-fontes{width:100%}
+body #tela-jogo .zona-fontes{width:100%;max-width:100%;box-sizing:border-box;padding:.4rem .5rem;
+  display:flex;flex-direction:column;gap:.3rem;align-items:stretch}
+body #tela-jogo .fontes-cab{display:flex;flex-wrap:wrap;gap:.25rem .5rem;align-items:center;justify-content:center}
+body #tela-jogo .fontes-contador{font-size:1.35rem}
+body #tela-jogo .fontes-fileira{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center;
+  min-height:0;align-items:center}
+body #tela-jogo .zona-fontes .fonte{width:32px!important;height:32px!important;flex:none;margin:0}
+/* --- ações: faixa própria entre os campos --- */
+body #tela-jogo #acoes{position:relative;z-index:80;display:flex!important;align-items:center;
+  gap:.5rem .9rem;flex-wrap:nowrap;max-width:100%;box-sizing:border-box;
+  margin:0!important;padding:.35rem .8rem;min-height:0}
+body #tela-jogo .recado{flex:1 1 auto;min-width:0;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body #tela-jogo #botoes{margin-left:auto;display:flex!important;align-items:center;gap:.5rem;
+  flex-wrap:nowrap!important;justify-content:flex-end;min-width:0}
+body #tela-jogo #botoes .btn{min-height:48px!important;min-width:44px;flex:none;white-space:nowrap}
+body #tela-jogo #botoes .btn-encerrar-gigante,body #tela-jogo #botoes .btn-primario-gigante{
+  order:99;min-width:196px!important;min-height:74px!important;font-size:1.45rem!important}
+/* --- mão: linha própria embaixo da caixa --- */
+body #tela-jogo .mao-wrap{position:relative!important;bottom:auto;z-index:70;max-width:100%;
+  box-sizing:border-box;padding-top:.05rem;overflow:visible}
+body #tela-jogo #rotulo-mao{display:block;font-size:.66rem;line-height:1.2;margin:0 auto;text-align:center;width:fit-content}
+body #tela-jogo #mao{display:flex;justify-content:center;align-items:flex-end;gap:0;
+  min-height:0!important;padding:.25rem .6rem .4rem;overflow:visible}
+body #tela-jogo #mao .carta{width:var(--mao-w)!important;margin-left:calc(var(--mao-w)*-.18)}
+body #tela-jogo #mao .carta:first-child{margin-left:0}
+@media(hover:hover) and (min-width:768px){
+  body #tela-jogo #mao .carta:hover,body #tela-jogo #mao .carta:focus-visible{
+    transform:translateY(-34px) rotate(0deg) scale(1.3)!important;z-index:95!important}
+}
+/* --- HUD e inspetor: fora da mesa, sem encostar --- */
+.hud{position:fixed!important;top:.4rem;z-index:130;max-width:100vw;box-sizing:border-box}
+.hud-marca{left:.55rem!important;right:auto!important;margin:0!important}
+.hud-controles{right:.55rem!important;left:auto!important;display:flex;gap:.4rem;margin:0!important}
+.hud-controles .btn-hud{min-width:44px;min-height:44px}
+@media(min-width:1200px){
+  body #lateral{top:3.4rem!important;bottom:0;width:var(--inspetor);box-sizing:border-box}
+  body #lateral .registro{position:static!important;width:auto;opacity:1}
+}
+@media(max-width:1199px){
+  /* folha do inspetor fechada = caixa zero, não cobre zona nenhuma;
+     aberta (toque do jogador) vira overlay intencional */
+  body #lateral{left:0;right:0;width:auto;top:auto;bottom:0;z-index:96;box-sizing:border-box;
+    max-height:min(54dvh,560px);border-radius:14px 14px 0 0}
+  body #lateral:not(:has(#detalhe.aberto)){visibility:hidden;height:0;padding:0;border:0;overflow:hidden}
+  body #lateral:has(#detalhe.aberto){visibility:visible;transform:none}
+  body #lateral .registro{position:static!important;width:auto}
+}
+#banner-turno{pointer-events:none!important;max-width:100vw}
+/* --- janela média / tablet --- */
+@media(max-width:1100px){
+  body #tela-jogo .campo.hs-campo{
+    grid-template-columns:minmax(118px,132px) minmax(0,1fr) minmax(104px,120px)!important;gap:.4rem}
+  body #tela-jogo .hs-pilhas .pilha{width:36px!important}
+  body #tela-jogo .hs-pilhas .pilha-descarte{width:40px!important}
+  body #tela-jogo .zona-fontes .fonte{width:28px!important;height:28px!important}
+}
+/* --- altura curta (notebook 768): encolhe decisão e nome --- */
+@media(max-height:900px) and (min-width:768px){
+  body #tela-jogo #botoes .btn-encerrar-gigante,body #tela-jogo #botoes .btn-primario-gigante{
+    min-height:62px!important;font-size:1.25rem!important}
+  body #tela-jogo .hs-nome-heroi small{display:none}
+  body #tela-jogo #rotulo-mao{display:none}
+  body #tela-jogo .casa-nome{display:none}
+}
+/* --- celular 360–767: mesmas 3 colunas, tudo menor --- */
+@media(max-width:767px){
+  :root{
+    --hs-ativo:clamp(50px,min(calc(15dvh - 34px),16.5vw),68px);
+    --hs-banco:calc(var(--hs-ativo)*.6);
+    --hs-banco-ia:calc(var(--hs-ativo)*.55);
+    --hs-heroi:clamp(50px,calc(11dvh - 26px),68px);
+    --mao-w:clamp(112px,34vw,138px);
+  }
+  body.jogando main{padding-top:3.1rem!important}
+  body #tela-jogo #mesa{gap:.22rem;padding:.2rem .3rem!important}
+  body #tela-jogo .campo.hs-campo{
+    grid-template-columns:72px minmax(0,1fr) 78px!important;gap:.3rem;padding:.3rem .3rem;border-width:10px}
+  body #tela-jogo .hs-esq,body #tela-jogo .hs-dir{padding:.2rem}
+  body #tela-jogo .hs-centro{gap:.22rem}
+  body #tela-jogo .zona-banco{gap:.2rem}
+  body #tela-jogo .hs-heroi-linha-inner{gap:.3rem!important}
+  body #tela-jogo .hs-poder{width:34px!important;height:34px!important;font-size:1rem;margin-bottom:.3rem}
+  body #tela-jogo .hs-nome-heroi{font-size:.66rem;max-width:150px}
+  body #tela-jogo .hs-nome-heroi small{display:none}
+  body #tela-jogo .trilha{padding:.25rem .3rem;gap:.15rem}
+  body #tela-jogo .trilha-rotulo{font-size:.46rem;letter-spacing:.02em}
+  body #tela-jogo .casa-selo{width:18px;height:18px;font-size:.7rem}
+  body #tela-jogo .casa-nome{display:none}
+  body #tela-jogo .trilha-contador{font-size:1rem}
+  body #tela-jogo .mao-oponente{display:none}
+  body #tela-jogo .hs-pilhas .zona-pilhas{gap:.22rem;padding:.05rem .05rem .8rem}
+  body #tela-jogo .hs-pilhas .pilha{width:20px!important}
+  body #tela-jogo .hs-pilhas .pilha-descarte{width:22px!important}
+  body #tela-jogo .pilha .rotulo-pilha{font-size:.48rem;bottom:-.8rem}
+  body #tela-jogo .pilha .contador{min-width:18px;height:18px;font-size:.62rem;right:-5px;top:-7px}
+  body #tela-jogo .zona-fontes{padding:.3rem .25rem}
+  body #tela-jogo .fontes-cab span{display:none}
+  body #tela-jogo .fontes-cab b:not(.fontes-contador){display:none}
+  body #tela-jogo .fontes-contador{font-size:1.15rem}
+  body #tela-jogo .fontes-fileira{gap:.22rem}
+  body #tela-jogo .zona-fontes .fonte{width:22px!important;height:22px!important}
+  /* ações compactas: recado 1 linha + botões numa fileira */
+  body #tela-jogo #acoes{flex-direction:column;align-items:stretch;gap:.3rem;padding:.35rem .5rem}
+  body #tela-jogo .recado{flex:none;text-align:center;font-size:.88rem}
+  body #tela-jogo #botoes{margin-left:0;display:grid!important;
+    grid-template-columns:1fr 1fr 1.35fr!important;gap:.35rem;width:100%}
+  body #tela-jogo #botoes .btn{width:100%;min-width:0;min-height:46px!important;
+    padding:.35rem .25rem;font-size:.9rem;white-space:normal}
+  body #tela-jogo #botoes .btn-encerrar-gigante,body #tela-jogo #botoes .btn-primario-gigante{
+    min-width:0!important;min-height:52px!important;font-size:1.1rem!important}
+  /* mão legível, rolagem só dentro dela, 1ª carta inteira */
+  body #tela-jogo #mao{justify-content:flex-start;overflow-x:auto;overflow-y:visible;
+    padding:.4rem .7rem .45rem;scroll-snap-type:x proximity;scroll-padding-left:.7rem;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none}
+  body #tela-jogo #mao::-webkit-scrollbar{display:none}
+  body #tela-jogo #mao .carta{scroll-snap-align:start;margin-left:calc(var(--mao-w)*-.12);transform:none!important}
+  body #tela-jogo #mao .carta:first-child{margin-left:0}
+  body #tela-jogo #mao .carta.selecionada{transform:translateY(-12px) scale(1.05)!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body #tela-jogo #mao .carta:hover{transform:translateY(-16px) scale(1.14)!important}
+}
+
+/* v10.1 · especificidade acima do estilo injetado (html body div.campo)
+   + contenção: centro/herói não encolhem, carta com altura 5:7 explícita */
+html body #tela-jogo div.campo.hs-campo.hs-lado{
+  grid-template-columns:minmax(150px,196px) minmax(0,1fr) minmax(132px,176px)!important;
+  grid-template-rows:minmax(0,1fr)!important;grid-template-areas:"esq meio dir"!important;
+  width:100%!important;height:100%!important;overflow:hidden!important}
+@media(max-width:1100px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:minmax(118px,132px) minmax(0,1fr) minmax(104px,120px)!important}
+}
+body #tela-jogo .hs-centro,body #tela-jogo .hs-heroi-linha{flex:none}
+body #tela-jogo .zona-ativo .carta,body #tela-jogo .zona-ativo .vazio{
+  height:calc(var(--hs-ativo)*1.4)!important;aspect-ratio:5/7}
+body #tela-jogo #lado-ia .zona-ativo .carta,body #tela-jogo #lado-ia .zona-ativo .vazio{
+  height:calc(var(--hs-ativo-ia)*1.4)!important}
+body #tela-jogo .zona-banco .carta{height:calc(var(--hs-banco)*1.4)!important;aspect-ratio:5/7}
+body #tela-jogo #lado-ia .zona-banco .carta{height:calc(var(--hs-banco-ia)*1.4)!important}
+body #tela-jogo #mao .carta{height:var(--mao-h)!important;aspect-ratio:5/7}
+@media(max-width:1199px){
+  body #lateral:has(#detalhe.inspetor-oculto){visibility:hidden;height:0;padding:0;border:0;overflow:hidden}
+}
+@media(max-width:767px){
+  :root{--hs-ativo:clamp(48px,min(calc(14dvh - 32px),15.5vw),62px);
+        --hs-heroi:clamp(48px,calc(10.5dvh - 26px),62px);
+        --mao-w:clamp(100px,29vw,124px)}
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:72px minmax(0,1fr) 78px!important}
+  body #tela-jogo #rotulo-mao{display:none}
+  body #tela-jogo #botoes{display:grid!important;grid-auto-flow:column;grid-auto-columns:1fr;
+    grid-template-columns:none!important;gap:.3rem;width:100%}
+  body #tela-jogo #botoes .btn{font-size:.78rem;line-height:1.1;padding:.3rem .15rem}
+  body #tela-jogo #botoes .btn-encerrar-gigante,body #tela-jogo #botoes .btn-primario-gigante{
+    font-size:.98rem!important;min-height:50px!important}
+}
+
+/* v10.2 · meio cabe no campo (centro+herói < altura do campo)
+   e folha do inspetor com altura explícita, sem faixa de 20px */
+:root{
+  --hs-ativo:clamp(50px,min(calc(15dvh - 44px),14vw),120px);
+  --hs-heroi:clamp(52px,calc(12dvh - 30px),100px);
+}
+@media(max-width:1199px){
+  body #lateral:has(#detalhe.aberto):not(:has(#detalhe.inspetor-oculto)){
+    height:min(54dvh,560px)!important;visibility:visible;transform:none}
+  body #lateral #detalhe{flex:1;min-height:0;overflow-y:auto}
+}
+@media(max-width:767px){
+  :root{--hs-ativo:clamp(48px,min(calc(14dvh - 32px),15.5vw),62px);
+        --hs-heroi:clamp(48px,calc(10.5dvh - 26px),62px)}
+}
+
+/* v10.3 · celular: filhos do herói/pilhas dentro da própria coluna */
+@media(max-width:767px){
+  body #tela-jogo .hs-meio .hs-nome-heroi{max-width:88px;font-size:.6rem;padding:.1rem .35rem}
+  body #tela-jogo .hs-meio .hs-poder{width:30px!important;height:30px!important}
+  body #tela-jogo .hs-esq .hs-pilhas .pilha{width:20px!important;min-width:0!important;min-height:0!important}
+  body #tela-jogo .hs-esq .hs-pilhas .pilha-descarte{width:22px!important}
+  body #tela-jogo .hs-centro .slot-vazio{font-size:.48rem;letter-spacing:.04em;overflow:hidden}
+  body #tela-jogo .hs-esq .trilha-rotulo{font-size:.42rem}
+  body #tela-jogo .hs-esq .casa-selo{width:16px;height:16px}
+}
+
+@media(max-width:767px){
+  body #tela-jogo .hs-retrato .hs-marcos{min-width:26px;height:26px;font-size:.68rem;right:0;bottom:0}
+  body #tela-jogo .hs-esq .pilha .contador{min-width:15px;height:15px;font-size:.55rem;right:-3px;top:-6px}
+  body #tela-jogo .hs-esq .trilha{padding:.2rem .25rem;gap:.1rem}
+  body #tela-jogo .hs-esq .trilha-contador{font-size:.92rem}
+}
+
+/* v11 · celular: selo n/6 na placa, sem cobrir o retrato */
+@media(max-width:767px){
+  body #tela-jogo .hs-meio .hs-nome-heroi{
+    max-width:104px;gap:.3rem;padding:.12rem .35rem .12rem .5rem;
+  }
+  body #tela-jogo .hs-meio .hs-nome-texto{
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  body #tela-jogo .hs-nome-heroi .hs-marcos{
+    min-width:27px;height:22px;padding:0 5px;font-size:.64rem;border-width:2px;
+  }
+}
+
+/* ============================================================
+   v11 · decks/pilhas na direita, inspetor overlay sem roubar mesa
+   Direita = Fontes (mana) + pilhas (deck, deck de Fontes,
+   descarte), espelhado: IA pilhas no topo, você pilhas embaixo.
+   Esquerda fica só com a Linha do Tempo. O inspetor não reserva
+   mais largura: a mesa usa a tela toda e ele só aparece como
+   folha por cima quando uma carta está aberta no detalhe.
+   ============================================================ */
+html body #tela-jogo #mesa{margin-right:0!important;max-width:100%!important}
+html body #tela-jogo div.campo.hs-campo.hs-lado{
+  grid-template-columns:minmax(150px,196px) minmax(0,1fr) minmax(196px,248px)!important}
+body #tela-jogo .hs-esq{justify-content:center}
+body #tela-jogo .hs-dir{flex-direction:column;justify-content:space-between;
+  align-items:stretch;gap:.45rem;padding:.15rem 0}
+body #tela-jogo .hs-ia .hs-dir{flex-direction:column-reverse}
+body #tela-jogo .hs-dir .hs-pilhas{flex:none}
+body #tela-jogo .hs-dir .zona-pilhas{display:flex;flex-direction:row;flex-wrap:nowrap;
+  justify-content:center;align-items:flex-start;gap:.55rem;padding:.55rem .2rem 1.25rem}
+body #tela-jogo .hs-dir .pilha{width:54px!important;min-width:0!important;flex:none}
+body #tela-jogo .hs-dir .pilha-descarte{width:60px!important}
+body #tela-jogo .hs-dir .pilha .rotulo-pilha{bottom:-1.2rem}
+/* inspetor: overlay à direita, invisível e sem largura reservada
+   enquanto nenhuma carta está aberta; aberto, flutua sobre a mesa */
+@media(min-width:768px){
+  html body #lateral{position:fixed!important;top:3.4rem!important;right:0!important;
+    bottom:0!important;left:auto!important;width:min(316px,88vw)!important;z-index:120;
+    box-sizing:border-box;overflow-y:auto;
+    transform:translateX(105%);visibility:hidden;pointer-events:none;
+    transition:transform .22s ease,visibility 0s linear .22s}
+  html body #lateral:has(#detalhe.aberto):not(:has(#detalhe.inspetor-oculto)){
+    transform:none;visibility:visible;pointer-events:auto;
+    transition:transform .22s ease}
+  html body #lateral .registro{position:static!important;width:auto;opacity:1}
+}
+@media(max-width:1100px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:minmax(118px,132px) minmax(0,1fr) minmax(150px,168px)!important}
+  body #tela-jogo .hs-dir .zona-pilhas{gap:.4rem}
+  body #tela-jogo .hs-dir .pilha{width:42px!important}
+  body #tela-jogo .hs-dir .pilha-descarte{width:47px!important}
+}
+@media(max-width:767px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:64px minmax(0,1fr) 90px!important}
+  body #tela-jogo .hs-dir{gap:.25rem;padding:.1rem 0}
+  body #tela-jogo .hs-dir .zona-pilhas{gap:.22rem;padding:.35rem .05rem .85rem}
+  body #tela-jogo .hs-dir .pilha{width:25px!important;min-height:0!important}
+  body #tela-jogo .hs-dir .pilha-descarte{width:28px!important}
+  body #tela-jogo .hs-dir .pilha .contador{min-width:15px;height:15px;font-size:.55rem;right:-3px;top:-6px}
+  body #tela-jogo .hs-dir .pilha .rotulo-pilha{font-size:.44rem;bottom:-.78rem}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #lateral{transition:none}
+}
+
+/* v11.1 · vence padding reservado do inspetor e tamanho antigo das pilhas */
+html body #tela-jogo{padding-right:0!important}
+html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:54px!important}
+html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:60px!important}
+@media(max-width:1100px){
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:42px!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:47px!important}
+}
+@media(max-width:767px){
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:25px!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:28px!important}
+}
+
+/* ============================================================
+   v12 · celular sem sobreposição + banner compacto no canto
+   - banner vira plaqueta no canto superior esquerdo, abaixo do
+     HUD: não cobre ações, botões nem a trilha;
+   - no celular a trilha ganha coluna legível, os botões quebram
+     em grade (nunca um sobre o outro) e o inspetor aberto
+     RESERVA altura: a mesa encolhe em vez de ficar por baixo.
+   ============================================================ */
+html body #banner-turno{
+  position:fixed!important;inset:auto!important;
+  top:calc(env(safe-area-inset-top,0px) + 3.55rem)!important;
+  left:.55rem!important;right:auto!important;bottom:auto!important;
+  display:block!important;width:min(232px,58vw)!important;
+  max-width:calc(100vw - 1.1rem)!important;z-index:140!important;
+  pointer-events:none!important;
+}
+html body #banner-turno .faixa{
+  box-sizing:border-box!important;width:100%!important;max-width:100%!important;
+  padding:.48rem .7rem .52rem!important;text-align:left!important;
+  background:linear-gradient(100deg,rgba(18,12,5,.94),rgba(43,29,14,.88))!important;
+  border:1px solid rgba(217,164,65,.72)!important;border-left:4px solid #c9a227!important;
+  border-radius:4px 12px 12px 4px!important;
+  box-shadow:0 10px 24px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,240,200,.22)!important;
+  animation:bannerCanto .32s cubic-bezier(.2,1.25,.4,1) both!important;
+}
+html body #banner-turno h2{
+  margin:0!important;font-size:clamp(1rem,2.2vw,1.32rem)!important;
+  line-height:1.05!important;letter-spacing:.1em!important;white-space:nowrap;
+}
+html body #banner-turno p{
+  margin:.16rem 0 0!important;font-size:.74rem!important;line-height:1.15!important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@keyframes bannerCanto{
+  from{transform:translateX(-14px);opacity:0}
+  to{transform:translateX(0);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  html body #banner-turno .faixa{animation:none!important}
+}
+
+@media(max-width:767px){
+  :root{--inspetor-h:min(36dvh,330px)}
+  html body #banner-turno{
+    top:calc(env(safe-area-inset-top,0px) + 3.35rem)!important;
+    left:.45rem!important;width:min(172px,49vw)!important;
+  }
+  html body #banner-turno .faixa{padding:.4rem .58rem .44rem!important}
+  html body #banner-turno h2{font-size:1rem!important}
+  html body #banner-turno p{font-size:.68rem!important}
+
+  /* colunas: trilha legível à esquerda, decks/Fontes à direita,
+     centro com o restante — nenhuma zona invade a vizinha */
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:76px minmax(0,1fr) 84px!important;gap:.28rem!important;
+  }
+  body #tela-jogo .hs-esq,body #tela-jogo .hs-dir{padding:.12rem!important}
+  body #tela-jogo .hs-trilha{width:100%!important;overflow:hidden!important}
+  body #tela-jogo .trilha{
+    width:100%!important;box-sizing:border-box!important;
+    padding:.32rem .28rem!important;gap:.18rem!important;
+  }
+  body #tela-jogo .trilha-tempo{min-width:0!important;gap:.14rem!important}
+  body #tela-jogo .trilha-rotulo{
+    display:block!important;max-width:100%!important;min-height:1.55em;
+    font-size:.5rem!important;line-height:1.12!important;letter-spacing:0!important;
+    white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+    overflow-wrap:anywhere;text-align:center!important;
+  }
+  body #tela-jogo .trilha-fio{
+    gap:.14rem!important;padding:0!important;justify-content:space-between!important;
+  }
+  body #tela-jogo .trilha .casa{flex:1 1 0!important;min-width:0!important}
+  body #tela-jogo .casa-selo{width:19px!important;height:19px!important;font-size:.68rem!important}
+  body #tela-jogo .casa-nome{
+    display:block!important;max-width:100%;font-size:.42rem!important;
+    line-height:1.1!important;letter-spacing:0!important;text-align:center;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  body #tela-jogo .trilha-contador{font-size:1.02rem!important;line-height:1!important}
+  body #tela-jogo .hs-dir .zona-pilhas{gap:.18rem!important;padding:.32rem 0 .78rem!important}
+  body #tela-jogo .hs-dir .hs-pilhas .pilha{width:24px!important}
+  body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:27px!important}
+  body #tela-jogo .zona-fontes{padding:.28rem .18rem!important}
+  body #tela-jogo .fontes-fileira{gap:.18rem!important}
+  body #tela-jogo .zona-fontes .fonte{width:21px!important;height:21px!important}
+
+  /* ações: grade que quebra linha conforme a quantidade.
+     2–3 botões numa fileira; 4 viram 2×2; 5+ viram 3 colunas. */
+  body #tela-jogo #acoes{
+    flex-direction:column!important;align-items:stretch!important;
+    gap:.24rem!important;padding:.32rem .45rem!important;box-sizing:border-box!important;
+  }
+  body #tela-jogo .recado{
+    flex:none!important;width:100%;text-align:center!important;
+    font-size:.84rem!important;line-height:1.15!important;
+  }
+  body #tela-jogo #botoes{
+    display:grid!important;grid-auto-flow:row!important;
+    grid-template-columns:repeat(auto-fit,minmax(88px,1fr))!important;
+    gap:.35rem!important;width:100%!important;margin:0!important;
+  }
+  body #tela-jogo #botoes:has(>button:nth-child(4):last-child){
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  body #tela-jogo #botoes:has(>button:nth-child(5)){
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  }
+  body #tela-jogo #botoes .btn{
+    width:100%!important;min-width:0!important;min-height:46px!important;
+    padding:.32rem .18rem!important;font-size:.82rem!important;line-height:1.08!important;
+    white-space:normal!important;overflow:hidden;text-overflow:ellipsis;
+  }
+  body #tela-jogo #botoes .btn-encerrar-gigante,
+  body #tela-jogo #botoes .btn-primario-gigante{
+    order:99!important;min-width:0!important;min-height:50px!important;
+    font-size:1rem!important;
+  }
+
+  /* inspetor: folha inferior com altura reservada. Fechado sai da
+     tela; aberto, a mesa encolhe e nada fica por baixo dele. */
+  html body #lateral{
+    position:fixed!important;left:0!important;right:0!important;top:auto!important;
+    bottom:0!important;width:auto!important;height:var(--inspetor-h)!important;
+    max-height:var(--inspetor-h)!important;z-index:120!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    border-radius:16px 16px 0 0!important;
+    transform:translateY(calc(100% + 14px));visibility:hidden;
+    pointer-events:none;
+    transition:transform .24s ease,visibility 0s linear .24s;
+  }
+  html body #lateral:has(#detalhe.aberto:not(.inspetor-oculto)){
+    transform:none;visibility:visible;pointer-events:auto;
+    transition:transform .24s ease;
+  }
+  html body #lateral #detalhe{
+    display:block!important;height:100%!important;max-height:100%!important;
+    box-sizing:border-box!important;overflow-y:auto!important;
+    padding:.38rem .6rem .7rem!important;opacity:1!important;transform:none!important;
+    -webkit-overflow-scrolling:touch;
+  }
+  html body #lateral .registro{display:none!important}
+  html body #lateral #detalhe .fechar{
+    position:sticky!important;top:0!important;z-index:2;
+    display:block!important;width:100%!important;min-height:44px!important;
+    margin:0 0 .35rem!important;
+  }
+  html body #lateral #detalhe .carta.grande{
+    width:min(238px,70vw)!important;max-width:100%!important;
+    margin:.15rem auto!important;
+  }
+
+  /* mesa compacta enquanto o inspetor está aberto: campos, ações,
+     botões, trilha e mão continuam visíveis acima da folha */
+  body:has(#detalhe.aberto:not(.inspetor-oculto)){
+    --hs-ativo:42px;--hs-ativo-ia:38px;
+    --hs-banco:27px;--hs-banco-ia:25px;
+    --hs-heroi:40px;--hs-heroi-ia:36px;
+    --mao-w:76px;--mao-h:106px;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mesa{
+    height:calc(100dvh - 3.1rem - var(--inspetor-h))!important;
+    max-height:calc(100dvh - 3.1rem - var(--inspetor-h))!important;
+    gap:.16rem!important;padding:.16rem .28rem!important;
+    overflow:hidden!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #acoes{
+    padding:.24rem .4rem!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .recado{display:none!important}
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #botoes .btn{
+    min-height:44px!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .hs-nome-heroi{
+    max-width:92px!important;font-size:.56rem!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .casa-nome{display:none!important}
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha-rotulo{min-height:0}
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .sem-fonte,
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .rotulo-pilha{display:none!important}
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .mao-wrap{
+    max-height:118px!important;overflow:hidden!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mao{
+    padding:.18rem .55rem .3rem!important;overflow-x:auto!important;overflow-y:hidden!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mao .carta.selecionada{
+    transform:none!important;
+  }
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+  html body #lateral{transition:none!important}
+}
+
+/* v12.1 · ajustes medidos: primário não ocupa a fileira toda,
+   trilha com iniciais O/A/L legíveis e banner sem tocar a trilha */
+@media(max-width:767px){
+  body #tela-jogo #botoes .btn{grid-column:auto!important}
+  body #tela-jogo .trilha-rotulo{
+    min-height:2.24em!important;font-size:.48rem!important;line-height:1.12!important;
+    overflow:hidden!important;overflow-wrap:break-word!important;hyphens:auto;
+  }
+  body #tela-jogo .casa-nome{font-size:0!important;line-height:1!important}
+  body #tela-jogo .casa-nome::first-letter{
+    font-size:.56rem!important;font-weight:800;letter-spacing:0;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha{
+    padding:.24rem .24rem!important;gap:.12rem!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha-rotulo{
+    min-height:0!important;height:.95em;font-size:.42rem!important;line-height:.95!important;
+    white-space:nowrap!important;text-overflow:ellipsis!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .casa-selo{
+    width:17px!important;height:17px!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha-contador{
+    font-size:.92rem!important;
+  }
+}
+@media(max-width:380px){
+  html body #banner-turno{top:calc(env(safe-area-inset-top,0px) + 3.18rem)!important}
+  html body #banner-turno .faixa{padding:.32rem .55rem!important}
+  html body #banner-turno h2{font-size:.95rem!important}
+  html body #banner-turno p{display:none!important}
+}
+
+/* v12.2 · trilha não estoura a coluna; Encerrar legível */
+@media(max-width:767px){
+  body #tela-jogo .trilha-tempo{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+  }
+  body #tela-jogo .trilha-rotulo{
+    width:100%!important;max-width:100%!important;min-width:0!important;
+    box-sizing:border-box!important;
+  }
+  body #tela-jogo #botoes:has(>button:nth-child(3):last-child){
+    grid-template-columns:.95fr .82fr 1.23fr!important;
+  }
+  body #tela-jogo #botoes .btn-encerrar-gigante,
+  body #tela-jogo #botoes .btn-primario-gigante{
+    font-size:.94rem!important;letter-spacing:.01em!important;
+    padding-inline:.08rem!important;white-space:nowrap!important;
+  }
+  body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .hs-nome-heroi{
+    display:none!important;
+  }
+}
+
+/* v13 · perspectiva Hearthstone só nos decorativos (agente 4/5)
+   A grade/cartas continuam frontais e legíveis; quem inclina é o
+   cenário (canvas 3D/props/cantos), contido por escala+clip pra
+   nunca vazar, cortar ou pousar sobre zona importante. */
+html,body{overflow-x:clip!important}
+body #tela-jogo{min-width:0!important;overflow-x:clip!important}
+body #tela-jogo #mesa{
+  perspective:1200px!important;perspective-origin:50% 38%!important;
+  min-width:0!important;max-width:100%!important;
+}
+body #tela-jogo #mesa3d,
+body #tela-jogo #modelos3d-props{
+  pointer-events:none!important;
+  max-width:100%!important;max-height:100%!important;
+  transform:rotateX(7deg) scale(.965)!important;
+  transform-origin:50% 62%!important;
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+/* cantos fotográficos acompanham a inclinação sem sair da caixa */
+body #tela-jogo #mesa::before{
+  transform:rotateX(5deg) scale(.985)!important;
+  transform-origin:50% 60%!important;
+  pointer-events:none!important;
+}
+@media(max-width:1100px){
+  body #tela-jogo #mesa{perspective:900px!important}
+  body #tela-jogo #mesa3d,body #tela-jogo #modelos3d-props{
+    transform:rotateX(5deg) scale(.95)!important;
+  }
+}
+@media(max-width:767px){
+  /* celular: perspectiva reduzida, decorativo menor e recortado
+     longe de mão/botões/trilha (faixa inferior fora) */
+  body #tela-jogo #mesa{perspective:700px!important;perspective-origin:50% 34%!important}
+  body #tela-jogo #mesa3d{
+    transform:rotateX(3deg) scale(.9)!important;
+    transform-origin:50% 42%!important;
+    clip-path:inset(0 0 24% 0)!important;
+    opacity:.85!important;
+  }
+  body #tela-jogo #modelos3d-props{display:none!important}
+  body #tela-jogo #mesa::before{
+    transform:rotateX(2deg) scale(.97)!important;opacity:.8!important;
+  }
+}
+@media(max-width:380px){
+  body #tela-jogo #mesa3d{transform:rotateX(2deg) scale(.86)!important;opacity:.75!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body #tela-jogo #mesa3d,body #tela-jogo #modelos3d-props,
+  body #tela-jogo #mesa::before{transform:none!important;will-change:auto}
+}
+/* v13.1 · mesa em perspectiva não vaza a viewport */
+body #tela-jogo #mesa{
+  box-sizing:border-box!important;
+  width:calc(100% - 8px)!important;max-width:calc(100vw - 8px)!important;
+  margin-inline:auto!important;
+}
+@media(max-width:767px){
+  body #tela-jogo #mesa{width:calc(100% - 4px)!important;max-width:calc(100vw - 4px)!important}
+}
+
+/* ============================================================
+   v14 · celular: inspetor é folha inferior contida (agente 3/5)
+   Causa do defeito do print 05: animacoes.css carrega DEPOIS
+   deste arquivo e põe #detalhe{position:fixed;bottom:0} em
+   telas <=1100px; a v12 deu height:100% ao #detalhe achando
+   que era 100% da folha (#lateral), mas fixed mede 100% da
+   VIEWPORT — a carta gigante cobria a mesa inteira e o fundo
+   escuro do #detalhe apagava o jogo. Correção: no celular o
+   #detalhe volta a ser estático DENTRO da folha, a folha tem
+   altura contida (41dvh) e a mesa reserva esse espaço
+   (regra body:has(...) da v12, que lê --inspetor-h), então
+   mão e botões de ação ficam sempre acima da folha, visíveis
+   e tocáveis — nada de inspetor interceptando "Manter a mão".
+   A carta é dimensionada pela altura da folha (sem rolagem
+   pra ler a habilidade) e o fechar vira aba lateral >=44px.
+   Tudo com !important: este arquivo carrega antes de
+   animacoes.css/jogo.css/texturas.css/perspectiva.css.
+   ============================================================ */
+@media(max-width:767px){
+  :root{--inspetor-h:min(41dvh,360px)}
+
+  /* sem vazamento horizontal: caixa da mesa e faixas na viewport */
+  html body main,html body #tela-jogo{max-width:100vw!important;box-sizing:border-box!important}
+  html body #tela-jogo #acoes,html body #tela-jogo .mao-wrap{
+    max-width:100%!important;box-sizing:border-box!important}
+  html body #banner-turno{max-width:calc(100vw - .9rem)!important}
+  html body #banner-turno .faixa{box-sizing:border-box!important;max-width:100%!important}
+  html body #banner-turno h2{overflow:hidden!important;text-overflow:ellipsis!important}
+
+  /* alvos de toque das ações sempre >=44px, mesmo com a mesa
+     compacta do inspetor aberto */
+  html body #tela-jogo #botoes .btn{min-height:48px!important}
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #botoes .btn{
+    min-height:46px!important}
+
+  /* --- a folha: fixa embaixo, altura contida, fora da tela fechada --- */
+  html body #lateral{
+    position:fixed!important;left:0!important;right:0!important;top:auto!important;
+    bottom:0!important;width:auto!important;max-width:100vw!important;
+    height:var(--inspetor-h)!important;max-height:var(--inspetor-h)!important;
+    z-index:160!important;display:block!important;padding:0!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    border-left:none!important;border-radius:18px 18px 0 0!important;
+    background:linear-gradient(180deg,#2e2010,#170f06)!important;
+    box-shadow:0 -18px 42px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,233,176,.35)!important;
+    transform:translateY(calc(100% + 18px))!important;
+    visibility:hidden!important;pointer-events:none!important;
+    transition:transform .24s ease,visibility 0s linear .24s!important;
+  }
+  html body #lateral:has(#detalhe.aberto:not(.inspetor-oculto)){
+    transform:none!important;visibility:visible!important;pointer-events:auto!important;
+    transition:transform .24s ease!important;
+  }
+  /* --- o detalhe: estático dentro da folha, nunca fixed gigante --- */
+  html body #lateral #detalhe{
+    position:static!important;inset:auto!important;z-index:auto!important;
+    display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+    width:100%!important;height:100%!important;max-height:100%!important;min-height:0!important;
+    box-sizing:border-box!important;overflow:hidden!important;
+    padding:.5rem 3.4rem calc(.55rem + env(safe-area-inset-bottom,0px)) .6rem!important;
+    background:transparent!important;border-top:3px solid #c9a227!important;
+    box-shadow:none!important;animation:none!important;transform:none!important;
+    opacity:1!important;
+  }
+  html body #lateral #detalhe.inspetor-oculto{opacity:1!important;transform:none!important}
+  html body #lateral .registro{display:none!important}
+  /* carta legível sem rolar: altura manda, largura sai do 5:7.
+     390x844 -> folha 346px, carta ~233x326. 360x740 -> 303px, ~202x283. */
+  html body #lateral #detalhe .carta.grande{
+    flex:none!important;
+    width:min(248px,66vw,calc((var(--inspetor-h) - 20px - env(safe-area-inset-bottom,0px))/1.4))!important;
+    height:auto!important;aspect-ratio:5/7!important;max-width:100%!important;
+    margin:0 auto!important;
+  }
+  html body #lateral #detalhe .dica{color:#e8d5a3!important;text-align:center}
+  /* fechar: aba lateral da folha, alvo 44x104, sem cobrir a carta */
+  html body #lateral #detalhe .fechar{
+    position:absolute!important;top:50%!important;right:0!important;left:auto!important;
+    transform:translateY(-50%)!important;z-index:3!important;
+    display:grid!important;place-items:center!important;
+    width:44px!important;min-width:44px!important;height:104px!important;min-height:104px!important;
+    margin:0!important;padding:.4rem 0!important;
+    writing-mode:vertical-rl!important;letter-spacing:.14em!important;
+    font-size:.82rem!important;font-weight:700!important;color:#ffe9b0!important;
+    background:linear-gradient(180deg,#7a1f1a,#4d130e)!important;
+    border:1px solid rgba(255,217,104,.75)!important;border-right:none!important;
+    border-radius:12px 0 0 12px!important;cursor:pointer!important;
+    box-shadow:-6px 0 16px rgba(0,0,0,.5)!important;
+  }
+  html body #lateral #detalhe .fechar:active{filter:brightness(1.25)}
+
+  /* --- eventos 3D / ativação: abaixo de mão (70), ações (80),
+     banner (140), HUD (130) e folha (160); a chama continua
+     sobre o campo, nunca sobre inspetor, mão ou botões --- */
+  html body #efeitos-eventos3d,html body #efeitos-ativacao{
+    z-index:55!important;pointer-events:none!important;max-width:100vw!important;
+  }
+  html body #mesa3d{z-index:30!important;pointer-events:none!important}
+  html body #modelos3d-props{z-index:2!important;pointer-events:none!important}
+  /* com a folha aberta, recorta a faixa dela dos canvas de evento */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #efeitos-eventos3d,
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #efeitos-ativacao,
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #mesa3d{
+    clip-path:inset(0 0 var(--inspetor-h) 0)!important;
+  }
+}
+@media(max-width:767px) and (prefers-reduced-motion:reduce){
+  html body #lateral{transition:none!important}
+}
+/* tablet/janela média (768–1100): mesmo defeito de raiz — o
+   #detalhe fixed de animacoes.css escapava do painel lateral.
+   Aqui ele só volta pra dentro do painel; o layout de painel
+   à direita da v11 e o desktop (>1100) não mudam. */
+@media(min-width:768px) and (max-width:1100px){
+  html body #lateral #detalhe{
+    position:static!important;inset:auto!important;width:auto!important;
+    height:auto!important;max-height:100%!important;overflow-y:auto!important;
+    animation:none!important;transform:none!important;box-shadow:none!important;
+  }
+  html body #lateral #detalhe .fechar{
+    display:block!important;width:100%!important;min-height:44px!important;
+    margin:0 0 .45rem!important;
+  }
+  html body #efeitos-eventos3d,html body #efeitos-ativacao{
+    z-index:55!important;pointer-events:none!important;
+  }
+}
+
+/* v14.1 · celular: mesa sem vazar a viewport (a projeção da
+   perspectiva esticava o rect 2px à direita e 6px embaixo) e
+   campos compactos cabendo na mesa encolhida da folha aberta */
+@media(max-width:767px){
+  html body #tela-jogo #mesa{
+    width:calc(100% - 10px)!important;max-width:calc(100vw - 10px)!important;
+    height:calc(100% - 10px)!important;margin:0 auto!important;
+    box-sizing:border-box!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)){
+    --hs-ativo:clamp(36px,5dvh,44px);--hs-ativo-ia:clamp(33px,4.6dvh,40px);
+    --hs-banco:clamp(24px,3.4dvh,30px);--hs-banco-ia:clamp(22px,3.1dvh,28px);
+    --hs-heroi:clamp(34px,4.8dvh,42px);--hs-heroi-ia:clamp(31px,4.4dvh,38px);
+    --mao-w:clamp(70px,9.5dvh,80px);--mao-h:calc(var(--mao-w)*1.4);
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo div.campo.hs-campo.hs-lado{
+    padding:.22rem .3rem!important;border-width:6px!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .mao-wrap{
+    max-height:calc(var(--mao-h) + 14px)!important;
+  }
+}
+
+/* v15 · integração: banner mobile fora da trilha + placa com nome
+   inteiro + rótulo da trilha sem quebrar em letras verticais.
+   O banner pousa centrado sobre a faixa de ações (como no
+   desktop), pointer-events none, sem tocar trilha nem HUD. */
+@media(max-width:767px){
+  html body #banner-turno{
+    top:36dvh!important;left:50%!important;right:auto!important;
+    transform:translate(-50%,-50%)!important;
+    width:min(160px,46vw)!important;
+  }
+  html body #banner-turno .faixa{
+    text-align:center!important;border-radius:999px!important;
+    border-left:1px solid rgba(217,164,65,.72)!important;
+    padding:.45rem .6rem .5rem!important;
+  }
+  html body #banner-turno p{display:block!important}
+  body #tela-jogo .hs-meio .hs-nome-heroi{
+    max-width:min(172px,100%)!important;width:max-content!important;
+    font-size:.66rem!important;padding:.14rem .5rem!important;
+  }
+  body #tela-jogo .hs-meio .hs-nome-texto{
+    white-space:nowrap!important;overflow:visible!important;
+    text-overflow:clip!important;
+  }
+  body #tela-jogo .trilha-rotulo{
+    font-size:.44rem!important;letter-spacing:0!important;
+    overflow-wrap:normal!important;word-break:normal!important;
+    hyphens:none!important;overflow:visible!important;
+  }
+}
+@media(max-width:380px){
+  html body #banner-turno p{display:block!important;font-size:.66rem!important}
+}
+
+/* v16 · contenção geral sem sobreposição (1280x720/1366/1920/390)
+   Perspectiva projetava a mesa 2-3px fora da viewport e o centro
+   contra-inclinado invadia a faixa de ações em altura curta. */
+html body #tela-jogo #mesa{
+  --inclinacao:5deg!important;
+  width:calc(100vw - 24px)!important;max-width:calc(100vw - 24px)!important;
+  margin-inline:auto!important;box-sizing:border-box!important;
+}
+@media(max-height:820px) and (min-width:768px){
+  html body #tela-jogo #mesa{--inclinacao:2.5deg!important}
+  :root{
+    --hs-ativo:clamp(48px,calc(12.5dvh - 34px),76px)!important;
+    --hs-heroi:clamp(56px,calc(10dvh - 14px),72px)!important;
+    --mao-w:clamp(84px,calc(13dvh - 18px),108px)!important;
+  }
+  html body #tela-jogo .hs-meio{gap:.12rem!important;justify-content:center!important}
+  html body #tela-jogo .hs-nome-heroi{font-size:.68rem!important;padding:.08rem .45rem!important}
+}
+@media(max-width:767px){
+  html body #tela-jogo #mesa{--inclinacao:2deg!important;width:calc(100vw - 12px)!important;max-width:calc(100vw - 12px)!important}
+}
+
+/* v17 · bug 1280x720: retrato do historiador colapsava em faixinha
+   Causa medida: --hs-heroi caía pra ~56px em altura curta, o arco
+   ficava 50x52 e a placa cobria a base — sobrava só o topo do rosto
+   atrás da placa, dos dois lados (IA 46x47, você 50x52 em 720p).
+   Correção com orçamento de altura: em janela baixa o centro cede
+   um pouco (ativo menor), a mão cede um pouco, e o arco cresce e
+   fica mais alto (1/1.16) com altura mínima garantida — rosto
+   inteiro visível acima da placa, sem estourar o campo.
+   html:root vence o :root!important de centro-cantos.css, que
+   carrega depois deste arquivo e anulava o --hs-ativo da v16. */
+@media(min-width:768px) and (max-height:860px){
+  html:root{
+    --hs-ativo:clamp(52px,calc(10.5dvh - 16px),66px)!important;
+    --hs-heroi:clamp(76px,calc(12dvh - 10px),88px)!important;
+    --mao-w:clamp(74px,calc(11.5dvh - 8px),90px)!important;
+  }
+  html body #tela-jogo .hs-meio{gap:.05rem!important}
+  html body #tela-jogo .hs-meio .hs-retrato{
+    width:calc(var(--hs-heroi)*.92)!important;
+    aspect-ratio:1/1.16!important;
+    min-height:calc(var(--hs-heroi)*1.07)!important;
+    flex:none!important;
+  }
+  html body #tela-jogo .hs-ia .hs-meio .hs-retrato{
+    width:calc(var(--hs-heroi-ia)*.95)!important;
+    min-height:calc(var(--hs-heroi-ia)*1.1)!important;
+  }
+  /* placa só encosta na base do arco, nunca sobe pelo rosto */
+  html body #tela-jogo .hs-meio .hs-nome-heroi{margin-top:-.35rem!important}
+}
+
+/* ============================================================
+   v18 · botões de poder e pilhas maiores, sem corte (360–1920)
+   Orçamento por faixa: a coluna direita cresce junto com as
+   pilhas (deck + Fontes + descarte + gaps + contador), e a
+   linha do herói ganha respiro lateral pra animação de giro
+   (turn around/off, scale ~1.18) não encostar no retrato nem
+   vazar da coluna do meio. Só responsivo.css.
+   ============================================================ */
+html body #tela-jogo div.campo.hs-campo.hs-lado{
+  grid-template-columns:minmax(150px,196px) minmax(0,1fr) minmax(238px,286px)!important;
+}
+html body #tela-jogo .hs-meio .hs-heroi-linha-inner{
+  gap:.55rem!important;padding-inline:.4rem!important;box-sizing:border-box!important;
+}
+html body #tela-jogo .hs-meio .hs-poder{
+  width:clamp(52px,min(8dvh,5vw),66px)!important;
+  height:clamp(52px,min(8dvh,5vw),66px)!important;
+  flex:none!important;transform-origin:center!important;
+}
+html body #tela-jogo .hs-dir .zona-pilhas{
+  gap:.55rem!important;padding:.6rem .4rem 1.35rem!important;box-sizing:border-box!important;
+}
+html body #tela-jogo .hs-dir .hs-pilhas .pilha{
+  width:clamp(58px,min(9dvh,5.2vw),72px)!important;
+  height:auto!important;aspect-ratio:5/7!important;min-height:0!important;
+  box-sizing:border-box!important;flex:none!important;
+}
+html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{
+  width:clamp(64px,min(10dvh,5.8vw),80px)!important;
+}
+/* altura curta (720p/notebook): ainda maior que antes, sem estourar o campo */
+@media(min-width:768px) and (max-height:820px){
+  html body #tela-jogo .hs-meio .hs-poder{
+    width:clamp(50px,7.8dvh,58px)!important;height:clamp(50px,7.8dvh,58px)!important;
+  }
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:clamp(56px,8.6dvh,64px)!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:clamp(62px,9.4dvh,72px)!important}
+}
+/* tablet / janela média */
+@media(max-width:1100px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:minmax(118px,132px) minmax(0,1fr) minmax(192px,214px)!important;
+  }
+  html body #tela-jogo .hs-meio .hs-poder{
+    width:clamp(46px,min(7dvh,6vw),56px)!important;
+    height:clamp(46px,min(7dvh,6vw),56px)!important;
+  }
+  html body #tela-jogo .hs-dir .zona-pilhas{gap:.45rem!important;padding:.55rem .35rem 1.25rem!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:50px!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:56px!important}
+}
+/* celular: poder 42px (era 34), pilhas 26/29 (eram 24/27),
+   coluna direita 94px comporta 26+26+29+gaps+contador */
+@media(max-width:767px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:70px minmax(0,1fr) 94px!important;gap:.24rem!important;
+  }
+  html body #tela-jogo .hs-meio .hs-heroi-linha-inner{gap:.34rem!important;padding-inline:.28rem!important}
+  html body #tela-jogo .hs-meio .hs-poder{width:42px!important;height:42px!important;margin-bottom:.25rem!important}
+  html body #tela-jogo .hs-dir .zona-pilhas{gap:.2rem!important;padding:.38rem .22rem .92rem!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:26px!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:29px!important}
+  html body #tela-jogo .hs-dir .pilha .rotulo-pilha{bottom:-.92rem!important}
+  /* inspetor aberto: mesa compacta, poder cede pra não estourar altura */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .hs-meio .hs-poder{
+    width:36px!important;height:36px!important;
+  }
+}
+@media(max-width:380px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:66px minmax(0,1fr) 90px!important;gap:.2rem!important;
+  }
+  html body #tela-jogo .hs-meio .hs-poder{width:40px!important;height:40px!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha{width:25px!important}
+  html body #tela-jogo .hs-dir .hs-pilhas .pilha-descarte{width:28px!important}
+}
+
+/* v18.1 · contadores/rótulos das pilhas legíveis (agente 3/5)
+   Pilhas já cresceram na v18; aqui o contador acompanha sem
+   invadir a pilha vizinha: gap maior e badge contido no canto. */
+html body #tela-jogo .hs-dir .zona-pilhas{gap:.68rem!important}
+html body #tela-jogo .hs-dir .pilha .contador{
+  min-width:34px!important;height:34px!important;padding:0 7px!important;
+  right:-7px!important;top:-12px!important;
+  font-size:1rem!important;line-height:1!important;font-weight:900!important;
+  border-width:2px!important;box-sizing:border-box!important;
+}
+html body #tela-jogo .hs-dir .pilha .rotulo-pilha{
+  font-size:.72rem!important;font-weight:800!important;letter-spacing:.07em!important;
+  bottom:-1.38rem!important;text-shadow:0 2px 5px #000!important;
+}
+@media(max-width:1100px){
+  html body #tela-jogo .hs-dir .zona-pilhas{gap:.55rem!important}
+  html body #tela-jogo .hs-dir .pilha .contador{
+    min-width:30px!important;height:30px!important;font-size:.92rem!important;
+    right:-6px!important;top:-11px!important;
+  }
+  html body #tela-jogo .hs-dir .pilha .rotulo-pilha{font-size:.66rem!important;bottom:-1.28rem!important}
+}
+@media(max-width:767px){
+  html body #tela-jogo .hs-dir .zona-pilhas{gap:.3rem!important}
+  html body #tela-jogo .hs-dir .pilha .contador{
+    min-width:20px!important;height:20px!important;padding:0 4px!important;
+    right:-4px!important;top:-8px!important;font-size:.68rem!important;
+    border-width:1.5px!important;
+  }
+  html body #tela-jogo .hs-dir .pilha .rotulo-pilha{
+    display:block!important;font-size:.52rem!important;bottom:-.98rem!important;
+  }
+}
+@media(max-width:380px){
+  html body #tela-jogo .hs-dir .pilha .contador{
+    min-width:19px!important;height:19px!important;font-size:.64rem!important;right:-3px!important;
+  }
+}
+
+/* v19 · poderes maiores sem invadir zonas no celular: a placa do
+   nome cede largura (texto com reticências, selo n/6 visível) pra
+   linha poder+retrato+poder caber na coluna do meio sem pousar
+   sobre trilha (esq) nem pilhas/Fontes (dir). Desktop já medido
+   sem interseção com poder 56-66px (v18). */
+@media(max-width:767px){
+  html body #tela-jogo .hs-meio .hs-heroi-linha-inner{gap:.25rem!important;padding-inline:0!important}
+  html body #tela-jogo .hs-meio .hs-nome-heroi{
+    max-width:80px!important;width:auto!important;box-sizing:border-box!important;
+    padding:.12rem .3rem!important;overflow:hidden!important;
+  }
+  html body #tela-jogo .hs-meio .hs-nome-texto{
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;
+  }
+  html body #tela-jogo .hs-meio .hs-nome-heroi small{display:none!important}
+}
+@media(max-width:380px){
+  html body #tela-jogo .hs-meio .hs-nome-heroi{max-width:60px!important}
+}
+
+/* ============================================================
+   v20 · correcao2 inspetor mobile (agente 2/5)
+   Só celular (max-width:767px); tablet/desktop intactos.
+   A v14 deixou a folha em 41dvh (346px em 390x844, carta
+   233x326) e o fechar encostado/cortado na borda direita
+   (right:0, rect right=390), e a v18 derrubava os poderes
+   pra 36px com o inspetor aberto. Aqui:
+   - folha contida de verdade: 35dvh, teto 300px (295px em
+     390x844; 259px em 360x740). Como a mesa reserva
+     --inspetor-h (v12), os ~51px devolvidos vão pros campos:
+     é essa altura que paga os poderes de volta a 42px, sem
+     encolher pilhas/decks nem botões de Habilidade/Tese.
+   - carta dimensionada pela altura da folha (198x277 em
+     390x844): habilidade da arte ainda legível sem rolar.
+   - fechar 46x104 com 10px de respiro da borda direita
+     (rect right=380 em 390px), cantos arredondados dos dois
+     lados; o padding-right do #detalhe reserva a faixa dele,
+     então carta e fechar ficam equilibrados na largura.
+   Bloco novo no fim do arquivo, sem reescrever blocos
+   antigos (o agente 3 edita topo/mão/HUD depois deste).
+   ============================================================ */
+@media(max-width:767px){
+  :root{--inspetor-h:min(35dvh,300px)}
+
+  /* faixa do fechar reservada à direita; carta centrada no resto */
+  html body #lateral #detalhe{
+    padding:.45rem 4.15rem calc(.45rem + env(safe-area-inset-bottom,0px)) .55rem!important;
+  }
+  html body #lateral #detalhe .carta.grande{
+    width:min(214px,62vw,calc((var(--inspetor-h) - 18px - env(safe-area-inset-bottom,0px))/1.4))!important;
+  }
+  /* fechar totalmente dentro da viewport, alvo >=44px, com respiro */
+  html body #lateral #detalhe .fechar{
+    right:10px!important;
+    width:46px!important;min-width:46px!important;
+    height:104px!important;min-height:104px!important;
+    border:1px solid rgba(255,217,104,.75)!important;
+    border-radius:12px!important;
+  }
+
+  /* poderes mantêm os 42px do celular mesmo com a folha aberta
+     (neutraliza a queda pra 36px do fim da v18; a altura extra
+     vem da folha menor, via reserva de --inspetor-h na mesa) */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .hs-meio .hs-poder{
+    width:42px!important;height:42px!important;
+  }
+}
+/* telas <=380px: poder segue os 40px que já tinha fechado (v18) */
+@media(max-width:380px){
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .hs-meio .hs-poder{
+    width:40px!important;height:40px!important;
+  }
+}
+
+/* ============================================================
+   v21 · correcao2 topo mobile + mão + HUD (agente 3/5)
+   Defeitos medidos antes (390x844 / 1920x1080 / 1280x720):
+   - HUD §ACERVO em x=8.8/y=6.4, encostado nas bordas.
+   - Celular: rótulos Deck/Fontes/Descarte com padding lateral
+     de .5rem viravam pílulas de 44–68px sobre centros a ~30px
+     — sobrepostos e ilegíveis; com o inspetor aberto os
+     rótulos sumiam (v12) e a trilha encolhia pra era a
+     6.7px em 1 linha com reticências, sem iniciais das casas.
+   - Mão desktop: carta mais baixa com bottom=1076/1080
+     (3.6px de respiro, stats na borda); em 1280x720 a mesa
+     projetava até 720.5 e a mão ficava a 15px da borda.
+   - Bônus: mão compacta (inspetor aberto) com a 5ª carta em
+     right=391 numa viewport de 390.
+   Correção sem encolher tamanhos aprovados (pilha 26/29,
+   contador 20, poder 42): o espaço vem de borda/padding do
+   campo e da mesa, que alargam as colunas da trilha (70→76)
+   e das pilhas (94→108) mantendo a coluna do meio (retrato/
+   poderes/placa) praticamente igual; rótulo de pilha perde o
+   padding lateral gordo em vez de perder fonte. Na mão
+   desktop quem cede é o padding inferior da mesa (os campos
+   encolhem na grade), não o tamanho da carta.
+   ============================================================ */
+
+/* --- HUD: respiro real das bordas, sem cobrir a trilha --- */
+html body .hud{top:calc(env(safe-area-inset-top,0px) + 12px)!important}
+html body .hud-marca{left:14px!important}
+html body .hud-controles{right:12px!important}
+
+/* --- mão desktop/1280: stats acima da borda, com respiro --- */
+@media(min-width:768px){
+  html body #tela-jogo #mesa{padding-bottom:1.15rem!important}
+  html body #tela-jogo #mao{padding-bottom:.55rem!important}
+}
+/* altura curta (720p): respiro menor, campo já é apertado;
+   zona das pilhas/Fontes cede padding pra contador da IA
+   não sair pelo topo do campo que encolheu */
+@media(min-width:768px) and (max-height:860px){
+  html body #tela-jogo #mesa{padding-bottom:.85rem!important}
+  html body #tela-jogo #mao{padding-bottom:.45rem!important}
+  html body.jogando main{padding-top:3.25rem!important}
+  html body #tela-jogo .hs-dir .zona-pilhas{padding:.5rem .4rem 1rem!important}
+  html body #tela-jogo .hs-dir .zona-fontes{padding-block:.35rem!important}
+}
+
+/* --- celular: topo da mesa legível, inspetor aberto ou não --- */
+@media(max-width:767px){
+  /* borda/padding do campo e da mesa pagam as colunas laterais */
+  html body #tela-jogo #mesa{padding-inline:.1rem!important}
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:76px minmax(0,1fr) 108px!important;gap:.22rem!important;
+    padding:.22rem .12rem!important;border-width:6px!important;
+  }
+  /* pilhas: mesmo tamanho, mais ar entre elas; rótulo enxuto
+     (sem o padding de .5rem de jogo.css) cabe no próprio centro,
+     e o do meio desce 6px pra pílula não encostar nas vizinhas */
+  html body #tela-jogo .hs-dir .zona-pilhas{
+    gap:.7rem!important;padding:.42rem .05rem 1.32rem!important;
+  }
+  html body #tela-jogo .hs-dir .pilha .rotulo-pilha{
+    display:block!important;
+    font-size:.47rem!important;font-weight:800!important;letter-spacing:-.01em!important;
+    line-height:1.15!important;padding:.06rem .1rem!important;
+    bottom:-1rem!important;white-space:nowrap!important;
+  }
+  html body #tela-jogo .hs-dir .pilha-fontes .rotulo-pilha{bottom:-1.38rem!important}
+  /* trilha: era legível em 2 linhas, selo e iniciais das casas */
+  html body #tela-jogo .trilha{padding:.3rem .28rem!important;gap:.16rem!important}
+  html body #tela-jogo .trilha-rotulo{
+    font-size:.52rem!important;line-height:1.08!important;letter-spacing:0!important;
+    min-height:2.16em!important;white-space:normal!important;
+    overflow:visible!important;text-overflow:clip!important;
+  }
+  html body #tela-jogo .casa-selo{width:20px!important;height:20px!important}
+  html body #tela-jogo .casa-nome::first-letter{font-size:.62rem!important}
+  html body #tela-jogo .trilha-contador{font-size:1.05rem!important}
+
+  /* inspetor aberto: rótulos das pilhas voltam (a v12 escondia)
+     e a trilha mantém era/iniciais legíveis na mesa compacta */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .rotulo-pilha{
+    display:block!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha{
+    padding:.22rem .26rem!important;gap:.1rem!important;
+  }
+  /* Fontes cede padding/ficha pra zona das pilhas caber com rótulo */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .zona-fontes{
+    padding:.16rem .14rem!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .zona-fontes .fonte{
+    width:19px!important;height:19px!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha-rotulo{
+    font-size:.5rem!important;line-height:1.08!important;letter-spacing:0!important;
+    min-height:2.16em!important;height:auto!important;
+    white-space:normal!important;overflow:visible!important;
+    text-overflow:clip!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .casa-selo{
+    width:17px!important;height:17px!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .casa-nome{
+    display:block!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .casa-nome::first-letter{
+    font-size:.58rem!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo .trilha-contador{
+    font-size:.95rem!important;
+  }
+  /* mão compacta contida: 5 cartas dentro da viewport sem
+     perder o leque (carta 80→75px, sobreposição 12%→16%) */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)){
+    --mao-w:75px;--mao-h:105px;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mao .carta{
+    margin-left:calc(var(--mao-w)*-.16)!important;
+  }
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mao .carta:first-child{
+    margin-left:0!important;
+  }
+}
+/* telas <=380px: mesma ideia, colunas um degrau menores
+   (poder 40px e pilhas 25/28 da v18 ficam como estão) */
+@media(max-width:380px){
+  html body #tela-jogo div.campo.hs-campo.hs-lado{
+    grid-template-columns:72px minmax(0,1fr) 104px!important;gap:.2rem!important;
+  }
+  html body #tela-jogo .hs-dir .zona-pilhas{gap:.62rem!important}
+  html body #tela-jogo .hs-dir .pilha .rotulo-pilha{font-size:.46rem!important}
+  html body #tela-jogo .trilha-rotulo{font-size:.5rem!important}
+}

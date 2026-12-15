@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acervo — complete sua Linha do Tempo</title>
+<meta name="description" content="Cardgame de Tempos Históricos: escolha seu historiador, registre 6 Marcos e vença a IA.">
+<!--
+  ACERVO — contrato de DOM para js/ui.js (Agente 2)
+  =================================================
+  IDs:
+    #tela-inicial   seção da escolha de historiador (some ao começar)
+    #escolha        onde a UI injeta os 2 decks (.deck-opcao)
+    #tela-jogo      seção da mesa (começa com [hidden])
+    #lado-ia        mesa da IA        (data-zona="ia")
+    #lado-voce      sua mesa          (data-zona="voce")
+    #acoes          barra de ações    (data-zona="acoes")
+    #recado         texto de estado/pergunta (aria-live)
+    #botoes         botões de ação gerados pela UI
+    #mao            sua mão em leque  (data-zona="mao")
+    #detalhe        painel de detalhe da carta (data-zona="detalhe")
+    #btn-fechar-detalhe  fecha a folha inferior no mobile
+    #log            registro da partida (role=log)
+    #btn-som #btn-regras #btn-copiar-log #btn-reiniciar  controles do topo
+    #modal-regras   modal Bootstrap com as regras
+  Classes de componente (estilizadas em css/tema.css):
+    .carta (+ .pequena .mini .grande .jogavel .alvo .verso)
+      filhos: .faixa .cab .nome .custo .arte .tipo .texto .rodape
+              .vida .dano-marcado .feito .raridade
+      moldura por Tempo: style="--cor:#hex" inline na .carta
+    .lado .cabecalho .quem .info .linha-tempo .casa(.cheia)
+    .campo .zona .rotulo .fileira .vazio
+    .fontes .fonte(.virada) .simbolo
+    .historiador .dados
+    .deck-opcao .tempos
+  Animações (css/animacoes.css): classes temporárias aplicadas pela UI
+  nos elementos [data-zona] e nas .carta — ex.: .anim-atacar, .anim-dano,
+  .anim-marco, .anim-evoluir, .anim-comprar, .anim-vitoria.
+-->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+<link href="css/tema.css" rel="stylesheet">
+<link href="css/responsivo.css" rel="stylesheet">
+<link href="css/animacoes.css" rel="stylesheet">
+<link href="css/jogo.css" rel="stylesheet">
+<link href="css/texturas.css" rel="stylesheet">
+<link href="css/centro-cantos.css" rel="stylesheet">
+<link href="css/perf-3d.css" rel="stylesheet">
+<link href="css/perspectiva.css" rel="stylesheet">
+<link href="css/luz-profundidade.css" rel="stylesheet">
+</head>
+<body>
+
+<!-- HUD de jogo: marca no canto esquerdo, controles no direito, sem barra de site -->
+<div class="hud hud-marca" aria-hidden="true"><span class="hud-selo">§</span><span class="hud-nome">ACERVO</span></div>
+<nav class="hud hud-controles" aria-label="Controles do jogo">
+  <button type="button" class="btn-hud" id="btn-som" aria-label="Ligar ou desligar o som" aria-pressed="false" title="Som">🔊</button>
+  <button type="button" class="btn-hud" id="btn-regras" data-bs-toggle="modal" data-bs-target="#modal-regras" aria-label="Abrir as regras do jogo" title="Regras">?</button>
+  <button type="button" class="btn-hud" id="btn-copiar-log" aria-label="Copiar o registro da partida" title="Copiar log" hidden>⧉</button>
+  <button type="button" class="btn-hud" id="btn-reiniciar" aria-label="Começar uma nova partida" title="Nova partida" hidden>↻</button>
+</nav>
+
+<main class="palco">
+
+  <!-- Tela inicial: escolha do historiador -->
+  <section id="tela-inicial" class="tela-titulo" aria-labelledby="titulo-escolha">
+    <div class="titulo-bloco">
+      <p class="titulo-selo" aria-hidden="true">§</p>
+      <h1 class="titulo-jogo">ACERVO</h1>
+      <p class="titulo-sub">complete sua Linha do Tempo antes da IA</p>
+      <h2 id="titulo-escolha" class="titulo-escolha">Escolha seu historiador</h2>
+      <p class="texto-intro mx-auto">
+        Você pilota um deck; a inteligência artificial pilota o outro.
+        Registre <strong>6 Marcos</strong> na sua Linha do Tempo antes dela —
+        mas cada Marco precisa sobreviver ao turno do oponente depois de se expor.
+      </p>
+    </div>
+    <div id="escolha" class="escolha" role="group" aria-label="Decks disponíveis"></div>
+    <p class="text-center dica-inicial mt-3">
+      Passe o mouse ou toque numa carta para ler a habilidade em tamanho grande.
+      No toque, o primeiro toque lê e o segundo joga.
+    </p>
+  </section>
+
+  <!-- Mesa de jogo -->
+  <section id="tela-jogo" class="mesa-cheia" aria-label="Mesa de jogo" hidden>
+      <div id="mesa">
+        <div class="lado lado-ia" id="lado-ia" data-zona="ia"
+             aria-label="Mesa da inteligência artificial"></div>
+
+        <div id="acoes" data-zona="acoes">
+          <p id="recado" class="recado mb-0" aria-live="polite"></p>
+          <div id="botoes" class="botoes" role="group" aria-label="Ações disponíveis"></div>
+        </div>
+
+        <div class="lado lado-voce" id="lado-voce" data-zona="voce"
+             aria-label="Sua mesa"></div>
+
+        <div class="mao-wrap">
+          <span class="rotulo" id="rotulo-mao">Sua mão — clique numa carta destacada para jogar</span>
+          <div id="mao" data-zona="mao" role="group" aria-labelledby="rotulo-mao"></div>
+        </div>
+      </div>
+
+      <aside id="lateral" aria-label="Detalhe da carta e registro">
+        <div id="detalhe" data-zona="detalhe" aria-live="polite">
+          <button type="button" id="btn-fechar-detalhe" class="btn-fechar-detalhe"
+                  aria-label="Fechar o detalhe da carta">✕</button>
+          <p class="dica">Passe o mouse ou toque numa carta para ler a habilidade aqui, em tamanho grande.</p>
+        </div>
+        <div class="registro">
+          <h3 class="titulo-registro">Registro da partida</h3>
+          <div id="log" role="log" aria-label="Registro da partida" aria-live="polite"></div>
+        </div>
+      </aside>
+  </section>
+</main>
+
+<!-- Modal de regras (Bootstrap) -->
+<div class="modal fade" id="modal-regras" tabindex="-1"
+     aria-labelledby="modal-regras-titulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content modal-acervo">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="modal-regras-titulo">Regras do Acervo</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+                aria-label="Fechar as regras"></button>
+      </div>
+      <div class="modal-body">
+        <section class="legenda-simbolos" aria-labelledby="legenda-simbolos-titulo">
+          <style>
+            .legenda-simbolos{margin:0 0 1.25rem;padding:1rem;border:1px solid rgba(138,109,47,.55);border-radius:12px;background:rgba(255,248,225,.55)}
+            .legenda-simbolos h3{margin:0 0 .35rem;font-size:1.05rem}
+            .legenda-simbolos h4{margin:1rem 0 .45rem;font-size:.92rem;letter-spacing:.04em;text-transform:uppercase}
+            .legenda-simbolos p{margin:0 0 .65rem}
+            .legenda-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.45rem .9rem;margin:0;padding:0;list-style:none}
+            .legenda-grade li{display:flex;align-items:flex-start;gap:.55rem;line-height:1.35}
+            .legenda-simbolo{display:inline-grid;place-items:center;flex:0 0 2rem;width:2rem;min-height:2rem;border:1px solid rgba(90,65,25,.45);border-radius:999px;background:#fff8e1;font-size:1.05rem;font-weight:800;text-align:center}
+            .legenda-simbolo.texto{width:auto;min-width:2rem;padding:0 .35rem;font-size:.72rem}
+            .legenda-cor{box-shadow:inset 0 0 0 3px #fff8e1}
+            @media(max-width:520px){.legenda-simbolos{padding:.8rem}.legenda-grade{grid-template-columns:1fr}}
+          </style>
+          <h3 id="legenda-simbolos-titulo">Significado dos símbolos</h3>
+          <p>Use esta legenda para ler rapidamente o Tempo, o custo e o estado de cada carta.</p>
+
+          <h4>Tempos Históricos</h4>
+          <ul class="legenda-grade">
+            <li><span class="legenda-simbolo legenda-cor" style="background:#c07a2a" aria-hidden="true">✋</span><span><strong>Pré-História</strong> — mão pintada na pedra; cartas e Fontes ocres.</span></li>
+            <li><span class="legenda-simbolo legenda-cor" style="background:#b8862b" aria-hidden="true">🏛</span><span><strong>Antiguidade</strong> — templo clássico; cartas e Fontes douradas.</span></li>
+            <li><span class="legenda-simbolo legenda-cor" style="background:#6d4a8a" aria-hidden="true">🛡</span><span><strong>Idade Média</strong> — escudo; cartas e Fontes roxas.</span></li>
+            <li><span class="legenda-simbolo legenda-cor" style="background:#274b73;color:#fff" aria-hidden="true">🧭</span><span><strong>Idade Moderna</strong> — bússola das navegações; cartas e Fontes azuis.</span></li>
+            <li><span class="legenda-simbolo legenda-cor" style="background:#a33327;color:#fff" aria-hidden="true">⚙</span><span><strong>Idade Contemporânea</strong> — engrenagem industrial; cartas e Fontes vermelhas.</span></li>
+            <li><span class="legenda-simbolo legenda-cor" style="background:#6b6257;color:#fff" aria-hidden="true">§</span><span><strong>Neutra</strong> — selo do Acervo; pode entrar em qualquer deck. Na Linha do Tempo, § também marca uma casa já registrada.</span></li>
+          </ul>
+
+          <h4>Custos e números da carta</h4>
+          <ul class="legenda-grade">
+            <li><span class="legenda-simbolo" aria-hidden="true">2</span><span><strong>Número sozinho</strong> — custo em <strong>Energia</strong>. Vire esse número de Fontes para pagar.</span></li>
+            <li><span class="legenda-simbolo" aria-hidden="true">◆</span><span><strong>Evidência</strong> — recicle uma Fonte do Tempo indicado para pagar cada ◆.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">2+◆</span><span><strong>Custo combinado</strong> — pague 2 de Energia e 1 Evidência do Tempo da carta.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">(1◆)</span><span><strong>Custo do ataque</strong> — valor entre parênteses ao lado do nome do ataque.</span></li>
+            <li><span class="legenda-simbolo" aria-hidden="true">⬆</span><span><strong>Consagração</strong> — custo para evoluir Figura → Consagrado → Mito.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">4/6</span><span><strong>Vida atual / vida total</strong> do personagem.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">−2</span><span><strong>Dano marcado</strong> — quantidade de dano que o personagem já sofreu.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">FEITO</span><span><strong>Feito</strong> — atacou ou sobreviveu a dano; pode evoluir ou ser registrado como Marco no início do próximo turno.</span></li>
+          </ul>
+
+          <h4>Raridade, tipo e estágio</h4>
+          <ul class="legenda-grade">
+            <li><span class="legenda-simbolo" style="color:#6b5d45" aria-hidden="true">◆</span><span><strong>Comum</strong> — losango marrom-acinzentado na linha de tipo.</span></li>
+            <li><span class="legenda-simbolo" style="color:#5b7484" aria-hidden="true">◆</span><span><strong>Incomum</strong> — losango azul-acinzentado.</span></li>
+            <li><span class="legenda-simbolo" style="color:#9a6d14" aria-hidden="true">◆</span><span><strong>Rara</strong> — losango dourado.</span></li>
+            <li><span class="legenda-simbolo" style="color:#a33327" aria-hidden="true">◆</span><span><strong>Mítica</strong> — losango vermelho, a raridade mais alta.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">Figura</span><span><strong>Figura → Consagrado → Mito</strong> — estágios de evolução do mesmo personagem.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">Tipo</span><span><strong>Personagem</strong> luta na mesa; <strong>Documento</strong> produz um efeito; <strong>Relíquia</strong> permanece em jogo.</span></li>
+          </ul>
+
+          <h4>Na mesa</h4>
+          <ul class="legenda-grade">
+            <li><span class="legenda-simbolo" aria-hidden="true">⚡</span><span><strong>Energia disponível</strong> — quantidade de Fontes de pé.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">3/6</span><span><strong>Marcos registrados</strong> de um total de 6 para vencer.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">O·A·L</span><span><strong>Origem, Apogeu e Legado</strong> — as três casas de cada Tempo na Linha do Tempo.</span></li>
+            <li><span class="legenda-simbolo" aria-hidden="true">✦</span><span><strong>Habilidade do historiador</strong> no botão; na trilha, separa os dois Tempos. Ao fechar um Tempo, surge <strong>VIRADA</strong>.</span></li>
+            <li><span class="legenda-simbolo" aria-hidden="true">🔴</span><span><strong>Tese</strong> — poder especial do historiador, utilizável uma vez por partida.</span></li>
+            <li><span class="legenda-simbolo texto" aria-hidden="true">cinza</span><span><strong>Botão apagado ou virado</strong> — habilidade já usada neste turno, Tese já usada ou Fonte já virada.</span></li>
+          </ul>
+        </section>
+        <p><strong>Objetivo.</strong> Vence quem registrar 6 Marcos na própria Linha
+        do Tempo (3 de cada Tempo do historiador: Origem, Apogeu e Legado), deixar
+        o oponente sem ativo nem banco, ou terminar com mais Marcos quando o deck acabar.</p>
+        <p><strong>Turno.</strong> Registrar Marco → desvira tudo → canaliza 2 Fontes →
+        compra 1 → joga cartas → pode trocar o ativo por 1 Energia → ataca 1 vez.
+        Quem joga em segundo canaliza 4 Fontes e compra 1 carta extra no primeiro turno; quem começa não
+        compra no primeiro turno.</p>
+        <p><strong>Fontes.</strong> Virar uma Fonte = 1 Energia (o número do custo).
+        Reciclar uma Fonte do Tempo (volta para o fundo do deck de Fontes) =
+        1 Evidência ◆ daquele Tempo. O ataque custa Evidência do Tempo do personagem.</p>
+        <p><strong>Marco.</strong> No início do turno, o ativo que atacou no turno
+        anterior ou sofreu dano e sobreviveu tem FEITO e pode ser registrado: sai da
+        batalha para sempre e ocupa a próxima casa do Tempo dele. Máximo 1 por turno.
+        Fechar os 3 de um Tempo dispara a Virada de Era: compre 2 e busque um
+        personagem do outro Tempo.</p>
+        <p><strong>Evolução.</strong> Só o ativo com FEITO evolui
+        (Figura → Consagrado → Mito), pagando a Consagração, curando 2 e mantendo o
+        dano marcado. Máximo 2 Consagrações por jogador na partida. Consagrado e
+        Mito nunca entram direto da mão.</p>
+        <p class="mb-0"><strong>Mesa.</strong> Personagem não ataca no turno em que
+        entra. Banco de até 3, Relíquias até 2. Não existe fraqueza entre Tempos:
+        o que diferencia cada Tempo é o que as cartas fazem.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primario" data-bs-dismiss="modal">Entendi, bora jogar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+<!-- Tecnologia AA (Agente 4): Three.js fundo 3D + GSAP easing; ambos opcionais,
+     js/efeitos.js tem fallback canvas 2D se a CDN estiver offline. -->
+<script src="js/vendor/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="js/dados.js"></script>
+  <script src="js/cartas-img.js"></script>
+<script src="js/dados-extra.js"></script>
+<script src="js/motor.js"></script>
+<script src="js/ia.js"></script>
+<script src="js/som.js"></script>
+<script src="js/alvo.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/modelos3d.js"></script>
+<script src="js/perf-3d.js"></script>
+<script src="js/mesa3d.js"></script>
+<script src="js/luz-profundidade.js"></script>
+<script src="js/ui.js"></script>
+<script>
+  window.addEventListener("DOMContentLoaded", function () {
+    if (window.AcervoUI && typeof window.AcervoUI.iniciar === "function") {
+      window.AcervoUI.iniciar();
+    }
+  });
+</script>
+</body>
+</html>

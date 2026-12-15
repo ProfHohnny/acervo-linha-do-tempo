@@ -1,0 +1,565 @@
+/* Acervo — animações e microinterações (Agente 2).
+   Classes temporárias aplicadas pela UI via data-zona; o tema visual
+   (cores, tamanhos, layout) é do tema.css do Agente 1.
+
+   Animações de deck (Agente 3) — aplicar num clone/ghost da carta:
+   .anim-draw      carta voa do deck pra mão com flip (rotateY).
+                   Origem ajustável: --origem-x / --origem-y (ex.: 320px, 180px).
+   .anim-buscar    leque do deck se abre: aplicar no contêiner com .carta
+                   filhas; a escolhida leva .achada (brilha e sai do leque).
+   .anim-topo      carta do topo levanta, vira pra revelar, segura e volta.
+   .anim-canalizar Fonte sai da pilha e assenta na mesa virando.
+                   Origem ajustável: --origem-x / --origem-y.
+   Todas respeitam prefers-reduced-motion (sem viagem, só o estado final). */
+
+:root {
+  --acervo-ouro: #ffd968;
+  --acervo-dano: #ff7a5c;
+}
+
+/* ---------- cartas jogáveis e selecionadas ---------- */
+.carta.jogavel {
+  cursor: pointer;
+  outline:3px solid #d8a93c;
+}
+.carta.selecionada {
+  outline: 3px solid var(--acervo-ouro);
+  outline-offset: 3px;
+}
+.carta:focus-visible, button:focus-visible {
+  outline: 3px solid var(--acervo-ouro);
+  outline-offset: 2px;
+}
+@keyframes acervo-pulso {
+  0%, 100% { box-shadow: 0 0 0 3px #ffd968, 0 0 18px #ffd96888, 0 10px 24px #000b; }
+  50%      { box-shadow: 0 0 0 3px #ffe9a8, 0 0 34px #ffd968cc, 0 10px 24px #000b; }
+}
+
+/* ---------- ataque: avanço em direção ao oponente ---------- */
+.anim-atacar { animation: acervo-atacar .55s cubic-bezier(.2,.8,.3,1); z-index: 25; position: relative; }
+.anim-atacar-ia { animation: acervo-atacar-ia .55s cubic-bezier(.2,.8,.3,1); z-index: 25; position: relative; }
+@keyframes acervo-atacar {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-46px) scale(1.07) rotate(-2deg); }
+  55% { transform: translateY(-52px) scale(1.09) rotate(1deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+@keyframes acervo-atacar-ia {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(46px) scale(1.07) rotate(2deg); }
+  55% { transform: translateY(52px) scale(1.09) rotate(-1deg); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* ---------- dano: tremer + flash vermelho ---------- */
+.anim-dano { animation: acervo-dano .5s ease-in-out; position: relative; }
+.anim-dano::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: radial-gradient(circle, #ff7a5c00 30%, #ff3b1f99 100%);
+  animation: acervo-flash .5s ease-out; pointer-events: none;
+}
+@keyframes acervo-dano {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-9px) rotate(-1.5deg); }
+  35% { transform: translateX(8px) rotate(1.5deg); }
+  55% { transform: translateX(-6px); }
+  75% { transform: translateX(4px); }
+}
+@keyframes acervo-flash { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- nocaute: cair e sumir ---------- */
+.anim-nocaute { animation: acervo-nocaute .8s ease-in forwards; }
+@keyframes acervo-nocaute {
+  0% { transform: rotate(0) translateY(0); opacity: 1; filter: grayscale(0); }
+  40% { transform: rotate(-7deg) translateY(10px); filter: grayscale(.7); }
+  100% { transform: rotate(-14deg) translateY(34px); opacity: .25; filter: grayscale(1); }
+}
+
+/* ---------- Marco e Virada de Era: brilho dourado ---------- */
+.anim-marco { animation: acervo-marco 1.15s ease-out; position: relative; }
+.anim-marco::after {
+  content: "📜"; position: absolute; inset: 0; display: flex;
+  align-items: center; justify-content: center; font-size: 44px;
+  animation: acervo-selo 1.15s ease-out; pointer-events: none;
+}
+@keyframes acervo-marco {
+  0% { box-shadow: 0 0 0 0 #ffd96800; transform: scale(1); }
+  30% { box-shadow: 0 0 42px 10px #ffd968cc; transform: scale(1.06); }
+  100% { box-shadow: 0 0 14px 2px #ffd96866; transform: scale(1); }
+}
+@keyframes acervo-selo {
+  0% { opacity: 0; transform: scale(2.4) rotate(-18deg); }
+  35% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(.9); }
+}
+.anim-virada { animation: acervo-virada 1.3s ease-out; }
+@keyframes acervo-virada {
+  0% { filter: brightness(1); }
+  30% { filter: brightness(1.55) saturate(1.3); }
+  100% { filter: brightness(1); }
+}
+
+/* ---------- evolução: crescer com aura ---------- */
+.anim-evoluir { animation: acervo-evoluir 1s cubic-bezier(.2,.9,.3,1.2); position: relative; z-index: 25; }
+@keyframes acervo-evoluir {
+  0% { transform: scale(.92); filter: brightness(2.2) saturate(.4); }
+  45% { transform: scale(1.14); filter: brightness(1.6); box-shadow: 0 0 48px 12px #fff3b0cc; }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+/* ---------- compra e jogar: entrar deslizando ---------- */
+.anim-comprar { animation: acervo-comprar .45s cubic-bezier(.2,.9,.3,1); }
+@keyframes acervo-comprar {
+  from { transform: translateY(56px) rotate(4deg); opacity: 0; }
+  to { transform: translateY(0) rotate(0); opacity: 1; }
+}
+.anim-jogar { animation: acervo-jogar .45s cubic-bezier(.2,.9,.3,1.15); }
+@keyframes acervo-jogar {
+  from { transform: translateY(38px) scale(.9); opacity: .4; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+.anim-tese { animation: acervo-tese .9s ease-out; position: relative; }
+@keyframes acervo-tese {
+  0% { box-shadow: 0 0 0 0 #9e2b2500; }
+  35% { box-shadow: 0 0 44px 12px #c0392bcc; transform: scale(1.05); }
+  100% { box-shadow: 0 0 0 0 #9e2b2500; transform: scale(1); }
+}
+
+/* ---------- vitória / derrota / erro ---------- */
+.anim-vitoria { animation: acervo-vitoria 1.6s ease-out; }
+@keyframes acervo-vitoria {
+  0% { filter: brightness(1); }
+  25% { filter: brightness(1.5) saturate(1.35); }
+  55% { filter: brightness(1.25); }
+  100% { filter: brightness(1.12); }
+}
+.anim-derrota { animation: acervo-derrota 1.4s ease-out forwards; }
+@keyframes acervo-derrota {
+  to { filter: grayscale(.75) brightness(.72); }
+}
+.anim-erro { animation: acervo-erro .4s ease-in-out; }
+@keyframes acervo-erro {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  60% { transform: translateX(6px); }
+}
+
+/* ---------- detalhe grande: folha inferior em tela estreita ---------- */
+#detalhe .fechar { display: none; }
+@media (max-width: 1100px) {
+  #detalhe {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 80; display: none;
+    background: linear-gradient(180deg, #2b1e10f7, #1a1208fa);
+    border-top: 2px solid #ffd96888; box-shadow: 0 -12px 34px #000d;
+    padding: 10px 12px 18px; max-height: 84vh; overflow-y: auto;
+  }
+  #detalhe.aberto { display: block; animation: acervo-folha .28s cubic-bezier(.2,.9,.3,1); }
+  #detalhe .fechar {
+    display: block; width: 100%; text-align: center; color: #e8cf8f;
+    font-size: 14px; letter-spacing: 1px; margin: 0 0 8px; cursor: pointer;
+    background: none; border: none; min-height: 44px;
+  }
+}
+@keyframes acervo-folha { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- movimento reduzido: mantém o significado, sem viagem ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .carta.jogavel, .anim-atacar, .anim-atacar-ia, .anim-dano, .anim-nocaute,
+  .anim-marco, .anim-virada, .anim-evoluir, .anim-comprar, .anim-jogar,
+  .anim-tese, .anim-vitoria, .anim-derrota, .anim-erro, #detalhe.aberto {
+    animation-duration: .01s !important;
+    animation-iteration-count: 1 !important;
+  }
+  .carta.jogavel { outline: 3px solid var(--acervo-ouro); outline-offset: 2px; }
+}
+
+/* ===== juice v2: cara de jogo ===== */
+#mao .carta{transition:transform .22s cubic-bezier(.2,.9,.3,1.25),filter .18s ease}
+#mao .carta:hover{filter:brightness(1.07) drop-shadow(0 22px 26px rgba(0,0,0,.7))}
+.carta.jogavel{animation:acervo-respira 1.6s ease-in-out infinite}
+@keyframes acervo-respira{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.anim-jogar{animation:acervo-voa .55s cubic-bezier(.18,.89,.32,1.28)}
+@keyframes acervo-voa{
+ 0%{transform:translateY(120px) scale(.72) rotate(-7deg);opacity:0}
+ 55%{transform:translateY(-16px) scale(1.09) rotate(2deg);opacity:1}
+ 75%{transform:translateY(5px) scale(.98) rotate(0)}
+ 100%{transform:none}}
+.anim-atacar{animation:acervo-impacto .62s cubic-bezier(.2,.8,.3,1)}
+.anim-atacar-ia{animation:acervo-impacto-ia .62s cubic-bezier(.2,.8,.3,1)}
+@keyframes acervo-impacto{
+ 0%{transform:none}28%{transform:translateY(14px) scale(.96) rotate(1.5deg)}
+ 48%{transform:translateY(-88px) scale(1.13) rotate(-3deg)}
+ 60%{transform:translateY(-80px) scale(1.1)}
+ 100%{transform:none}}
+@keyframes acervo-impacto-ia{
+ 0%{transform:none}28%{transform:translateY(-14px) scale(.96) rotate(-1.5deg)}
+ 48%{transform:translateY(88px) scale(1.13) rotate(3deg)}
+ 60%{transform:translateY(80px) scale(1.1)}
+ 100%{transform:none}}
+.anim-dano{animation:acervo-dano .55s ease-in-out}
+.anim-marco .pip.cheio,.pip.cheio{animation:acervo-ficha .8s cubic-bezier(.2,.9,.3,1.4)}
+@keyframes acervo-ficha{0%{transform:scale(.4) rotate(-30deg);filter:brightness(2.4)}
+ 55%{transform:scale(1.45) rotate(8deg)}100%{transform:scale(1)}}
+.anim-vitoria{position:relative;overflow:visible}
+.anim-vitoria::before,.anim-vitoria::after{content:"§ ✦ § ✦ § ✦ § ✦ § ✦ § ✦";
+ position:absolute;left:0;right:0;top:-10px;text-align:center;font-size:26px;color:#ffd968;
+ letter-spacing:14px;pointer-events:none;animation:acervo-confete 1.8s ease-out forwards;z-index:95}
+.anim-vitoria::after{animation-delay:.35s;color:#c0392b}
+@keyframes acervo-confete{0%{transform:translateY(-30px);opacity:0}
+ 20%{opacity:1}100%{transform:translateY(240px) rotate(6deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+ .carta.jogavel,.pip.cheio,.anim-vitoria::before,.anim-vitoria::after{animation:none!important}
+ #mao .carta{transition:none}
+}
+
+/* ===== animações de deck: draw, buscar, topo, canalizar ===== */
+
+/* draw: voa do deck pra mão virando a face no meio do caminho */
+.anim-draw{
+  animation:acervo-draw .72s cubic-bezier(.22,.85,.3,1) both;
+  transform-style:preserve-3d; will-change:transform,opacity; z-index:60; position:relative;
+}
+@keyframes acervo-draw{
+  0%{transform:translate(var(--origem-x,240px),var(--origem-y,160px)) rotateY(180deg) rotate(6deg) scale(.55);opacity:0}
+  18%{opacity:1}
+  55%{transform:translate(calc(var(--origem-x,240px)*.35),calc(var(--origem-y,160px)*.3 - 46px)) rotateY(90deg) rotate(-3deg) scale(.92)}
+  80%{transform:translate(0,-14px) rotateY(0) rotate(1.5deg) scale(1.06)}
+  100%{transform:none;opacity:1}
+}
+
+/* buscar no deck: leque abre, a achada brilha e sai */
+.anim-buscar{perspective:900px}
+.anim-buscar .carta{
+  animation:acervo-leque .65s cubic-bezier(.2,.9,.3,1.15) both;
+  transform-origin:50% 115%; will-change:transform;
+}
+.anim-buscar .carta:nth-child(1){--leque:-26deg;--leque-x:-72px;animation-delay:0s}
+.anim-buscar .carta:nth-child(2){--leque:-15deg;--leque-x:-38px;animation-delay:.05s}
+.anim-buscar .carta:nth-child(3){--leque:-5deg;--leque-x:-12px;animation-delay:.1s}
+.anim-buscar .carta:nth-child(4){--leque:5deg;--leque-x:12px;animation-delay:.15s}
+.anim-buscar .carta:nth-child(5){--leque:15deg;--leque-x:38px;animation-delay:.2s}
+.anim-buscar .carta:nth-child(n+6){--leque:26deg;--leque-x:72px;animation-delay:.25s}
+@keyframes acervo-leque{
+  0%{transform:translate(0,26px) rotate(0) scale(.8);opacity:0}
+  100%{transform:translate(var(--leque-x,0),0) rotate(var(--leque,0)) scale(1);opacity:1}
+}
+.anim-buscar .carta.achada{
+  animation:acervo-achada 1.15s cubic-bezier(.2,.9,.3,1) .55s both; z-index:65; position:relative;
+}
+@keyframes acervo-achada{
+  0%{transform:translate(var(--leque-x,0),0) rotate(var(--leque,0)) scale(1);
+     box-shadow:0 0 0 0 #ffd96800;filter:brightness(1)}
+  35%{transform:translate(var(--leque-x,0),-34px) rotate(0) scale(1.14);
+      box-shadow:0 0 0 3px #ffd968,0 0 38px 8px #ffd968bb;filter:brightness(1.3)}
+  65%{transform:translate(var(--leque-x,0),-44px) rotate(0) scale(1.18);
+      box-shadow:0 0 0 3px #ffe9a8,0 0 48px 12px #ffd968dd;filter:brightness(1.4)}
+  100%{transform:translate(var(--leque-x,0),-120px) rotate(-4deg) scale(1.05);opacity:0;
+       box-shadow:0 0 24px 4px #ffd96866;filter:brightness(1.15)}
+}
+
+/* topo do deck: levanta, vira pra revelar, segura, volta */
+.anim-topo{
+  animation:acervo-topo 1.5s cubic-bezier(.25,.85,.3,1) both;
+  transform-style:preserve-3d; will-change:transform; z-index:60; position:relative;
+}
+@keyframes acervo-topo{
+  0%{transform:translateY(0) rotateY(180deg) scale(1)}
+  28%{transform:translateY(-64px) rotateY(90deg) scale(1.22)}
+  45%,72%{transform:translateY(-78px) rotateY(0) scale(1.3);
+          box-shadow:0 26px 38px #000c,0 0 30px 4px #ffd96877}
+  88%{transform:translateY(-30px) rotateY(90deg) scale(1.12)}
+  100%{transform:translateY(0) rotateY(180deg) scale(1)}
+}
+
+/* canalizar Fonte: sai da pilha deslizando e assenta virando */
+.anim-canalizar{
+  animation:acervo-canalizar .62s cubic-bezier(.2,.9,.3,1.12) both;
+  will-change:transform,opacity; z-index:55; position:relative;
+}
+@keyframes acervo-canalizar{
+  0%{transform:translate(var(--origem-x,150px),var(--origem-y,-40px)) rotate(90deg) scale(.7);opacity:0}
+  20%{opacity:1}
+  60%{transform:translate(0,-18px) rotate(-8deg) scale(1.08)}
+  82%{transform:translate(0,4px) rotate(3deg) scale(.97)}
+  100%{transform:none;opacity:1}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .anim-draw,.anim-topo,.anim-canalizar,
+  .anim-buscar .carta,.anim-buscar .carta.achada{
+    animation-duration:.01s!important;animation-delay:0s!important;
+    animation-iteration-count:1!important;
+  }
+}
+
+/* ===== v3 visível em vídeo: dano grande, deck 0.9-1.5s ===== */
+.anim-dano{animation:acervo-dano-v3 1.1s ease-in-out;position:relative;z-index:70}
+.anim-dano::before{content:attr(data-dano);position:absolute;left:50%;top:18%;
+ transform:translate(-50%,0);font:900 clamp(44px,7vw,84px)/1 Georgia,serif;color:#ff3b1f;
+ -webkit-text-stroke:2px #fff3d6;text-shadow:0 4px 0 #5c0d00,0 10px 26px #000;
+ pointer-events:none;z-index:99;animation:acervo-num-dano 1.25s cubic-bezier(.2,.9,.3,1) both}
+.anim-dano::after{animation:acervo-flash 1s ease-out;background:radial-gradient(circle,#ff7a5c33 20%,#ff1f0099 100%)}
+@keyframes acervo-num-dano{0%{opacity:0;transform:translate(-50%,26px) scale(.4) rotate(-8deg)}
+ 22%{opacity:1;transform:translate(-50%,-18px) scale(1.35) rotate(3deg)}
+ 55%{transform:translate(-50%,-52px) scale(1.12)}
+ 100%{opacity:0;transform:translate(-50%,-96px) scale(1)}}
+@keyframes acervo-dano-v3{0%,100%{transform:none}
+ 12%{transform:translateX(calc(var(--dano,3)*-4px)) rotate(-2.5deg) scale(.97)}
+ 30%{transform:translateX(calc(var(--dano,3)*3.4px)) rotate(2.5deg)}
+ 48%{transform:translateX(calc(var(--dano,3)*-2.6px)) rotate(-1.6deg)}
+ 66%{transform:translateX(calc(var(--dano,3)*1.8px))}
+ 82%{transform:translateX(calc(var(--dano,3)*-1px))}}
+.anim-draw{animation-duration:1.15s}
+.anim-buscar .carta{animation-duration:1s}
+.anim-buscar .carta.achada{animation-duration:1.5s;animation-delay:.8s}
+.anim-topo{animation-duration:1.5s}
+.anim-canalizar{animation-duration:1s}
+.anim-atacar,.anim-atacar-ia{animation-duration:.95s}
+@media (prefers-reduced-motion: reduce){
+ .anim-dano,.anim-dano::before,.anim-dano::after{animation-duration:.01s!important}
+ .anim-dano::before{opacity:0}
+}
+
+/* ===== evolução pra MITO: evento de tela =====
+   Uso: aplicar .anim-mito na carta que virou Mito (2,2s).
+   Tela escurece (vinheta fixa), raio de luz dourada cai sobre a carta,
+   ela cresce girando, selos § explodem ao redor e o banner MITO surge. */
+.anim-mito{position:relative;z-index:120;animation:acervo-mito-carta 2.2s cubic-bezier(.16,.84,.3,1.15) both}
+@keyframes acervo-mito-carta{
+ 0%{transform:scale(.85) rotate(-6deg);filter:brightness(3) saturate(.3)}
+ 18%{transform:scale(1.28) rotate(4deg);filter:brightness(2) saturate(1.4)}
+ 38%{transform:scale(1.42) rotate(-3deg);filter:brightness(1.55);box-shadow:0 0 90px 34px #ffd968cc,0 34px 60px #000c}
+ 62%{transform:scale(1.34) rotate(1.5deg);box-shadow:0 0 70px 24px #ffcf4daa,0 28px 50px #000b}
+ 100%{transform:scale(1) rotate(0);filter:brightness(1.08);box-shadow:0 0 34px 10px #ffd96866}
+}
+/* vinheta escura + raio de luz dourada */
+.anim-mito::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background:
+  linear-gradient(180deg,#fff6c9e6,#ffd96899 34%,#ffd96800 72%) center top/34% 100% no-repeat,
+  radial-gradient(ellipse at 50% 46%,transparent 18%,#050301d9 78%);
+ animation:acervo-mito-luz 2.2s ease-out both}
+@keyframes acervo-mito-luz{
+ 0%{opacity:0}14%{opacity:1}55%{opacity:.92}100%{opacity:0}
+}
+/* banner MITO + selos § explodindo (sombras do texto = selos ao redor) */
+.anim-mito::after{content:"§ MITO §";position:absolute;left:50%;top:-.9em;transform:translateX(-50%);
+ font:900 clamp(34px,6vw,72px)/1 Georgia,serif;letter-spacing:.14em;color:#ffe9a3;white-space:nowrap;
+ text-shadow:0 0 18px #ffb52e,0 4px 0 #7a4a00,0 8px 26px #000,
+  -150px 60px 0 #ffd968,-95px -35px 0 #fff3b0,120px 55px 0 #ffd968,95px -40px 0 #ffe9a3,
+  -60px 130px 0 #ffcf4d,70px 135px 0 #fff3b0,0 -80px 0 #ffd968;
+ animation:acervo-mito-banner 2.2s cubic-bezier(.16,.84,.3,1.3) both;pointer-events:none}
+@keyframes acervo-mito-banner{
+ 0%{opacity:0;transform:translateX(-50%) scale(.4) rotate(-5deg)}
+ 22%{opacity:1;transform:translateX(-50%) scale(1.18) rotate(2deg)}
+ 40%{transform:translateX(-50%) scale(1) rotate(0)}
+ 78%{opacity:1}
+ 100%{opacity:0;transform:translateX(-50%) translateY(-26px) scale(1.05)}
+}
+@media (prefers-reduced-motion: reduce){
+ .anim-mito,.anim-mito::before,.anim-mito::after{animation-duration:.01s!important;animation-iteration-count:1!important}
+ .anim-mito::before,.anim-mito::after{opacity:0}
+}
+
+/* ===== v4 AA: easing profissional + camadas =====
+   Curvas nomeadas (padrão Material/Arena): saída suave, entrada
+   com overshoot contido, impacto seco. Só transform/opacity/filter
+   (compositor, 60fps), will-change só durante a animação. */
+:root{
+ --ease-saida:cubic-bezier(.16,1,.3,1);
+ --ease-entrada:cubic-bezier(.34,1.4,.4,1);
+ --ease-impacto:cubic-bezier(.2,.9,.25,1);
+ --ease-papel:cubic-bezier(.25,.8,.35,1);
+}
+#efeitos-fundo{mix-blend-mode:screen;opacity:.9}
+.anim-jogar,.anim-comprar{animation-timing-function:var(--ease-entrada)}
+.anim-draw,.anim-canalizar,.anim-topo{animation-timing-function:var(--ease-papel)}
+.anim-atacar,.anim-atacar-ia{animation-timing-function:var(--ease-impacto)}
+.anim-evoluir,.anim-mito{animation-timing-function:var(--ease-saida)}
+/* mão: lift com física (sobe, inclina pro cursor via --inclinacao da UI) */
+#mao .carta{transition:transform .28s var(--ease-saida),filter .2s ease,box-shadow .28s ease}
+#mao .carta:hover{transform:translateY(-34px) scale(1.16) rotate(var(--inclinacao,0deg))!important;
+ box-shadow:0 30px 44px rgba(0,0,0,.75),0 0 26px rgba(255,217,104,.35);z-index:60}
+/* banco/fontes: entrada escalonada e hover que acende */
+.campo .carta,.fontes .fonte{transition:transform .25s var(--ease-saida),filter .2s ease}
+.campo .carta:hover{transform:translateY(-6px) scale(1.05);filter:brightness(1.1)}
+.fontes .fonte:hover{filter:brightness(1.22) drop-shadow(0 6px 12px rgba(0,0,0,.6))}
+/* tremida de tela em dano pesado/Mito (UI aplica .anim-tela no body) */
+.anim-tela{animation:acervo-tela .45s var(--ease-impacto)}
+@keyframes acervo-tela{0%,100%{transform:none}
+ 20%{transform:translate(-5px,3px)}45%{transform:translate(4px,-3px)}
+ 70%{transform:translate(-3px,-2px)}}
+/* brilho varrendo carta jogável (foil sutil) */
+.carta.jogavel{position:relative;overflow:hidden}
+.carta.jogavel::after{content:"";position:absolute;inset:-40%;
+ background:linear-gradient(115deg,transparent 42%,rgba(255,240,200,.28) 50%,transparent 58%);
+ animation:acervo-foil 2.8s ease-in-out infinite;pointer-events:none}
+@keyframes acervo-foil{0%,55%{transform:translateX(-70%)}90%,100%{transform:translateX(70%)}}
+@media (prefers-reduced-motion: reduce){
+ #mao .carta:hover{transform:none!important}
+ .anim-tela,.carta.jogavel::after{animation:none!important}
+ #efeitos-fundo{display:none}
+}
+
+/* ===== v5 ativação legível (estudo Arena/Live/Riftbound/Inscryption) =====
+   Princípio: toda ação responde 3 perguntas em <1,6s — QUEM agiu,
+   O QUÊ aconteceu, EM QUEM. Carta usada vai ao centro com nome/efeito,
+   habilidade ganha anel+ícone, alvo recebe feixe, número sobe no alvo.
+   API em js/efeitos.js: AcervoEfeitos.ativacao.{cartaUsada,habilidade,
+   feixe,cura,dano,marco,banner} e classes .anim-ativacao-* abaixo. */
+#efeitos-ativacao{position:fixed;inset:0;z-index:320;pointer-events:none;overflow:hidden}
+.anim-ativacao-carta{position:absolute;left:50%;top:46%;width:min(230px,52vw);aspect-ratio:5/7;
+ transform:translate(-50%,-50%);border-radius:14px;overflow:visible;
+ animation:acervo-ativ-carta 1.7s var(--ease-saida,cubic-bezier(.16,1,.3,1)) both;
+ filter:drop-shadow(0 34px 44px rgba(0,0,0,.8)) drop-shadow(0 0 34px rgba(255,217,104,.45))}
+.anim-ativacao-carta img{width:100%;height:100%;object-fit:cover;border-radius:14px;display:block}
+.anim-ativacao-carta .ativ-legenda{position:absolute;left:50%;bottom:-58px;transform:translateX(-50%);
+ width:max-content;max-width:86vw;text-align:center;background:linear-gradient(180deg,#2b1e10f2,#140d05f2);
+ border:1px solid #c9a227;border-radius:10px;padding:.45rem .9rem;color:#f3e9d2;
+ box-shadow:0 14px 30px #000c}
+.anim-ativacao-carta .ativ-legenda b{display:block;font:700 1.05rem Georgia,serif;letter-spacing:.06em;color:#ffe9a3}
+.anim-ativacao-carta .ativ-legenda span{font-size:.86rem;font-style:italic;color:#e8cf8f}
+@keyframes acervo-ativ-carta{
+ 0%{opacity:0;transform:translate(-50%,18%) scale(.55) rotate(-7deg)}
+ 22%{opacity:1;transform:translate(-50%,-54%) scale(1.08) rotate(2deg)}
+ 34%,78%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}
+ 100%{opacity:0;transform:translate(-50%,-72%) scale(.86) rotate(3deg)}}
+.anim-ativacao-anel{position:absolute;border:3px solid #ffd968;border-radius:50%;
+ transform:translate(-50%,-50%);animation:acervo-ativ-anel 1.05s ease-out both;
+ box-shadow:0 0 26px #ffd968aa,inset 0 0 26px #ffd96855}
+.anim-ativacao-anel .ativ-icone{position:absolute;left:50%;top:-24px;transform:translateX(-50%);
+ width:46px;height:46px;display:grid;place-items:center;border-radius:50%;
+ background:radial-gradient(circle at 35% 30%,#ffe9a3,#c9a227 62%,#7a4a00);
+ color:#2b1e10;font:900 24px Georgia,serif;box-shadow:0 8px 20px #000b,0 0 22px #ffd96899;
+ animation:acervo-ativ-icone 1.05s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes acervo-ativ-anel{0%{opacity:0;scale:.55}25%{opacity:1}100%{opacity:0;scale:1.45}}
+@keyframes acervo-ativ-icone{0%{transform:translateX(-50%) translateY(16px) scale(.4);opacity:0}
+ 35%{transform:translateX(-50%) translateY(-6px) scale(1.18);opacity:1}
+ 70%,100%{transform:translateX(-50%) translateY(0) scale(1);opacity:1}}
+.anim-ativacao-feixe{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.anim-ativacao-feixe path{fill:none;stroke-linecap:round;stroke-dasharray:14 10;
+ animation:acervo-ativ-feixe .8s linear both;filter:drop-shadow(0 0 8px currentColor)}
+@keyframes acervo-ativ-feixe{from{stroke-dashoffset:120;opacity:0}18%{opacity:1}to{stroke-dashoffset:0;opacity:0}}
+.anim-ativacao-numero{position:absolute;transform:translate(-50%,-50%);
+ font:900 clamp(42px,7vw,80px)/1 Georgia,serif;pointer-events:none;
+ animation:acervo-ativ-numero 1.3s cubic-bezier(.2,.9,.3,1) both;z-index:5}
+.anim-ativacao-numero.dano{color:#ff3b1f;-webkit-text-stroke:2px #fff3d6;text-shadow:0 4px 0 #5c0d00,0 12px 28px #000}
+.anim-ativacao-numero.cura{color:#52e07a;-webkit-text-stroke:2px #eaffef;text-shadow:0 4px 0 #0c4d22,0 12px 28px #000,0 0 26px #52e07a88}
+@keyframes acervo-ativ-numero{0%{opacity:0;transform:translate(-50%,30px) scale(.4) rotate(-8deg)}
+ 24%{opacity:1;transform:translate(-50%,-24px) scale(1.32) rotate(3deg)}
+ 58%{transform:translate(-50%,-62px) scale(1.1)}100%{opacity:0;transform:translate(-50%,-112px) scale(1)}}
+.anim-ativacao-cura-cruz{position:absolute;color:#7dff9e;font:900 28px Georgia,serif;
+ text-shadow:0 0 14px #52e07a,0 4px 10px #000;animation:acervo-ativ-cruz 1.25s ease-out both}
+@keyframes acervo-ativ-cruz{0%{opacity:0;transform:translateY(24px) scale(.5)}
+ 30%{opacity:1}100%{opacity:0;transform:translateY(-92px) scale(1.25) rotate(14deg)}}
+.anim-ativacao-ficha{position:absolute;width:54px;height:54px;margin:-27px;display:grid;place-items:center;
+ border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a3,#c9a227 60%,#7a4a00);
+ border:3px solid #fff3d6;color:#2b1e10;font:900 28px Georgia,serif;
+ box-shadow:0 14px 30px #000c,0 0 34px #ffd968cc;will-change:transform,opacity}
+.anim-ativacao-banner{position:absolute;left:0;right:0;top:34%;text-align:center;
+ animation:acervo-ativ-banner 1.6s var(--ease-saida,cubic-bezier(.16,1,.3,1)) both}
+.anim-ativacao-banner .faixa{display:inline-block;padding:1rem 4.2rem;
+ background:linear-gradient(90deg,transparent,rgba(12,9,4,.94) 18%,rgba(12,9,4,.94) 82%,transparent);
+ border-top:1px solid #c9a22788;border-bottom:1px solid #c9a22788}
+.anim-ativacao-banner h2{margin:0;font:700 clamp(2rem,6vw,3.6rem) Georgia,serif;letter-spacing:.14em;color:#f3e9d2;text-shadow:0 4px 22px #000}
+.anim-ativacao-banner p{margin:.2rem 0 0;color:#c9a227;font-style:italic}
+@keyframes acervo-ativ-banner{0%{opacity:0;transform:scale(.84) translateY(18px)}
+ 22%,80%{opacity:1;transform:scale(1) translateY(0)}100%{opacity:0;transform:scale(1.04) translateY(-14px)}}
+.anim-habilidade{animation:acervo-ativ-pulso 1.05s ease-out;position:relative;z-index:80}
+@keyframes acervo-ativ-pulso{0%{box-shadow:0 0 0 0 #ffd96800;filter:brightness(1)}
+ 35%{box-shadow:0 0 0 5px #ffd968,0 0 46px 12px #ffd968aa;filter:brightness(1.35);transform:scale(1.06)}
+ 100%{box-shadow:0 0 0 0 #ffd96800;filter:brightness(1);transform:scale(1)}}
+.anim-cura{animation:acervo-ativ-cura 1.15s ease-out;position:relative}
+@keyframes acervo-ativ-cura{0%{filter:brightness(1)}35%{filter:brightness(1.45) hue-rotate(28deg);box-shadow:0 0 42px 10px #52e07a99}100%{filter:brightness(1)}}
+@media (prefers-reduced-motion: reduce){
+ .anim-ativacao-carta,.anim-ativacao-anel,.anim-ativacao-numero,.anim-ativacao-banner,
+ .anim-habilidade,.anim-cura{animation-duration:.01s!important}
+ .anim-ativacao-feixe,.anim-ativacao-cura-cruz{display:none}
+}
+
+/* Hero power turn-around + turn-off estilo Hearthstone:
+   acende, dá uma volta completa (360°) voltando de frente e só
+   então apaga cinza e afunda. Vale p/ habilidade e Tese (.usado). */
+#tela-jogo .hs-poder{overflow:hidden;padding:0;transform-style:preserve-3d;will-change:transform,filter}
+#tela-jogo .hs-poder img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+#tela-jogo .hs-poder:not(.usado){box-shadow:0 0 0 2px #ffe9a866,0 0 18px #ffd96888,0 8px 18px rgba(0,0,0,.6)}
+#tela-jogo .hs-poder.usado{animation:acervo-turn-around-off 1.3s cubic-bezier(.16,1,.3,1) both;filter:grayscale(.9) brightness(.5);transform:rotate(-18deg) translateY(3px) scale(.94)}
+@keyframes acervo-turn-around-off{
+0%{filter:grayscale(0) brightness(1.7);transform:perspective(420px) rotateY(0) scale(1.18);box-shadow:0 0 34px 8px #ffd968cc}
+18%{filter:grayscale(0) brightness(1.45);transform:perspective(420px) rotateY(120deg) scale(1.14);box-shadow:0 0 28px 6px #ffd968aa}
+38%{filter:grayscale(.1) brightness(1.25);transform:perspective(420px) rotateY(240deg) scale(1.1)}
+55%{filter:grayscale(.15) brightness(1.15);transform:perspective(420px) rotateY(360deg) scale(1.08);box-shadow:0 0 24px 5px #ffd96888}
+72%{filter:grayscale(.55) brightness(.75);transform:perspective(420px) rotateY(360deg) rotate(-10deg) translateY(2px) scale(.98)}
+100%{filter:grayscale(.9) brightness(.5);transform:perspective(420px) rotateY(360deg) rotate(-18deg) translateY(3px) scale(.94);box-shadow:0 4px 10px rgba(0,0,0,.7)}}
+@media (prefers-reduced-motion: reduce){#tela-jogo .hs-poder.usado{animation-duration:.01s!important}}
+
+/* ===== v6 microanimações de mesa (Agente 4) =====
+   Carta pousando com sombra que assenta, Marco carimbando na casa,
+   Fonte acendendo ao canalizar/desvirar. Só transform/opacity/filter.
+   API/auto-disparo em js/efeitos.js (AcervoEfeitos.micro). */
+
+/* pouso: cai, amassa de leve, sombra longa vira sombra de contato */
+.anim-pousar{animation:acervo-pousar .62s cubic-bezier(.22,.9,.32,1.12) both;position:relative;z-index:40;will-change:transform,filter}
+@keyframes acervo-pousar{
+ 0%{transform:translateY(-64px) scale(1.1) rotate(-3deg);filter:drop-shadow(0 46px 30px rgba(0,0,0,.55)) brightness(1.12)}
+ 52%{transform:translateY(3px) scale(.985,1.015) rotate(.6deg);filter:drop-shadow(0 8px 10px rgba(0,0,0,.72))}
+ 72%{transform:translateY(-7px) scale(1.015) rotate(-.4deg);filter:drop-shadow(0 18px 18px rgba(0,0,0,.62))}
+ 100%{transform:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.58))}}
+/* anel de poeira dourada no ponto de contato */
+.anim-pousar::before{content:"";position:absolute;left:8%;right:8%;bottom:-7px;height:16px;border-radius:50%;
+ background:radial-gradient(ellipse,rgba(255,217,104,.55),rgba(255,217,104,0) 70%);
+ animation:acervo-poeira .62s ease-out both;pointer-events:none;z-index:-1}
+@keyframes acervo-poeira{0%,40%{opacity:0;transform:scaleX(.45)}58%{opacity:1;transform:scaleX(1.12)}100%{opacity:0;transform:scaleX(1.45)}}
+
+/* carimbo de Marco: selo desce torto, bate, tinta assenta com leve borrão */
+.anim-carimbo-marco{animation:acervo-carimbo .78s cubic-bezier(.2,.9,.3,1.2) both;position:relative;z-index:45;will-change:transform,filter}
+@keyframes acervo-carimbo{
+ 0%{transform:scale(2.15) rotate(-16deg);opacity:0;filter:blur(2px) brightness(1.7)}
+ 42%{transform:scale(.92) rotate(3deg);opacity:1;filter:blur(0) brightness(1.25)}
+ 58%{transform:scale(1.09) rotate(-1.5deg)}
+ 76%{transform:scale(.985) rotate(.6deg);filter:brightness(1.06)}
+ 100%{transform:scale(1) rotate(-1deg);opacity:1;filter:none}}
+.anim-carimbo-marco::after{content:"";position:absolute;inset:-22%;border-radius:50%;pointer-events:none;
+ background:radial-gradient(circle,transparent 52%,rgba(255,217,104,.5) 63%,transparent 74%);
+ animation:acervo-carimbo-anel .78s ease-out both}
+@keyframes acervo-carimbo-anel{0%,34%{opacity:0;transform:scale(.55)}52%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
+
+/* Fonte acendendo: brasa sobe, halo pulsa uma vez e fica acesa */
+.anim-fonte-acende{animation:acervo-fonte-acende .95s cubic-bezier(.16,1,.3,1) both;position:relative;z-index:35;will-change:transform,filter}
+@keyframes acervo-fonte-acende{
+ 0%{transform:translateY(10px) scale(.88) rotate(-7deg);filter:grayscale(.85) brightness(.55)}
+ 38%{transform:translateY(-9px) scale(1.16) rotate(3deg);filter:grayscale(0) brightness(1.75) drop-shadow(0 0 24px rgba(255,196,64,.95))}
+ 68%{transform:translateY(2px) scale(.98) rotate(-1deg);filter:brightness(1.28) drop-shadow(0 0 15px rgba(255,196,64,.72))}
+ 100%{transform:none;filter:brightness(1.08) drop-shadow(0 0 9px rgba(255,196,64,.5))}}
+.anim-fonte-acende::before{content:"✦";position:absolute;left:50%;top:-.35em;transform:translateX(-50%);
+ color:#ffe9a3;font-size:1.15em;text-shadow:0 0 14px #ffb52e,0 3px 8px #000;pointer-events:none;
+ animation:acervo-fonte-faisca .95s ease-out both;z-index:2}
+@keyframes acervo-fonte-faisca{0%{opacity:0;transform:translate(-50%,10px) scale(.4) rotate(-30deg)}
+ 42%{opacity:1;transform:translate(-50%,-14px) scale(1.3) rotate(12deg)}
+ 100%{opacity:0;transform:translate(-50%,-34px) scale(.9) rotate(28deg)}}
+
+/* microinteração: botão afunda ao apertar, carta da mão responde ao toque */
+#botoes button{transition:transform .12s ease,filter .15s ease}
+#botoes button:active{transform:translateY(2px) scale(.975);filter:brightness(1.14)}
+#botoes button:focus-visible{outline:3px solid #ffd968;outline-offset:3px}
+#mao .carta:active{filter:brightness(1.16)}
+/* dica de atalho injetada pela UI de atalhos (js/efeitos.js) */
+.acervo-atalhos-dica{position:fixed;left:10px;bottom:10px;z-index:90;pointer-events:none;
+ background:rgba(20,13,5,.82);border:1px solid rgba(201,162,39,.55);border-radius:9px;
+ color:#e8cf8f;font:12px/1.5 Georgia,serif;padding:.32rem .6rem;opacity:0;transition:opacity .35s ease}
+.acervo-atalhos-dica.visivel{opacity:1}
+@media (max-width:760px){.acervo-atalhos-dica{display:none}}
+@media (prefers-reduced-motion: reduce){
+ .anim-pousar,.anim-carimbo-marco,.anim-fonte-acende,
+ .anim-pousar::before,.anim-carimbo-marco::after,.anim-fonte-acende::before{
+  animation-duration:.01s!important;animation-iteration-count:1!important}
+ .anim-pousar::before,.anim-fonte-acende::before{opacity:0}
+ #botoes button{transition:none}
+}
+
+/* ===== v7 eventos 3D (Agente 3): palco Three.js em primeiro plano =====
+   Os modelos 3D (carimbo, chama, carta, feixe) vivem em #efeitos-eventos3d;
+   as microanimações CSS antigas saem de cena pra não duplicar o efeito. */
+#efeitos-eventos3d{position:fixed;inset:0;width:100%;height:100%;z-index:340;pointer-events:none}
+.anim-pousar,.anim-carimbo-marco{animation:none!important}
+.anim-pousar::before,.anim-carimbo-marco::after,.anim-fonte-acende::before{opacity:0!important;animation:none!important}
+@media (prefers-reduced-motion: reduce){#efeitos-eventos3d{display:none}}

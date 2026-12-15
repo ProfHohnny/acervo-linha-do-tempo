@@ -1,0 +1,193 @@
+/* ============================================================
+   ACERVO · texturas reais + profundidade (Agente 4/5)
+   Fontes CC0 e crivo em img/texturas/CREDITOS.md.
+   Regra: textura só onde é material físico da caixa HS.
+   Nada de textura atrás de texto pequeno sem véu de luz/sombra.
+   ============================================================ */
+:root{
+  --tex-madeira:url("../img/texturas/madeira.jpg");
+  --tex-pergaminho:url("../img/texturas/pergaminho.jpg");
+  --tex-pedra:url("../img/texturas/pedra.jpg");
+  --tex-latao:url("../img/texturas/latao.jpg");
+}
+
+/* Sala/mesa ao redor da caixa: tábuas escuras reais sob luz de vela,
+   vinheta profunda nas bordas. A caixa acende como objeto físico. */
+body{
+  background:
+    radial-gradient(88% 72% at 50% 42%, rgba(255,196,96,.20), transparent 58%),
+    radial-gradient(120% 100% at 50% 50%, transparent 42%, rgba(0,0,0,.78) 100%),
+    linear-gradient(rgba(18,10,3,.58), rgba(8,4,1,.78)),
+    var(--tex-madeira) center/760px repeat fixed,
+    #170e04!important;
+}
+
+/* Caixa HS: moldura de arenito, centro de pergaminho.
+   padding-box = pergaminho com luz central; border-box = pedra.
+   Sombras internas em camadas = chanfro, rebaixo e luz rasante. */
+#tela-jogo #mesa{
+  background:
+    radial-gradient(72% 48% at 50% 44%, rgba(255,248,218,.52), transparent 68%),
+    radial-gradient(34% 24% at 16% 84%, rgba(122,78,28,.16), transparent 72%),
+    radial-gradient(30% 22% at 86% 12%, rgba(122,78,28,.13), transparent 72%),
+    linear-gradient(180deg, rgba(255,250,230,.20), transparent 28%, transparent 72%, rgba(104,68,24,.18)) padding-box,
+    var(--tex-pergaminho) center/720px repeat padding-box,
+    linear-gradient(155deg, rgba(255,240,200,.34), transparent 34%, rgba(0,0,0,.34) 82%) border-box,
+    var(--tex-pedra) center/520px repeat border-box!important;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,238,190,.72),
+    inset 0 0 0 5px rgba(58,38,12,.92),
+    inset 0 0 0 7px rgba(201,162,39,.55),
+    inset 0 22px 44px rgba(84,52,14,.42),
+    inset 0 -26px 48px rgba(84,52,14,.46),
+    inset 24px 0 44px rgba(84,52,14,.28),
+    inset -24px 0 44px rgba(84,52,14,.28),
+    0 38px 78px rgba(0,0,0,.88),
+    0 10px 24px rgba(0,0,0,.72)!important;
+}
+/* Rebaixo interno da caixa: sombra só nas bordas, centro livre.
+   pointer-events none; não cobre carta nem retrato no meio. */
+#tela-jogo #mesa::after{
+  content:""; position:absolute; inset:0; z-index:6; pointer-events:none;
+  border-radius:inherit;
+  background:
+    linear-gradient(180deg, rgba(62,38,10,.34), transparent 9%, transparent 91%, rgba(62,38,10,.38)),
+    linear-gradient(90deg, rgba(62,38,10,.30), transparent 7%, transparent 93%, rgba(62,38,10,.30));
+  box-shadow:
+    inset 0 2px 0 rgba(255,246,214,.55),
+    inset 0 -3px 0 rgba(62,38,10,.45),
+    inset 0 18px 34px rgba(62,38,10,.30),
+    inset 0 -20px 36px rgba(62,38,10,.34);
+}
+
+/* Colunas laterais: encaixe escavado no pergaminho, não painel de site */
+#tela-jogo .hs-esq,#tela-jogo .hs-dir{
+  background:
+    radial-gradient(92% 74% at 50% 50%, rgba(255,248,218,.20), transparent 76%),
+    linear-gradient(180deg, rgba(104,68,24,.10), rgba(104,68,24,.20))!important;
+  box-shadow:
+    inset 0 0 0 1px rgba(104,68,24,.34),
+    inset 0 10px 24px rgba(84,52,14,.28),
+    inset 0 -12px 24px rgba(84,52,14,.24),
+    inset 0 1px 0 rgba(255,248,218,.62)!important;
+}
+
+/* Faixa central: viga de madeira com filete de latão no topo */
+#tela-jogo #acoes{
+  background:
+    linear-gradient(180deg, rgba(255,226,150,.34), transparent 18%, rgba(0,0,0,.34) 88%),
+    var(--tex-madeira) center/620px repeat!important;
+  box-shadow:
+    inset 0 2px 0 rgba(255,232,168,.72),
+    inset 0 -12px 22px rgba(0,0,0,.58),
+    inset 12px 0 24px rgba(0,0,0,.34),
+    inset -12px 0 24px rgba(0,0,0,.34),
+    0 18px 38px rgba(43,30,12,.62)!important;
+}
+
+/* Trilha de Marcos: sulco de madeira escura; Fontes: feltro escuro
+   com grão de latão por baixo, sem perder leitura dos contadores */
+#tela-jogo .trilha{
+  background:
+    linear-gradient(180deg, rgba(255,226,150,.16), transparent 24%, rgba(0,0,0,.52) 92%),
+    var(--tex-madeira) center/520px repeat!important;
+  box-shadow:
+    inset 0 3px 12px rgba(0,0,0,.82),
+    inset 0 1px 0 rgba(255,232,168,.42),
+    0 12px 26px rgba(43,30,12,.58)!important;
+}
+#tela-jogo .zona-fontes{
+  background:
+    linear-gradient(180deg, rgba(72,180,112,.16), transparent 30%, rgba(0,0,0,.48) 94%),
+    linear-gradient(rgba(4,34,20,.88), rgba(2,20,11,.94)),
+    var(--tex-latao) center/420px repeat!important;
+  background-blend-mode:normal,normal,overlay;
+  box-shadow:
+    inset 0 12px 26px rgba(0,0,0,.68),
+    inset 0 1px 0 rgba(190,255,210,.28),
+    0 14px 30px rgba(43,30,12,.58)!important;
+}
+
+/* Herói: arco de latão escovado de verdade, retrato afundado no soquete */
+#tela-jogo .hs-retrato{
+  border-color:transparent!important;
+  background:
+    linear-gradient(155deg, rgba(255,246,214,.42), transparent 38%, rgba(0,0,0,.38) 86%) border-box,
+    var(--tex-latao) center/360px repeat border-box!important;
+  box-shadow:
+    inset 0 0 0 2px rgba(255,240,200,.62),
+    inset 0 -22px 32px rgba(0,0,0,.52),
+    inset 0 10px 22px rgba(255,240,200,.18),
+    0 16px 32px rgba(43,30,12,.72)!important;
+}
+#tela-jogo .hs-poder{
+  background:
+    radial-gradient(circle at 34% 26%, rgba(255,248,218,.58), transparent 42%),
+    radial-gradient(circle at 50% 118%, rgba(0,0,0,.62), transparent 58%),
+    var(--tex-latao) center/300px repeat!important;
+  box-shadow:
+    inset 0 3px 7px rgba(255,240,200,.62),
+    inset 0 -12px 18px rgba(0,0,0,.62),
+    0 12px 24px rgba(43,30,12,.68)!important;
+}
+#tela-jogo .hs-nome-heroi{
+  background:
+    linear-gradient(180deg, rgba(255,226,150,.24), transparent 42%, rgba(0,0,0,.48)),
+    var(--tex-madeira) center/420px repeat!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,232,168,.58),
+    inset 0 -8px 16px rgba(0,0,0,.52),
+    0 8px 18px rgba(43,30,12,.62)!important;
+}
+
+/* Botões secundários: plaqueta de pedra encaixada.
+   Encerrar segue amarelo HS, só ganha grão de latão por baixo. */
+#tela-jogo #botoes .btn{
+  background:
+    linear-gradient(180deg, rgba(255,246,214,.34), transparent 34%, rgba(0,0,0,.42) 92%),
+    var(--tex-pedra) center/420px repeat!important;
+  color:#2e1d06!important;
+  text-shadow:0 1px 0 rgba(255,248,220,.72)!important;
+}
+#tela-jogo #botoes .btn-encerrar-gigante,
+#tela-jogo #botoes .btn-primario-gigante{
+  background:
+    radial-gradient(90% 70% at 50% 16%, rgba(255,255,255,.68), transparent 55%),
+    linear-gradient(180deg, rgba(255,224,102,.86), rgba(245,197,66,.88) 52%, rgba(217,154,30,.92)),
+    var(--tex-latao) center/360px repeat!important;
+  background-blend-mode:normal,normal,overlay;
+}
+
+/* Inspetor/registro: folha de pergaminho sobre madeira, sombra de gaveta */
+#lateral{
+  background:
+    linear-gradient(90deg, rgba(84,52,14,.28), transparent 12%),
+    radial-gradient(80% 52% at 50% 18%, rgba(255,248,218,.46), transparent 70%),
+    var(--tex-pergaminho) center/640px repeat!important;
+  box-shadow:
+    -20px 0 44px rgba(0,0,0,.72),
+    inset 0 0 0 2px rgba(201,162,39,.48),
+    inset 14px 0 28px rgba(84,52,14,.28)!important;
+}
+
+/* Cartas pousadas: sombra de contato curta + sombra longa da luz */
+#tela-jogo .campo .carta{
+  filter:drop-shadow(0 3px 3px rgba(62,38,10,.42)) drop-shadow(0 16px 18px rgba(62,38,10,.50))!important;
+}
+#tela-jogo #mao .carta{
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.46)) drop-shadow(0 20px 22px rgba(0,0,0,.58))!important;
+}
+#tela-jogo .pilha{
+  box-shadow:
+    3px 3px 0 #2c1e0a,
+    8px 12px 22px rgba(43,30,12,.62),
+    inset 0 1px 0 rgba(255,240,200,.42)!important;
+}
+
+@media(max-width:767px){
+  body{background-size:auto,auto,auto,520px,auto}
+  #tela-jogo #mesa{background-size:auto,auto,auto,auto,520px,auto,380px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  body{background-attachment:scroll}
+}

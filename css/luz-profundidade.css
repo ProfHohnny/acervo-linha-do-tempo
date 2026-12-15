@@ -1,0 +1,157 @@
+/* ============================================================
+   ACERVO · luz e profundidade (agente 3/5 · perspectiva HS)
+   Uma fonte de luz só, como no Hearthstone: vela/lanterna à
+   esquerda, na frente da mesa. Dela derivam:
+   - poça de luz quente tremulando sobre o pergaminho (#luz-vela)
+   - vinheta de profundidade (#luz-vinheta): fundo (IA) mais
+     frio/escuro, frente (jogador) mais quente/clara, bordas
+     afundando na sala
+   - sombras projetadas em perspectiva: alongadas, caindo pra
+     direita/baixo (longe da vela), mais longas na frente da
+     mesa e curtas/frias no fundo
+   - parallax sutil: js/luz-profundidade.js move --luz-par-*
+     poucos px com o mouse; luz e sombra respondem juntas.
+   Só luz/sombra: nenhum layout, tamanho ou clique é tocado.
+   ============================================================ */
+:root{
+  --luz-par-x:0px;          /* parallax horizontal (-6..6px) */
+  --luz-par-y:0px;          /* parallax vertical   (-4..4px) */
+  --vela:.88;               /* intensidade da chama (.72..1)  */
+  --sombra-x:18px;          /* projeção da sombra, longe da vela */
+  --sombra-y:22px;
+}
+
+/* ---------- poça de luz da vela ----------
+   Dois focos: lanterna na frente-esquerda (principal, quente) e
+   vela do canto superior esquerdo (secundário, menor). O brilho
+   respira com --vela; o parallax desloca a poça ao contrário do
+   mouse, como quem muda o ângulo de olhar pra mesa. */
+#luz-vela{
+  position:fixed; inset:-6%; z-index:4; pointer-events:none;
+  background:
+    radial-gradient(38% 34% at calc(14% + var(--luz-par-x)) calc(82% + var(--luz-par-y)),
+      rgba(255,176,72,calc(.30*var(--vela))) 0%,
+      rgba(255,140,48,calc(.14*var(--vela))) 42%,
+      transparent 72%),
+    radial-gradient(26% 24% at calc(7% + var(--luz-par-x)) calc(9% + var(--luz-par-y)),
+      rgba(255,196,96,calc(.22*var(--vela))) 0%,
+      rgba(255,150,56,calc(.09*var(--vela))) 48%,
+      transparent 74%),
+    radial-gradient(64% 52% at calc(50% + var(--luz-par-x)) calc(56% + var(--luz-par-y)),
+      rgba(255,214,140,calc(.13*var(--vela))) 0%,
+      transparent 70%);
+  mix-blend-mode:screen;
+}
+/* na tela de título a vela é só ambiente; na mesa ela manda */
+body:not(:has(#tela-jogo:not([hidden]))) #luz-vela{opacity:.55}
+
+/* ---------- vinheta de profundidade ----------
+   Centro livre e legível; quem afunda é a borda da sala. O topo
+   (lado da IA, fundo da mesa em perspectiva) ganha véu frio e
+   escuro; a base (frente, perto do jogador) fica quente. */
+#luz-vinheta{
+  position:fixed; inset:0; z-index:4; pointer-events:none;
+  background:
+    linear-gradient(180deg,
+      rgba(16,20,38,.34) 0%, rgba(16,20,38,.10) 16%,
+      transparent 34%, transparent 68%,
+      rgba(58,30,6,.16) 88%, rgba(40,20,4,.34) 100%),
+    radial-gradient(88% 76% at calc(50% + var(--luz-par-x)) calc(46% + var(--luz-par-y)),
+      transparent 54%, rgba(10,5,1,.34) 82%, rgba(4,2,0,.72) 100%),
+    radial-gradient(120% 90% at 50% 50%,
+      transparent 62%, rgba(0,0,0,.46) 100%);
+}
+body:not(:has(#tela-jogo:not([hidden]))) #luz-vinheta{opacity:.7}
+
+/* ---------- sombras projetadas em perspectiva ----------
+   Decorativos 3D e cantos fotográficos: sombra longa e macia
+   caindo pra direita/baixo, oposta à vela da esquerda. O offset
+   vem de --sombra-* e anda junto com o parallax (a luz muda de
+   ângulo, a sombra acompanha). Sem !important no transform:
+   quem inclina em rotateX é a camada de perspectiva. */
+body #tela-jogo #mesa3d,
+body #tela-jogo #modelos3d-props{
+  filter:
+    drop-shadow(calc(var(--sombra-x)*.55) calc(var(--sombra-y)*.6) 10px rgba(43,26,8,.42))
+    drop-shadow(var(--sombra-x) var(--sombra-y) 26px rgba(43,26,8,.34));
+}
+body #tela-jogo #mesa::before{
+  filter:
+    drop-shadow(calc(var(--sombra-x)*.5) calc(var(--sombra-y)*.55) 8px rgba(43,26,8,.48))
+    drop-shadow(var(--sombra-x) var(--sombra-y) 22px rgba(43,26,8,.36));
+}
+
+/* Objetos pousados na mesa: sombra de contato curta + projeção
+   longa na mesma direção. Frente (você) projeta mais; fundo
+   (IA) projeta curto e frio, como objeto longe da vela. */
+body #tela-jogo .hs-voce .hs-retrato,
+body #tela-jogo .lado-voce .hs-retrato{
+  box-shadow:
+    inset 0 0 0 2px rgba(255,240,200,.62),
+    inset 0 -22px 32px rgba(0,0,0,.52),
+    inset 0 10px 22px rgba(255,240,200,.18),
+    4px 6px 10px rgba(43,26,8,.50),
+    var(--sombra-x) var(--sombra-y) 34px rgba(43,26,8,.58);
+}
+body #tela-jogo .hs-ia .hs-retrato,
+body #tela-jogo .lado-ia .hs-retrato{
+  box-shadow:
+    inset 0 0 0 2px rgba(230,238,255,.40),
+    inset 0 -22px 32px rgba(0,0,0,.58),
+    inset 0 10px 22px rgba(220,232,255,.10),
+    3px 4px 8px rgba(16,20,38,.52),
+    calc(var(--sombra-x)*.55) calc(var(--sombra-y)*.55) 22px rgba(16,20,38,.55);
+}
+body #tela-jogo .pilha{
+  box-shadow:
+    3px 3px 0 #2c1e0a,
+    5px 7px 12px rgba(43,26,8,.50),
+    var(--sombra-x) var(--sombra-y) 28px rgba(43,26,8,.52),
+    inset 0 1px 0 rgba(255,240,200,.42);
+}
+body #tela-jogo .trilha,
+body #tela-jogo .zona-fontes{
+  box-shadow:
+    inset 0 3px 12px rgba(0,0,0,.72),
+    inset 0 1px 0 rgba(255,232,168,.36),
+    4px 6px 12px rgba(43,26,8,.44),
+    var(--sombra-x) var(--sombra-y) 30px rgba(43,26,8,.48);
+}
+/* pedestal do ativo: elipse de contato deslocada pra longe da
+   vela e alongada no eixo da projeção (perspectiva do tampo) */
+body #tela-jogo .zona-ativo::after{
+  transform:translateX(calc(-50% + var(--sombra-x)*.45)) scaleX(1.18);
+  background:radial-gradient(50% 50% at 42% 50%,
+    rgba(43,26,8,.62), rgba(43,26,8,.28) 55%, transparent 74%);
+}
+
+/* ---------- celular: luz contida, leitura manda ---------- */
+@media(max-width:767px){
+  #luz-vela{inset:0;opacity:.75}
+  #luz-vinheta{
+    background:
+      linear-gradient(180deg, rgba(16,20,38,.22) 0%, transparent 22%,
+        transparent 76%, rgba(40,20,4,.26) 100%),
+      radial-gradient(96% 84% at 50% 46%,
+        transparent 62%, rgba(4,2,0,.52) 100%);
+  }
+  body #tela-jogo #mesa3d{
+    filter:drop-shadow(8px 10px 14px rgba(43,26,8,.42));
+  }
+}
+
+/* ---------- aparelho fraco / movimento reduzido ----------
+   Sem blend caro, sem tremulação: luz estática e sombra curta.
+   A vinheta fica (é gradiente parado, custo ~zero). */
+body.qualidade-baixa #luz-vela{mix-blend-mode:normal;opacity:.6}
+body.qualidade-minima #luz-vela{display:none}
+body.qualidade-baixa #tela-jogo #mesa3d,
+body.qualidade-baixa #tela-jogo #modelos3d-props,
+body.qualidade-minima #tela-jogo #mesa3d,
+body.qualidade-minima #tela-jogo #modelos3d-props{
+  filter:drop-shadow(6px 8px 10px rgba(43,26,8,.45));
+}
+@media(prefers-reduced-motion:reduce){
+  :root{--luz-par-x:0px;--luz-par-y:0px;--vela:.88}
+  #luz-vela{mix-blend-mode:normal;opacity:.7}
+}
