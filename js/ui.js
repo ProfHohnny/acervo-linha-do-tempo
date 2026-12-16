@@ -243,6 +243,16 @@ function unitEl(p, side) {
     t.onclick = e => { e.stopPropagation(); abrirTransformacao(p); };
     b.appendChild(t);
   }
+  if (side === "voce" && !ocupado && jogo.estado.atual === "voce" &&
+      ["principal", "principal2"].includes(jogo.estado.fase) &&
+      (jogo.acoesLegais("voce").outlets || []).includes(p.uid)) {
+    const t = document.createElement("span");
+    t.className = "transform-btn"; t.textContent = "☠ SACRIFICAR";
+    t.title = "Outlet de sacrifício: escolhe quem morre";
+    t.onclick = e => { e.stopPropagation(); eventos = [];
+      if (jogo.ativarCarta(p.uid, "voce")) render(); };
+    b.appendChild(t);
+  }
   b.onclick = () => cliquePerm(p, side);
   b.onmouseenter = () => inspecionar(p.nome, null, true);
   b.onmouseleave = fecharPreview;

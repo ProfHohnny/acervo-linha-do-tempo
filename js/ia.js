@@ -45,6 +45,41 @@ function alvoPoder(jogo, jogador, tipo) {
     return (forte(proprias.filter(p => p.virada)) || {}).uid ?? null;
   return null;
 }
+
+/* Plano por Tempo (1 arquétipo por cor, Hohnny 16/12): o historiador
+   mistura os 2 Tempos, e a IA pilota o plano — não é todo deck aggro.
+   aggro: curva baixa, ataca sempre, burn na cara, quase não bloqueia.
+   control: segura remoção/varredura, bloqueia, só ataca com vantagem,
+     ganha no fim. ramp: rampa primeiro, segura o início, desce grande.
+   aristocrata: ficha é moeda — ataca/bloqueia com a pequena, protege
+     o pagador de morte. combo: monta peças (Relíquia/Instituição/
+     desconto/compra), segura o payoff até a máquina fechar. */
+const PLANO_TEMPO = {
+  "Pré-História": "ramp", "Antiguidade": "control",
+  "Idade Média": "aristocrata", "Idade Moderna": "combo",
+  "Idade Contemporânea": "aggro"
+};
+const TEMPOS_HIST = {
+  mira:["Pré-História","Antiguidade"], bento:["Pré-História","Idade Média"],
+  cora:["Pré-História","Idade Moderna"], ravi:["Pré-História","Idade Contemporânea"],
+  helena:["Antiguidade","Idade Média"], tomas:["Antiguidade","Idade Moderna"],
+  zara:["Antiguidade","Idade Contemporânea"], ines:["Idade Média","Idade Moderna"],
+  caio:["Idade Média","Idade Contemporânea"], valentina:["Idade Moderna","Idade Contemporânea"]
+};
+function plano(jogador) {
+  const planos = (TEMPOS_HIST[jogador.historiador] || []).map(t => PLANO_TEMPO[t]);
+  const tem = x => planos.includes(x);
+  return { planos, aggro: tem("aggro"), control: tem("control"),
+    ramp: tem("ramp"), aristocrata: tem("aristocrata"), combo: tem("combo"),
+    /* agressão 0..2: aggro puro ataca com tudo; control/ramp seguram */
+    agressao: (tem("aggro") ? 2 : 0) + (tem("aristocrata") ? 1 : 0) -
+      (tem("control") ? 1 : 0) - (tem("ramp") ? 1 : 0) - (tem("combo") ? 1 : 0) };
+}
+const ehPagador = (jogo, p) =>
+  (jogo.cartaDe(p.nome).efeito || {}).quando === "gatilho-morte";
+const ehMotor = (jogo, p) => ehPagador(jogo, p) ||
+  ["canalizar-extra","ficha","fichas","tron"].includes((jogo.cartaDe(p.nome).efeito || {}).acao);
+
 const aguardandoHumano = jogo =>
   !!(jogo.estado.pendente || jogo.estado.escolhaPendente);
 
@@ -71,17 +106,50 @@ function jogarCartas(jogo, jogador) {
       return true;
     };
     if (idx == null) {
-      const candidatas = legais.filter(seguravel);
+      const pl = plano(jogador);
+      const candidatas = legais.filter(seguravel).filter(i => {
+        const c = jogo.cartaDe(jogador.mao[i].nome), a = (c.efeito || {}).acao;
+        /* control guarda remoção pra ameaça de verdade; aggro guarda
+           burn pra cara (só gasta em criatura se ela trava o relógio) */
+        if (pl.control && !pl.aggro && a === "dano-qualquer" &&
+            !criaturas(jogo, opp).some(p => jogo.poderDe(p) >= 3 &&
+              jogo.resistenciaDe(p) - p.dano <= danoDaCarta(c))) return false;
+        if (pl.aggro && a === "dano-qualquer" && c.tipo_v2 !== "Personagem" &&
+            opp.vida > 10 && jogo.estado.turno < 6) return false;
+        /* deck de 40 + mão de 4: comprar sem fechar é deck-out —
+           control segura draw com mão cheia e grimório curto */
+        if (["comprar","loot"].includes(a) && jogador.deck.length <= 8 &&
+            jogador.mao.length >= 5) return false;
+        /* combo não desce payoff caro sem peça montada se ainda tem
+           peça barata pra montar */
+        return true;
+      });
       if (!candidatas.length) break;
-      idx = candidatas.sort((a, b) =>
-        valorCarta(jogo, jogador.mao[b].nome) - valorCarta(jogo, jogador.mao[a].nome))[0];
+      const prioridade = i => {
+        const c = jogo.cartaDe(jogador.mao[i].nome), a = (c.efeito || {}).acao;
+        let v = valorCarta(jogo, c.nome);
+        if (pl.ramp && a === "canalizar-extra") v += 30;      /* rampa primeiro */
+        if (pl.combo && ["Relíquia","Instituição"].includes(c.tipo_v2)) v += 20;
+        if (pl.combo && ["comprar","loot","pressagio"].includes(a)) v += 12;
+        if (pl.aristocrata && ["ficha","fichas"].includes(a)) v += 20;
+        if (pl.aristocrata && (c.efeito || {}).quando === "gatilho-morte") v += 18;
+        if (pl.control && ["comprar","loot"].includes(a)) v += 14;
+        if (pl.aggro && c.tipo_v2 === "Personagem") v += 20 - custoTotalCarta(jogo, c.nome) * 3;
+        if (pl.aggro && a === "buff-time") v += criaturas(jogo, jogador).length >= 3 ? 25 : -25;
+        return v;
+      };
+      idx = candidatas.sort((a, b) => prioridade(b) - prioridade(a))[0];
     }
     const nome = jogador.mao[idx].nome;
     const efeito = jogo.cartaDe(nome).efeito;
     /* Documento mira antes; ETB/trigger resolve no motor já com a
        carta em campo (pode mirar ela mesma quando o texto permite). */
-    const alvo = efeito && efeito.quando === "conjurar"
+    let alvo = efeito && efeito.quando === "conjurar"
       ? escolherAlvo(jogo, jogador, efeito) : null;
+    if (efeito && efeito.acao === "dano-qualquer" && plano(jogador).aggro &&
+        opp.vida <= danoDaCarta(jogo.cartaDe(nome)) + 7)
+      alvo = "memoria-" + opp.id; /* burn fecha o relógio, não troca */
+
     if (jogo.jogarCarta(idx, jogador.id, alvo)) jogou = true;
     if (aguardandoHumano(jogo)) break; /* trigger teu pausou: UI espera */
   }
@@ -89,22 +157,38 @@ function jogarCartas(jogo, jogador) {
 
 function decidirAtacantes(jogo, jogador) {
   const opp = jogo.estado.jogadores[jogador.id === "voce" ? "ia" : "voce"];
+  const pl = plano(jogador);
   const bloqueadores = criaturas(jogo, opp).filter(p => !p.virada);
-  const poderTotal = criaturas(jogo, jogador)
-    .filter(p => jogo.podeAtacar(p))
-    .reduce((s, p) => s + jogo.poderDe(p), 0);
-  const tudo = poderTotal >= opp.vida;
-  return criaturas(jogo, jogador).filter(p => jogo.podeAtacar(p)).filter(p => {
-    if (tudo) return true;
+  const prontos = criaturas(jogo, jogador).filter(p => jogo.podeAtacar(p));
+  const poderTotal = prontos.reduce((s, p) => s + jogo.poderDe(p), 0);
+  if (poderTotal >= opp.vida) return prontos.map(p => p.uid); /* letal: tudo */
+  const maquinaMontada = jogador.campo.filter(p =>
+    jogo.cartaDe(p.nome).tipo_v2 !== "Personagem").length >= 3;
+  return prontos.filter(p => {
     const legais = bloqueadores.filter(b =>
       !jogo.keywordsDe(p).some(k => k.startsWith("Elevado")) ||
       jogo.keywordsDe(b).some(k => k.startsWith("Elevado") || k.startsWith("Alcance")));
-    if (!legais.length) return true;
+    if (!legais.length) return true;               /* dano grátis: todo plano */
     const melhorBloqueio = Math.max(...legais.map(b => jogo.poderDe(b)));
     const mataBloqueador = legais.some(b => jogo.poderDe(p) >= jogo.resistenciaDe(b) - b.dano);
     const sobrevive = jogo.resistenciaDe(p) - p.dano > melhorBloqueio;
-    return sobrevive || mataBloqueador && jogo.poderDe(p) >= 3 ||
-      opp.vida <= 8;
+    if (pl.aggro && pl.agressao >= 1) return true;  /* aggro: relógio, troca vale */
+    if (pl.aristocrata && (p.ficha || jogo.poderDe(p) <= 2) && !ehPagador(jogo, p))
+      return true;                                  /* ficha é moeda de morte */
+    if (ehMotor(jogo, p) && !pl.aggro) return sobrevive; /* protege o motor */
+    if (pl.combo && !maquinaMontada && jogo.estado.turno < 7)
+      return sobrevive && mataBloqueador;           /* monta antes de bater */
+    if (pl.control || pl.ramp) {
+      /* virar a esquina: control que nunca ataca não fecha — tarde,
+         com mesa maior ou máquina montada, o relógio é dele */
+      const esquina = jogo.estado.turno >= 8 || maquinaMontada ||
+        criaturas(jogo, jogador).length > criaturas(jogo, opp).length;
+      if (esquina && jogo.poderDe(p) >= 2 &&
+          (sobrevive || mataBloqueador || jogo.resistenciaDe(p) >= 5 || opp.vida <= 10))
+        return true;
+      return sobrevive || (mataBloqueador && jogo.poderDe(p) >= 4) || opp.vida <= 6;
+    }
+    return sobrevive || mataBloqueador && jogo.poderDe(p) >= 3 || opp.vida <= 8;
   }).map(p => p.uid);
 }
 
@@ -119,14 +203,26 @@ function declararBloqueios(jogo, jogadorId) {
   for (const atk of atacantes) {
     const legais = jogo.bloqueadoresLegais(atk.uid).filter(p => !usados.has(p.uid));
     if (!legais.length) continue;
-    const precisa = danoTotal >= jogador.vida || jogo.poderDe(atk) >= 4;
+    const pl = plano(jogador);
+    const precisa = danoTotal >= jogador.vida ||
+      (pl.aggro && pl.agressao >= 2 ? jogo.poderDe(atk) >= 6 && jogador.vida <= 10
+       : pl.control || pl.ramp ? jogo.poderDe(atk) >= 3
+       : jogo.poderDe(atk) >= 4);
     const trocaBoa = legais.find(b =>
       jogo.poderDe(b) >= jogo.resistenciaDe(atk) - atk.dano &&
       jogo.resistenciaDe(b) - b.dano > jogo.poderDe(atk));
     const troca = legais.find(b =>
       jogo.poderDe(b) >= jogo.resistenciaDe(atk) - atk.dano);
-    const escolha = trocaBoa || (precisa ? (troca ||
-      legais.sort((a, b) => jogo.poderDe(a) - jogo.poderDe(b))[0]) : null);
+    /* aristocrata chumpa com ficha/pequena; aggro só bloqueia troca boa
+       ou pra não morrer; control/ramp preservam a vida */
+    const chump = legais.filter(b => b.ficha || jogo.poderDe(b) <= 2)
+      .sort((a, b) => jogo.poderDe(a) - jogo.poderDe(b))[0];
+    const escolha = trocaBoa ||
+      (pl.aristocrata && chump && jogo.poderDe(atk) >= 3 ? chump : null) ||
+      (precisa ? (troca ||
+        legais.filter(b => !ehMotor(jogo, b) || danoTotal >= jogador.vida)
+          .sort((a, b) => jogo.poderDe(a) - jogo.poderDe(b))[0] ||
+        legais.sort((a, b) => jogo.poderDe(a) - jogo.poderDe(b))[0]) : null);
     if (escolha) {
       const cerco = jogo.keywordsDe(atk).some(k => k.startsWith("Cerco"));
       const lista = [escolha];
@@ -160,7 +256,9 @@ function responder(jogo, jogadorId) {
           jogo.resistenciaDe(p) - p.dano <= q)
         .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
       if (t) alvo = t.uid;
-      else if (e.acao === "dano-qualquer" && opp.vida <= q) alvo = "memoria-" + opp.id;
+      else if (e.acao === "dano-qualquer" &&
+          (opp.vida <= q || (plano(jogador).aggro && opp.vida <= q + 4)))
+        alvo = "memoria-" + opp.id;
     } else if (e.acao === "proteger" || e.acao === "marcador") {
       const t = criaturas(jogo, jogador)
         .filter(p => p.atacando || p.bloqueando)
@@ -180,6 +278,26 @@ function responder(jogo, jogadorId) {
   return jogo.passarPrioridade();
 }
 
+/* Aristocrats: com payoff de morte em campo, sacrifica o fodder menor
+   (ficha primeiro) no outlet — cada morte drena/compra. Sem payoff, só
+   sacrifica ficha se o outlet compra (troca corpo por carta). */
+function usarOutlets(jogo, jogador) {
+  for (let guarda = 0; guarda < 12; guarda++) {
+    const outlets = jogo.acoesLegais(jogador.id).outlets || [];
+    if (!outlets.length || jogo.estado.fim) return;
+    const temPayoff = jogador.campo.some(p => {
+      const e = jogo.cartaDe(p.nome).efeito;
+      return e && e.quando === "gatilho-morte"; });
+    const uid = outlets[0];
+    const e = jogo.cartaDe(jogador.campo.find(p => p.uid === uid).nome).efeito;
+    const fodder = jogador.campo.filter(p => p.uid !== uid &&
+      jogo.cartaDe(p.nome).tipo_v2 === "Personagem");
+    if (!fodder.length) return;
+    if (!temPayoff && !(e.acao === "sacrificar-comprar" && fodder.some(p => p.ficha)))
+      return;
+    if (!jogo.ativarCarta(uid, jogador.id)) return;
+  }
+}
 function jogarTurno(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
@@ -192,6 +310,7 @@ function jogarTurno(jogo, jogadorId) {
   if (jogo.podeAtivar(jogador, "habilidade"))
     jogo.ativarHabilidade(jogadorId, alvoPoder(jogo, jogador, "habilidade"));
   jogarCartas(jogo, jogador);
+  usarOutlets(jogo, jogador);
   if (G.fim || aguardandoHumano(jogo)) return !G.fim ? false : true;
   /* combate */
   jogo.declararAtacantes(decidirAtacantes(jogo, jogador));
@@ -210,9 +329,12 @@ function continuarPosCombate(jogo, jogadorId) {
     jogarCartas(jogo, jogador);
     if (aguardandoHumano(jogo)) return false;
     if (jogo.podeAtivar(jogador, "tese") &&
-        (jogador.fontes.length >= 7 || jogador.mao.length <= 2))
+        (jogador.fontes.length >= 6 || jogador.mao.length <= 3) &&
+        !(jogador.deck.length <= 8 && jogador.mao.length >= 5 &&
+          ["tomas","valentina"].includes(jogador.historiador)))
       jogo.ativarTese(jogadorId, alvoPoder(jogo, jogador, "tese"));
     jogarCartas(jogo, jogador);
+    usarOutlets(jogo, jogador);
     if (!G.fim) jogo.encerrarTurno();
   }
   return true;
@@ -228,9 +350,28 @@ function custoTotalCarta(jogo, nome) {
   return (m && m[1] ? +m[1] : 0) + (m ? m[2].length : 0);
 }
 function maoInicialRuim(jogo, jogador) {
-  return !(jogador.mao.some(c => custoTotalCarta(jogo, c.nome) <= 3) &&
-    jogador.mao.some(c => jogo.cartaDe(c.nome).tipo_v2 === "Personagem" &&
-      custoTotalCarta(jogo, c.nome) <= 5));
+  const pl = plano(jogador);
+  const mao = jogador.mao.map(c => jogo.cartaDe(c.nome));
+  const custo = c => custoTotalCarta(jogo, c.nome);
+  const barato = mao.some(c => custo(c) <= 3);
+  if (pl.aggro && pl.agressao >= 1)
+    return !mao.some(c => c.tipo_v2 === "Personagem" && custo(c) <= 3);
+  if (pl.ramp)
+    return !(mao.some(c => (c.efeito || {}).acao === "canalizar-extra") ||
+      (barato && mao.some(c => custo(c) >= 5)));
+  if (pl.control)
+    return !(barato && mao.some(c =>
+      ["comprar","loot","dano-qualquer","dano-todos","revelar-descartar"]
+        .includes((c.efeito || {}).acao)));
+  if (pl.aristocrata)
+    return !(barato && mao.some(c =>
+      ["ficha","fichas"].includes((c.efeito || {}).acao) ||
+      (c.efeito || {}).quando === "gatilho-morte" || custo(c) <= 2));
+  if (pl.combo)
+    return !(barato && mao.some(c =>
+      ["Relíquia","Instituição"].includes(c.tipo_v2) ||
+      ["comprar","loot","pressagio"].includes((c.efeito || {}).acao)));
+  return !(barato && mao.some(c => c.tipo_v2 === "Personagem" && custo(c) <= 5));
 }
 /* Aplica o mulligan da IA no assento "voce" (simulação IA×IA): mulliga 1x
    se a mão é ruim e manda a carta mais cara pro fundo ao manter. */
@@ -244,7 +385,7 @@ function mulliganInicial(jogo) {
   return true;
 }
 
-const api = { jogarTurno, continuarPosCombate, declararBloqueios, responder,
+const api = { plano, jogarTurno, continuarPosCombate, declararBloqueios, responder,
   decidirAtacantes, maoInicialRuim, mulliganInicial, escolherAlvo, alvoPoder };
 global.AcervoIAV2 = api;
 if (typeof module !== "undefined") module.exports = api;

@@ -44,19 +44,19 @@ const HISTORIADORES = {
     tese:"Terra à Vista — busque um Personagem com custo total 5 ou menos no grimório e ponha-o na tua mão.",
     resumo:"Tempo/Ramp — evasivos baratos, desvira atacante e protege com truques." },
   ravi:      { nome:"Ravi Cinzas", epiteto:"o Arqueólogo do Amanhã", tempos:["Pré-História","Idade Contemporânea"],
-    habilidade:"Camada por Camada — 3 Energia, descarte 1 carta: compre 2.",
+    habilidade:"Camada por Camada — 5 Energia, descarte 1 carta: compre 2.",
     tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, desvirados, com 1 de dano cada.",
     resumo:"Aristocrata/Reanimator — Arquivo é mão extra, morte vira dano e retorno." },
   helena:    { nome:"Helena Muralha", epiteto:"a Arquiteta dos Reinos", tempos:["Antiguidade","Idade Média"],
     habilidade:"Fundação — 1 Energia: tua próxima Relíquia ou Instituição neste turno custa 2 a menos.",
-    tese:"Cidade Eterna — teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
+    tese:"Cidade Eterna — compre 1 carta, teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
     resumo:"Tron de monumentos + Control — monta 3 monumentos e a cidade vira fortaleza." },
   tomas:     { nome:"Tomás Horizonte", epiteto:"o Navegador de Bibliotecas", tempos:["Antiguidade","Idade Moderna"],
     habilidade:"Catálogo — 0 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
-    tese:"A Biblioteca Perdida — compre 3 cartas e descarte 1.",
+    tese:"A Biblioteca Perdida — compre 2 cartas e canalize 2 Fontes extras.",
     resumo:"Control/Combo de artefatos — compra, descarta a mão alheia e monta a máquina." },
   zara:      { nome:"Zara Coluna", epiteto:"a Voz das Ruínas", tempos:["Antiguidade","Idade Contemporânea"],
-    habilidade:"Discurso — 2 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
+    habilidade:"Discurso — 3 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
     tese:"Monumento Vivo — desvire teus atacantes: há uma fase de combate adicional.",
     resumo:"Aggro/Burn — curva baixa, Assalto e dano direto pra fechar." },
   ines:      { nome:"Inês Travessia", epiteto:"a Cronista das Caravelas", tempos:["Idade Média","Idade Moderna"],
@@ -77,11 +77,11 @@ const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
    draw 1/turno (Riftbound): alavancas de Fontes/vida/custos por
    historiador. Comprar carta vale mais com mão de 4 — Ravi/Valentina
    pagam mais pelas habilidades de compra. */
-const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 3, cora: 0, zara: 2, valentina: 1, bento: 3, tomas: 0, caio: 2 };
-const CUSTO_TESE_ENERGIA = { mira: 5, helena: 4, ines: 2, caio: 6, ravi: 4, cora: 1, zara: 3, valentina: 3, bento: 5, tomas: 0 };
+const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 5, cora: 0, zara: 3, valentina: 1, bento: 3, tomas: 0, caio: 2 };
+const CUSTO_TESE_ENERGIA = { mira: 5, helena: 2, ines: 1, caio: 6, ravi: 5, cora: 1, zara: 5, valentina: 3, bento: 6, tomas: 0 };
 const DESCARTA_HAB = { ravi: 1 };
-const VIDA_INICIAL = { bento: 16, caio: 16, helena: 17, mira: 19, valentina: 24, cora: 25, tomas: 30, ines: 22, ravi: 17 };
-const PARES_FONTES = { cora: 9, valentina: 10, tomas: 12, ines: 10, ravi: 5, caio: 4, bento: 4, helena: 4, mira: 7 };
+const VIDA_INICIAL = { bento: 17, caio: 16, helena: 24, mira: 19, valentina: 20, cora: 21, tomas: 32, ines: 23, ravi: 10, zara: 18 };
+const PARES_FONTES = { cora: 7, valentina: 8, tomas: 13, ines: 10, ravi: 4, caio: 5, bento: 4, helena: 8, mira: 7, zara: 5 };
 for (const [chave, h] of Object.entries(HISTORIADORES)) {
   h.custoHabEnergia = CUSTO_HAB_ENERGIA[chave] ?? 1;
   h.custoTeseEnergia = CUSTO_TESE_ENERGIA[chave] ?? 3;
@@ -90,13 +90,13 @@ for (const [chave, h] of Object.entries(HISTORIADORES)) {
 }
 
 /* Arquétipos por Tempo (Hohnny: nem todo deck é Aggro):
-   Pré-História Ramp/Stompy + Aristocrata (sacrifício); Antiguidade
+   Pré-História Ramp/Stompy ÚNICO; Antiguidade
    Control + Tron de monumentos; Idade Média Aristocrata de fichas +
    Control; Idade Moderna Tempo + Combo/Tron de artefatos;
    Contemporânea Aggro/Burn + Aristocrata da greve. Cada historiador
    mistura os dois Tempos num plano próprio (curva, tetos e tags). */
 const ARQUETIPOS = {
-  mira:      { nome:"Ramp/Stompy-Control", curva:{2:4,3:7,4:10,5:9,6:6,7:3}, doc:9,  perm:6, pesoCusto:2.6, pesoDoc:2,
+  mira:      { nome:"Ramp/Stompy-Control", curva:{2:4,3:7,4:10,5:9,6:6,7:3}, doc:12, perm:6, pesoCusto:2.6, pesoDoc:7,
                tags:{rampa:6,grande:5,compra:4,remocao:4,monumento:3,evasivo:0,barato:0} },
   bento:     { nome:"Aristocrata de fichas", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:8, perm:5, pesoCusto:-1.0, pesoDoc:0,
                tags:{ficha:7,sacrificio:7,morte:7,protecao:3,barato:4,grande:0} },
@@ -104,15 +104,15 @@ const ARQUETIPOS = {
                tags:{evasivo:7,truque:6,rampa:4,compra:3,barato:4,grande:0} },
   ravi:      { nome:"Aristocrata/Reanimator", curva:{2:8,3:10,4:9,5:7,6:4,7:1}, doc:10, perm:4, pesoCusto:-0.6, pesoDoc:2,
                tags:{sacrificio:7,morte:7,arquivo:7,ficha:5,burn:3,barato:3} },
-  helena:    { nome:"Tron de monumentos-Control", curva:{2:5,3:8,4:10,5:8,6:5,7:3}, doc:9, perm:8, pesoCusto:2.6, pesoDoc:2,
+  helena:    { nome:"Tron de monumentos-Control", curva:{2:5,3:8,4:10,5:8,6:5,7:3}, doc:13, perm:8, pesoCusto:2.6, pesoDoc:9,
                tags:{monumento:8,tron:8,remocao:5,compra:5,protecao:4,barato:0,evasivo:0} },
-  tomas:     { nome:"Control/Combo artefatos", curva:{2:6,3:9,4:10,5:8,6:4,7:2}, doc:8, perm:7, pesoCusto:2.5, pesoDoc:1,
+  tomas:     { nome:"Control/Combo artefatos", curva:{2:6,3:9,4:10,5:8,6:4,7:2}, doc:12, perm:6, pesoCusto:2.5, pesoDoc:12,
                tags:{compra:7,descarte:6,remocao:6,artefato:6,monumento:4,barato:0} },
-  zara:      { nome:"Aggro/Burn", curva:{2:12,3:12,4:8,5:5,6:2,7:0}, doc:7, perm:3, pesoCusto:-6, pesoDoc:-6,
+  zara:      { nome:"Aggro/Burn", curva:{2:12,3:12,4:8,5:5,6:2,7:0}, doc:11, perm:3, pesoCusto:-6, pesoDoc:-4,
                tags:{barato:7,burn:7,evasivo:4,grande:0,compra:0,protecao:0} },
-  ines:      { nome:"Tempo fichas/artefatos", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:11, perm:6, pesoCusto:-1.0, pesoDoc:4,
+  ines:      { nome:"Tempo fichas/artefatos", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:12, perm:6, pesoCusto:-1.0, pesoDoc:8,
                tags:{ficha:6,artefato:5,truque:6,compra:4,barato:4,grande:0} },
-  caio:      { nome:"Aristocrata/Control greve", curva:{2:8,3:10,4:10,5:7,6:4,7:0}, doc:10, perm:5, pesoCusto:-0.4, pesoDoc:2,
+  caio:      { nome:"Aristocrata/Control greve", curva:{2:8,3:10,4:10,5:7,6:4,7:0}, doc:10, perm:5, pesoCusto:-0.4, pesoDoc:3,
                tags:{ficha:6,morte:6,sacrificio:5,protecao:5,greve:6,compra:3} },
   valentina: { nome:"Tempo/Burn/Combo", curva:{2:9,3:11,4:9,5:7,6:3,7:0}, doc:11, perm:5, pesoCusto:-1.6, pesoDoc:4,
                tags:{burn:6,truque:6,compra:5,artefato:4,evasivo:4,barato:4} }
@@ -139,7 +139,9 @@ function tagsCarta(c) {
   if (/proteger|marcador/.test(a) || /Baluarte|Sustento|Perene/.test(kw)) t.add("protecao");
   if (e.acao === "tron" || (e.condicao && e.condicao.tipo === "monumentos")) t.add("tron");
   if (a === "virar-todos-oponente") t.add("greve");
-  if (e.acao === "desconto") t.add("artefato");
+  if (e.acao === "desconto" || e.acao === "afinidade" ||
+      e.quando === "gatilho-reliquia" || a === "buscar-reliquia") t.add("artefato");
+  if (e.condicao && e.condicao.tipo === "monumentos") t.add("tron");
   return t;
 }
 
@@ -154,7 +156,7 @@ const FACES = () => new Set(CARTAS.map(c => c.transforma_em).filter(Boolean));
 const LINHAS_MITO = ["Caçadora de Lagoa Santa", "Alexandre, Príncipe da Macedônia",
   "Joana, a Camponesa", "Leonardo, o Inventor", "Operária da Fábrica"];
 const MITOS = {
-  luzia:{nome:"Luzia, Mãe das Origens",figura:"Caçadora de Lagoa Santa",tempo:"Pré-História",requisito:"Transformação única 3+◆◆: sacrifique outro Personagem que tu controlas."},
+  luzia:{nome:"Luzia, Mãe das Origens",figura:"Caçadora de Lagoa Santa",tempo:"Pré-História",requisito:"Transformação única 3+◆◆: controle 3 ou mais Personagens."},
   alexandre:{nome:"Alexandre Magno, Lenda dos Dois Mundos",figura:"Alexandre, Príncipe da Macedônia",tempo:"Antiguidade",requisito:"Transformação única 3+◆◆: controle 3 ou mais Personagens."},
   joana:{nome:"Santa Joana, Voz das Chamas",figura:"Joana, a Camponesa",tempo:"Idade Média",requisito:"Transformação única 3+◆◆: controle uma Instituição."},
   leonardo:{nome:"Leonardo, Mente Universal",figura:"Leonardo, o Inventor",tempo:"Idade Moderna",requisito:"Transformação única 3+◆◆: controle uma Relíquia."},
@@ -193,6 +195,10 @@ function custoCarta(jogador, cd) {
         e.tipos.includes(cd.tipo_v2) &&
         !(e.primeiroPorTurno && jogador.imprensaUsada))
       desconto += e.quantidade || 1;
+    /* Afinidade (Moderna Combo/Tron): -1 por Relíquia/Instituição montada */
+    if (e && e.quando === "estatico" && e.acao === "afinidade" &&
+        e.tipos.includes(cd.tipo_v2))
+      desconto += jogador.campo.filter(x => !ehCriatura(x)).length;
   }
   if ((cd.tipo_v2 === "Relíquia" || cd.tipo_v2 === "Instituição") && jogador.descontoReliquia)
     desconto += jogador.descontoReliquia;
@@ -278,9 +284,9 @@ function montarDeck(chaveHist, mitoEscolhido) {
     p += (arq.pesoCusto || 0) * valor(c);
     if (["Intervenção","Episódio"].includes(c.tipo_v2)) {
       p += arq.pesoDoc || 0;
-      if ((tipos.doc || 0) >= arq.doc) p -= 30;
+      if ((tipos.doc || 0) >= arq.doc) p -= 120;
     }
-    if (["Relíquia","Instituição"].includes(c.tipo_v2) && (tipos.perm || 0) >= arq.perm) p -= 30;
+    if (["Relíquia","Instituição"].includes(c.tipo_v2) && (tipos.perm || 0) >= arq.perm) p -= 120;
     if (c.tempo === "Neutra") p -= 2;
     if (c.raridade === "rara") p += 1;
     return p;
@@ -443,9 +449,17 @@ function destruir(G, perm, motivo) {
   log(G, `${perm.nome} vai pro Arquivo.`);
   /* Aristocrata: morte de Personagem teu dispara os pagadores em campo */
   if (ehCriatura(perm)) {
+    const ep = carta(perm.nome).efeito;
+    if (ep && ep.quando === "gatilho-morte-propria") {
+      evento(G, "habilidade-carta", { jogador: dono.id, nome: perm.nome,
+        modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+      executarEfeito(G, dono, carta(perm.nome), ep, { fonte: perm });
+    }
     for (const outro of [...dono.campo]) {
       const e = carta(outro.nome).efeito;
-      if (e && e.quando === "gatilho-morte") {
+      if (e && e.quando === "gatilho-morte" &&
+          !(e.umaVezPorTurno && outro.morteTurno === G.turno)) {
+        outro.morteTurno = G.turno;
         evento(G, "habilidade-carta", { jogador: dono.id, nome: outro.nome,
           modo: "gatilho", texto: carta(outro.nome).texto_v2 });
         executarEfeito(G, dono, carta(outro.nome), e, { fonte: outro });
@@ -790,6 +804,11 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
     G.continuacoes.push(() => executarEfeito(G, jogador, cd, efeito, ctx));
     return;
   }
+  if (efeito.condicao && efeito.condicao.tipo === "monumentos" &&
+      jogador.campo.filter(x => !ehCriatura(x)).length < (efeito.condicao.minimo || 3)) {
+    log(G, `⚙ ${cd.nome}: Tron não montado, payoff não dispara.`);
+    return;
+  }
   const spec = especificacaoAlvo(efeito);
   if (spec && !ctx.resolvendoPendente) {
     const opcoes = opcoesAlvo(G, jogador, efeito, fonte);
@@ -810,7 +829,7 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
   switch (efeito.acao) {
     case "pressagio": pressagio(G, jogador, q, cd.nome); break;
     case "proteger": { const t = alvoProprio();
-      if (t) { proteger(G, t, q); if (efeito.tempR) t.tempR += efeito.tempR; }
+      if (t) { proteger(G, t, q); if (efeito.tempR) t.tempR += efeito.tempR; if (efeito.tempP) t.tempP += efeito.tempP; }
       ganharMemoria(G, jogador, efeito.memoria || 0); break; }
     case "marcador": { const t = alvoProprio();
       if (t) marcador(G, t, efeito.resistencia || 1);
@@ -952,6 +971,9 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
 }
 function efeitoEntrada(G, jogador, perm, alvoUid) {
   const cd = carta(perm.nome), e = cd.efeito;
+  if (e && e.etbFichas) executarEfeito(G, jogador, cd,
+    { quando: "entrada", acao: "ficha", quantidade: e.etbFichas, fichaNome: e.fichaNome },
+    { fonte: perm });
   if (!e || e.quando !== "entrada") return;
   evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
     modo: e.quando === "entrada" ? "entrada" : "passiva", texto: cd.texto_v2 });
@@ -1402,8 +1424,8 @@ function criarJogo(minhaChave, hooks) {
             "Busca um Personagem com custo total 5 ou menos no teu grimório e põe na tua mão. Depois o grimório é embaralhado.");
           break;
         case "ravi": reanimar(2, false); break;
-        case "helena": for (const p of criaturas(jogador)) { p.tempR += 3; proteger(G, p, 2); } break;
-        case "tomas": comprar(G, jogador, 3); descartarPior(G, jogador); break;
+        case "helena": comprar(G, jogador, 1); for (const p of criaturas(jogador)) { p.tempR += 3; proteger(G, p, 2); } break;
+        case "tomas": comprar(G, jogador, 2); canalizar(G, jogador, 2); break;
         case "zara":
           for (const p of criaturas(jogador)) if (p.atacando) p.virada = false;
           G.combateExtra = true; break;
@@ -1498,6 +1520,10 @@ function criarJogo(minhaChave, hooks) {
         fullArt: true, unica: true });
       log(G, `§ ${de} se transforma em ${perm.nome}!`);
       const cd = carta(perm.nome);
+      if (cd.efeito && cd.efeito.transformacaoFichas)
+        executarEfeito(G, jogador, cd, { quando: "transformacao", acao: "ficha",
+          quantidade: cd.efeito.transformacaoFichas, fichaNome: cd.efeito.fichaNome },
+          { fonte: perm });
       if (cd.efeito && cd.efeito.quando === "transformacao") {
         evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
           modo: "transformacao", texto: cd.texto_v2 });
@@ -1621,6 +1647,32 @@ function criarJogo(minhaChave, hooks) {
       if (G.fase === "principal2") return jogo.encerrarTurno();
       return false;
     },
+    /* Outlet de sacrifício (Aristocrats): habilidade ativada de permanente,
+       grátis e repetível, na fase principal ou na janela de resposta.
+       Humano sem alvo abre a mira (pendente); IA resolve no fodder menor. */
+    ativarCarta(uid, jogadorId, alvoUid) {
+      const jogador = G.jogadores[jogadorId || G.atual];
+      const perm = jogador.campo.find(p => p.uid === uid);
+      if (!perm || G.fim || G.escolhaPendente || (G.pendentes && G.pendentes.length))
+        return false;
+      const cd = carta(perm.nome), e = cd.efeito;
+      if (!e || e.quando !== "ativada") return false;
+      const naJanela = (jogador === atual() && ["principal", "principal2"].includes(G.fase)) ||
+        (G.fase === "resposta" && G.prioridade === jogador.id);
+      if (!naJanela) return false;
+      const opcoes = opcoesAlvo(G, jogador, e, perm);
+      if (!opcoes.length) return false;
+      evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+        modo: "ativada", texto: cd.texto_v2 });
+      if (alvoUid == null && escolhaManual(G, jogador)) {
+        enfileirarPendente(G, jogador, cd, e, { fonte: perm }, opcoes);
+        mudou(G); return true;
+      }
+      const alvo = alvoUid != null && opcoes.includes(alvoUid) ? alvoUid
+        : escolhaAutomaticaAlvo(G, jogador, e, perm);
+      executarEfeito(G, jogador, cd, e, { fonte: perm, alvoUid: alvo });
+      mudou(G); return true;
+    },
     encerrarTurno() {
       if (G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       if (!["principal", "principal2"].includes(G.fase)) return false;
@@ -1639,7 +1691,12 @@ function criarJogo(minhaChave, hooks) {
         habilidade: jogo.podeAtivar(jogador, "habilidade"),
         tese: jogo.podeAtivar(jogador, "tese"),
         transformar: criaturas(jogador).filter(p => jogo.podeTransformar(jogador, p))
-          .map(p => p.uid)
+          .map(p => p.uid),
+        outlets: jogador.campo.filter(p => {
+          const e = carta(p.nome).efeito;
+          return e && e.quando === "ativada" &&
+            opcoesAlvo(G, jogador, e, p).length > 0;
+        }).map(p => p.uid)
       };
     }
   };
