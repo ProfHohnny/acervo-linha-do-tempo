@@ -48,6 +48,7 @@
     "Evolução: só o ativo com FEITO evolui (Figura → Consagrado → Mito), pagando a Consagração, curando 2 e mantendo o dano. Máximo 2 Consagrações por jogador na partida. Consagrado e Mito nunca entram direto da mão.", "",
     "Personagem não ataca no turno em que entra. Banco de até 3. Relíquias até 2 na mesa. Sem fraqueza entre Tempos.",
     "Habilidade de carta não tem botão de ativação: ENTRADA/EFEITO dispara ao jogar, PASSIVA vale na mesa, GATILHO dispara na condição. O selo ✦ na carta mostra custo e estado; ao disparar, ela pulsa com nome e texto.",
+    "Historiador: habilidade 1 vez por turno, Tese 1 vez por partida. Pra reler o texto das duas no meio da partida, toque no botão ✦ no topo da tela ou no retrato de um dos historiadores: abre a ficha dos dois, com habilidade, Tese e estado de cada uma. Consultar não ativa nada nem passa o turno.",
     "No celular: primeiro toque numa carta jogável lê a habilidade, segundo toque joga."
   ].join("\n");
 
@@ -336,7 +337,7 @@
     /* Heroi HS: retrato proprio em arco (img/retratos), nao a foto da carta.
        Fallback pra arte full art enquanto o retrato nao existe. */
     return '<div class="hs-heroi"><div class="hs-heroi-linha-inner" style="display:flex;align-items:flex-end;gap:.5rem">' +
-      '<span class="hs-poder' + (p.histVirada ? " usado" : "") + '" title="Habilidade: ' + esc(h.habilidade) + '" aria-label="Habilidade ' + (p.histVirada ? "usada neste turno" : "pronta") + '"><img src="img/icones/' + slug + '-habilidade.jpg" onerror="this.onerror=null;this.src=\'img/icones/habilidade.jpg\'" alt="" draggable="false"></span>' +
+      '<span class="hs-poder poder-preview' + (p.histVirada ? " usado" : "") + '" tabindex="0" role="button" data-poder-preview="habilidade" data-lado="' + lado + '" data-historiador="' + esc(h.nome) + '" data-texto="' + esc(h.habilidade) + '" data-estado="' + (p.histVirada ? "usada neste turno" : "pronta") + '" aria-label="Ver habilidade de ' + esc(h.nome) + ' sem usar. ' + esc(h.habilidade) + '" aria-describedby="tooltip-poder">' + '<img src="img/icones/' + slug + '-habilidade.jpg" onerror="this.onerror=null;this.src=\'img/icones/habilidade.jpg\'" alt="" draggable="false"></span>' +
       '<div class="hs-heroi-coluna"><div class="hs-retrato' + (p.histVirada ? " virada usou-habilidade" : "") + (p.teseUsada ? " tese-usada" : "") +
       '" data-zona="historiador-' + lado + '" data-carta="' + esc(h.nome) + '" tabindex="0" role="button" aria-label="Historiador ' +
       esc(h.nome) + ", " + esc(h.epiteto) + ". " + esc(h.tempos.join(" + ")) + '">' +
@@ -347,7 +348,7 @@
       '<div class="hs-nome-heroi"><span class="hs-nome-texto">' + (lado === "ia" ? "IA · " : "Você · ") + esc(h.nome) +
       "<small>" + esc(h.epiteto) + " · " + esc(h.tempos.join(" + ")) + "</small></span>" +
       '<span class="hs-marcos" title="Marcos registrados" aria-label="' + marcosDe(p) + ' de 6 Marcos">' + marcosDe(p) + "/6</span></div></div>" +
-      '<span class="hs-poder' + (p.teseUsada ? " usado" : "") + '" title="Tese: ' + esc(h.tese) + '" aria-label="Tese ' + (p.teseUsada ? "usada" : "pronta") + '"><img src="img/icones/' + slug + '-tese.jpg" onerror="this.onerror=null;this.src=\'img/icones/tese.jpg\'" alt="" draggable="false"></span>' +
+      '<span class="hs-poder poder-preview' + (p.teseUsada ? " usado" : "") + '" tabindex="0" role="button" data-poder-preview="tese" data-lado="' + lado + '" data-historiador="' + esc(h.nome) + '" data-texto="' + esc(h.tese) + '" data-estado="' + (p.teseUsada ? "já usada" : "pronta · 1 vez por partida") + '" aria-label="Ver Tese de ' + esc(h.nome) + ' sem usar. ' + esc(h.tese) + '" aria-describedby="tooltip-poder">' + '<img src="img/icones/' + slug + '-tese.jpg" onerror="this.onerror=null;this.src=\'img/icones/tese.jpg\'" alt="" draggable="false"></span>' +
       "</div></div>";
   }
 
@@ -617,18 +618,44 @@
   function renderAcoes() {
     var botoes = $("#botoes"), recado = $("#recado");
     botoes.innerHTML = "";
-    function botao(rotulo, fn, primario, extra) {
+    function botao(rotulo, fn, primario, extra, previa) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "btn " + (primario ? "btn-danger primario btn-primario-gigante" : "btn-warning btn-secundario") + (extra ? " " + extra : "");
       b.textContent = rotulo;
       b.style.minHeight = primario ? "64px" : "44px";
+      if (previa) {
+        b.classList.add("poder-preview");
+        b.setAttribute("data-poder-preview", previa.tipo);
+        b.setAttribute("data-lado", "voce");
+        b.setAttribute("data-historiador", previa.nome);
+        b.setAttribute("data-texto", previa.texto);
+        b.setAttribute("data-estado", previa.estado);
+        b.setAttribute("aria-describedby", "tooltip-poder");
+        b.setAttribute("aria-label", rotulo + " de " + previa.nome + ". Passe o mouse, foque ou toque e segure para ler sem usar: " + previa.texto);
+      }
       b.addEventListener("click", function () { som("clique"); fn(); });
       botoes.appendChild(b);
       botoes.appendChild(document.createTextNode(" "));
     }
+    // Ler ≠ usar: botão explícito, sempre visível no meio da partida,
+    // abre o painel com texto completo + estado dos dois historiadores
+    // sem gastar habilidade nem Tese.
+    function botaoVerHistoriadores() {
+      botao("👁 Ver habilidade e Tese", function () {
+        abrirPainelHistoriadores(G.voce && G.voce.hist ? G.voce.hist.nome : null);
+      }, false, "btn-ver-hist-partida");
+      var b = botoes.querySelector(".btn-ver-hist-partida");
+      if (b) {
+        b.id = "btn-ver-hist-partida";
+        b.title = "Ler a habilidade e a Tese dos dois historiadores (não usa nada)";
+        b.setAttribute("aria-label", "Ver habilidade e Tese dos historiadores, sem usar");
+        b.setAttribute("aria-haspopup", "dialog");
+      }
+    }
     if (G.fase === "fim") {
       recado.textContent = "Fim de partida.";
+      botaoVerHistoriadores();
       botao("Nova partida", function () { location.reload(); }, true);
     } else if (escolhaAtual) {
       recado.textContent = escolhaAtual.pergunta;
@@ -640,20 +667,24 @@
           render();
         }, i === 0);
       });
+      botaoVerHistoriadores();
     } else if (G.fase === "mulligan") {
       recado.textContent = "Mão inicial: manter ou mulligan?";
+      botaoVerHistoriadores();
       botao("Manter a mão", function () { acao(function () { return motor.manterMao(false); }); }, true);
       botao("Mulligan", function () { acao(function () { return motor.manterMao(true); }); });
     } else if (G.atual === G.ia) {
       recado.textContent = "IA jogando…";
+      botaoVerHistoriadores();
     } else {
       var p = G.voce;
       recado.textContent = p.ativo
         ? (p.ativo.feito ? "⚑ " + p.ativo.nome + " tem FEITO!" : "Sua vez.")
         : "Baixe um personagem.";
+      botaoVerHistoriadores();
       if (motor.podeAtacar && motor.podeAtacar()) botao("⚔️ Atacar", atacarManual, true);
-      if (!p.histVirada) botao("✦ Habilidade", function () { acao(function () { return motor.habilidade(); }); });
-      if (!p.teseUsada) botao("🔴 Tese", function () { acao(function () { return motor.tese(); }); });
+      if (!p.histVirada) botao("✦ Usar habilidade", function () { acao(function () { return motor.habilidade(); }); }, false, "", { tipo: "habilidade", nome: p.hist.nome, texto: p.hist.habilidade, estado: "pronta" });
+      if (!p.teseUsada) botao("🔴 Usar Tese", function () { acao(function () { return motor.tese(); }); }, false, "", { tipo: "tese", nome: p.hist.nome, texto: p.hist.tese, estado: "pronta · 1 vez por partida" });
       botao("Encerrar ▶", function () { acao(function () { return motor.encerrarTurno(); }); }, true, "btn-encerrar-gigante");
     }
   }
@@ -800,39 +831,89 @@
     if(document.getElementById('acervo-hist-painel-estilo'))return;
     var st=document.createElement('style');st.id='acervo-hist-painel-estilo';
     st.textContent=
-    '#btn-historiadores{min-width:44px;min-height:44px;position:relative;z-index:500}.hud-controles{z-index:500!important}'+
-    '#painel-historiadores{position:fixed;inset:0;z-index:400;display:none;background:rgba(8,5,2,.72);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}'+
+    '#btn-historiadores{min-width:44px;min-height:48px;position:relative;z-index:500;width:auto;padding:0 12px;white-space:nowrap;font-weight:800}.hud-controles{z-index:500!important}'+
+    '.btn-ver-hist-partida{min-height:48px!important;font-weight:900;outline:3px solid #2e2110;outline-offset:-3px}'+
+    '@media(max-width:520px){#btn-historiadores{padding:0 8px;font-size:.82rem}.btn-ver-hist-partida{font-size:.95rem}}'+
+    '#painel-historiadores{position:fixed;inset:0;z-index:950;display:none;background:rgba(8,5,2,.78);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}'+
     '#painel-historiadores.aberto{display:flex;align-items:flex-end;justify-content:center}'+
-    '.hist-painel-caixa{background:#f7ecd2;color:#241a0c;width:min(980px,100%);max-height:92dvh;overflow:auto;border:3px solid #8a6d2f;border-radius:18px 18px 12px 12px;box-shadow:0 24px 60px #000;padding:16px}'+
-    '.hist-painel-topo{position:sticky;top:-16px;background:#f7ecd2;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0 10px;z-index:2;border-bottom:1px solid #c9a86a}'+
-    '.hist-painel-topo h2{font-size:clamp(1.25rem,5vw,1.8rem);margin:0}.hist-painel-fechar{min-width:48px;min-height:48px;border-radius:999px;border:2px solid #8a6d2f;background:#2e2110;color:#ffe9a8;font-size:1.2rem}'+
+    '.hist-painel-caixa{background:#f7ecd2;color:#241a0c;width:min(1040px,100%);max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:3px solid #8a6d2f;border-radius:18px 18px 12px 12px;box-shadow:0 24px 60px #000;padding:16px}'+
+    '.hist-painel-topo{position:sticky;top:-16px;background:#f7ecd2;display:flex;align-items:flex-start;gap:12px;justify-content:space-between;padding:12px 0 10px;z-index:2;border-bottom:1px solid #c9a86a}'+
+    '.hist-painel-topo h2{font-size:clamp(1.3rem,5vw,1.9rem);line-height:1.15;margin:0}.hist-painel-sub{margin:4px 0 0;color:#5f4a20;font-size:.98rem;line-height:1.35}.hist-painel-fechar{flex:none;min-width:52px;min-height:52px;border-radius:999px;border:2px solid #8a6d2f;background:#2e2110;color:#ffe9a8;font-size:1.25rem}'+
     '.hist-painel-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}'+
-    '.hist-ficha{background:#fff8e6;border:1px solid #c9a86a;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(60,40,10,.18)}'+
-    '.hist-ficha.destaque{outline:3px solid #b8862b}.hist-ficha-topo{display:flex;gap:12px;align-items:center}.hist-ficha img{width:76px;height:96px;object-fit:cover;object-position:50% 18%;border-radius:44px 44px 10px 10px;border:3px solid #b8862b;flex:none}'+
-    '.hist-ficha h3{margin:0;font-size:1.18rem;line-height:1.2}.hist-ficha .epiteto{font-style:italic;color:#6b5322}.hist-tempos{font-weight:700;margin-top:4px}'+
-    '.hist-poder-texto{margin-top:12px;padding:11px;border-radius:10px;background:#f1dfb8;line-height:1.45;font-size:1rem}.hist-poder-texto b{display:block;margin-bottom:3px}.hist-estado{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#355e3b;color:#fff;font-size:.78rem;font-weight:800}.hist-estado.usada{background:#777}'+
+    '.hist-painel-grade.partida{grid-template-columns:repeat(2,minmax(0,1fr))}'+
+    '.hist-ficha{min-width:0;background:#fff8e6;border:1px solid #c9a86a;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(60,40,10,.18)}'+
+    '.hist-ficha.destaque{outline:4px solid #b8862b;outline-offset:-2px}.hist-ficha-topo{display:flex;gap:12px;align-items:center;min-width:0}.hist-ficha-topo>div{min-width:0}.hist-ficha .hist-retrato{width:76px;height:96px;object-fit:cover;object-position:50% 18%;border-radius:44px 44px 10px 10px;border:3px solid #b8862b;flex:none}'+
+    '.hist-lado{display:inline-block;margin-bottom:5px;padding:3px 10px;border-radius:999px;background:#355e3b;color:#fff;font-size:.8rem;font-weight:900;letter-spacing:.05em;text-transform:uppercase}.hist-lado-ia{background:#7a2d24}'+
+    '.hist-ficha h3{margin:0;font-size:1.25rem;line-height:1.2;overflow-wrap:anywhere}.hist-ficha .epiteto{font-style:italic;color:#6b5322;line-height:1.3}.hist-ficha .hist-tempos{color:#4b3512;font-size:.98rem;font-weight:900;letter-spacing:0;text-transform:none;text-shadow:none;margin-top:5px;line-height:1.35}'+
+    '.hist-poder-texto{margin-top:12px;padding:12px;border-radius:10px;background:#f1dfb8;line-height:1.5;font-size:1.03rem;overflow-wrap:break-word}.hist-poder-texto .hist-poder-titulo{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-bottom:5px;font-size:1.05rem}.hist-poder-icone{width:34px;height:34px;object-fit:cover;border-radius:50%;border:2px solid #8a6d2f;flex:none}.hist-estado{display:inline-block;padding:3px 9px;border-radius:999px;background:#355e3b;color:#fff;font-size:.8rem;font-weight:900}.hist-estado.usada{background:#6f6a61}'+
     '.btn-ver-hist{min-height:48px;width:100%;margin:.55rem 0;border:2px solid #8a6d2f;border-radius:10px;background:#2e2110;color:#ffe9a8;font-weight:800}'+
     '@media(min-width:760px){#painel-historiadores.aberto{align-items:center}.hist-painel-caixa{border-radius:18px}}'+
-    '@media(max-width:520px){.hist-painel-caixa{padding:12px}.hist-ficha img{width:64px;height:82px}.hist-poder-texto{font-size:1.02rem}}';
+    '@media(max-width:759px){.hist-painel-grade.partida{grid-template-columns:minmax(0,1fr)}.hist-painel-caixa{padding:12px}.hist-painel-topo{top:-12px}.hist-ficha{padding:13px}.hist-ficha .hist-retrato{width:66px;height:84px}.hist-poder-texto{font-size:1.05rem}}'+
+    '#tooltip-poder{position:fixed;z-index:900;width:min(340px,calc(100vw - 24px));background:#241a0c;color:#fff3d6;border:2px solid #c9a86a;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.62);padding:13px 15px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .14s ease,transform .14s ease}'+
+    '#tooltip-poder.aberto{opacity:1;transform:none}'+
+    '#tooltip-poder b{display:flex;align-items:center;gap:7px;font-size:1rem;line-height:1.25;color:#ffe9a8}'+
+    '#tooltip-poder .tooltip-estado{margin-left:auto;flex:none;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:#355e3b;color:#fff;border-radius:999px;padding:3px 8px}'+
+    '#tooltip-poder .tooltip-estado.usada{background:#6f6a61}'+
+    '#tooltip-poder p{margin:7px 0 0;line-height:1.45;font-size:.98rem}'+
+    '#tooltip-poder small{display:block;margin-top:9px;color:#d8c493;line-height:1.35}'+
+    '.poder-preview{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}'+
+    '.hs-poder.poder-preview{cursor:help;position:relative;z-index:80;pointer-events:auto}.hs-poder.poder-preview img{pointer-events:none}.hs-poder.poder-preview:focus-visible{outline:3px solid #ffe9a8;outline-offset:3px}';
     document.head.appendChild(st);
   }
-  function fichaHistoriador(h,rotulo,estado,destaque){
+  var tooltipPoderTimer=null,tooltipPoderFixado=false,tooltipPoderAlvo=null;
+  var toqueLongoTimer=null,toqueLongoInicio=null,suprimirCliqueAte=0;
+  function garantirTooltipPoder(){
+    injetarEstiloHistoriadores();
+    var tip=document.getElementById('tooltip-poder');
+    if(!tip){tip=document.createElement('div');tip.id='tooltip-poder';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);}
+    return tip;
+  }
+  function fecharTooltipPoder(){
+    clearTimeout(tooltipPoderTimer);tooltipPoderTimer=null;tooltipPoderFixado=false;tooltipPoderAlvo=null;
+    var tip=document.getElementById('tooltip-poder');if(tip){tip.classList.remove('aberto');tip.hidden=true;}
+  }
+  function mostrarTooltipPoder(alvo,fixar){
+    if(!alvo)return;
+    clearTimeout(tooltipPoderTimer);tooltipPoderTimer=null;
+    var tip=garantirTooltipPoder(),tipo=alvo.getAttribute('data-poder-preview');
+    var estado=alvo.getAttribute('data-estado')||'pronta';
+    var usada=/usada/.test(estado);
+    tooltipPoderAlvo=alvo;tooltipPoderFixado=!!fixar;
+    tip.innerHTML='<b>'+(tipo==='tese'?'🔴 Tese':'✦ Habilidade')+' · '+esc(alvo.getAttribute('data-historiador')||'')+
+      '<span class="tooltip-estado'+(usada?' usada':'')+'">'+esc(estado)+'</span></b>'+
+      '<p>'+esc(alvo.getAttribute('data-texto')||'')+'</p>'+
+      '<small>Só leitura: isto não usa '+(tipo==='tese'?'a Tese':'a habilidade')+'.</small>';
+    tip.hidden=false;
+    var r=alvo.getBoundingClientRect(),margem=12;
+    var largura=tip.offsetWidth,altura=tip.offsetHeight;
+    var esquerda=Math.min(Math.max(margem,r.left+r.width/2-largura/2),Math.max(margem,window.innerWidth-largura-margem));
+    var topo=r.top-altura-10;
+    if(topo<margem)topo=Math.min(window.innerHeight-altura-margem,r.bottom+10);
+    tip.style.left=esquerda+'px';tip.style.top=Math.max(margem,topo)+'px';
+    requestAnimationFrame(function(){tip.classList.add('aberto');});
+  }
+  function agendarTooltipPoder(alvo){
+    clearTimeout(tooltipPoderTimer);
+    tooltipPoderTimer=setTimeout(function(){mostrarTooltipPoder(alvo,false);},240);
+  }
+  function cancelarToqueLongo(){clearTimeout(toqueLongoTimer);toqueLongoTimer=null;toqueLongoInicio=null;}
+  function fichaHistoriador(h,rotulo,estado,destaque,lado){
     var T=tempos(),slug=slugHistoriador(h.nome);
     var habEstado=estado?(estado.histVirada?'<span class="hist-estado usada">usada neste turno</span>':'<span class="hist-estado">pronta</span>'):'';
     var teseEstado=estado?(estado.teseUsada?'<span class="hist-estado usada">já usada</span>':'<span class="hist-estado">pronta</span>'):'';
-    return '<article class="hist-ficha'+(destaque?' destaque':'')+'" data-hist-ficha="'+esc(h.nome)+'">'+
-      '<div class="hist-ficha-topo"><img src="img/retratos/'+slug+'.jpg" alt="Retrato de '+esc(h.nome)+'" onerror="this.onerror=null;this.src=\'img/historiadores/'+slug+'.jpg\'"><div>'+
-      (rotulo?'<div><b>'+esc(rotulo)+'</b></div>':'')+'<h3>'+esc(h.nome)+'</h3><div class="epiteto">'+esc(h.epiteto||'')+'</div>'+
+    return '<article class="hist-ficha'+(destaque?' destaque':'')+'" data-hist-ficha="'+esc(h.nome)+'"'+(lado?' data-hist-lado="'+esc(lado)+'"':'')+'>'+
+      '<div class="hist-ficha-topo"><img class="hist-retrato" src="img/retratos/'+slug+'.jpg" alt="Retrato de '+esc(h.nome)+'" onerror="this.onerror=null;this.src=\'img/historiadores/'+slug+'.jpg\'"><div>'+
+      (rotulo?'<div class="hist-lado'+(lado==='ia'?' hist-lado-ia':'')+'">'+esc(rotulo)+'</div>':'')+'<h3>'+esc(h.nome)+'</h3><div class="epiteto">'+esc(h.epiteto||'')+'</div>'+
       '<div class="hist-tempos">'+h.tempos.map(function(t){return (T[t]?T[t].simbolo+' ':'')+esc(t)}).join(' + ')+'</div></div></div>'+
-      '<div class="hist-poder-texto"><b>✦ Habilidade'+habEstado+'</b>'+esc(h.habilidade)+'</div>'+
-      '<div class="hist-poder-texto"><b>🔴 Tese — 1 vez por partida'+teseEstado+'</b>'+esc(h.tese)+'</div></article>';
+      '<div class="hist-poder-texto"><b class="hist-poder-titulo"><img class="hist-poder-icone" src="img/icones/'+slug+'-habilidade.jpg" alt="" onerror="this.onerror=null;this.src=\'img/icones/habilidade.jpg\'">✦ Habilidade'+habEstado+'</b>'+esc(h.habilidade)+'</div>'+
+      '<div class="hist-poder-texto"><b class="hist-poder-titulo"><img class="hist-poder-icone" src="img/icones/'+slug+'-tese.jpg" alt="" onerror="this.onerror=null;this.src=\'img/icones/tese.jpg\'">🔴 Tese — 1 vez por partida'+teseEstado+'</b>'+esc(h.tese)+'</div></article>';
   }
   function garantirPainelHistoriadores(){
     injetarEstiloHistoriadores();
     var painel=document.getElementById('painel-historiadores');
     if(painel)return painel;
     painel=document.createElement('div');painel.id='painel-historiadores';painel.setAttribute('role','dialog');painel.setAttribute('aria-modal','true');painel.setAttribute('aria-labelledby','painel-hist-titulo');
-    painel.innerHTML='<div class="hist-painel-caixa"><div class="hist-painel-topo"><h2 id="painel-hist-titulo">Historiadores: habilidade e Tese</h2><button type="button" class="hist-painel-fechar" data-fechar-hist aria-label="Fechar painel dos historiadores">✕</button></div><div class="hist-painel-grade"></div></div>';
+    painel.innerHTML='<div class="hist-painel-caixa"><div class="hist-painel-topo"><div><h2 id="painel-hist-titulo">Historiadores: habilidade e Tese</h2><p class="hist-painel-sub" id="painel-hist-sub">Só leitura: abrir este painel não usa habilidade nem Tese.</p></div><button type="button" class="hist-painel-fechar" data-fechar-hist aria-label="Fechar painel dos historiadores">✕</button></div><div class="hist-painel-grade"></div></div>';
     document.body.appendChild(painel);
     painel.addEventListener('click',function(ev){if(ev.target===painel||ev.target.closest('[data-fechar-hist]'))fecharPainelHistoriadores();});
     return painel;
@@ -840,14 +921,32 @@
   var focoAntesHist=null;
   function abrirPainelHistoriadores(nomeDestaque){
     var painel=garantirPainelHistoriadores(),grade=painel.querySelector('.hist-painel-grade');
+    var titulo=painel.querySelector('#painel-hist-titulo'),sub=painel.querySelector('#painel-hist-sub');
     if(G&&G.voce&&G.ia){
-      grade.innerHTML=fichaHistoriador(G.voce.hist,'Você',G.voce,nomeDestaque===G.voce.hist.nome)+fichaHistoriador(G.ia.hist,'IA',G.ia,nomeDestaque===G.ia.hist.nome);
+      var fichas=[
+        {lado:'voce',rotulo:'Você',jogador:G.voce},
+        {lado:'ia',rotulo:'IA',jogador:G.ia}
+      ];
+      /* Quem foi tocado vem primeiro no celular; no desktop os dois
+         ficam lado a lado. Sem destaque, Você primeiro e IA depois. */
+      fichas.sort(function(a,b){
+        return (b.jogador.hist.nome===nomeDestaque)-(a.jogador.hist.nome===nomeDestaque);
+      });
+      grade.classList.add('partida');
+      if(titulo)titulo.textContent='Historiadores da partida';
+      if(sub)sub.textContent='Habilidade e Tese dos dois lados, com o estado atual. Só leitura: nada é usado ao abrir.';
+      grade.innerHTML=fichas.map(function(f){
+        return fichaHistoriador(f.jogador.hist,f.rotulo,f.jogador,nomeDestaque===f.jogador.hist.nome,f.lado);
+      }).join('');
     }else{
+      grade.classList.remove('partida');
+      if(titulo)titulo.textContent='Historiadores: habilidade e Tese';
+      if(sub)sub.textContent='Só leitura: abrir este painel não usa habilidade nem Tese.';
       grade.innerHTML=Object.values(historiadores()).map(function(h){return fichaHistoriador(h,'',null,nomeDestaque===h.nome)}).join('');
     }
     focoAntesHist=document.activeElement;painel.classList.add('aberto');document.body.style.overflow='hidden';
+    var caixa=painel.querySelector('.hist-painel-caixa');if(caixa)caixa.scrollTop=0;
     var fechar=painel.querySelector('[data-fechar-hist]');if(fechar)fechar.focus();
-    if(nomeDestaque){var alvo=grade.querySelector('[data-hist-ficha="'+CSS.escape(nomeDestaque)+'"]');if(alvo)alvo.scrollIntoView({block:'nearest'});}
   }
   function fecharPainelHistoriadores(){
     var painel=document.getElementById('painel-historiadores');if(!painel||!painel.classList.contains('aberto'))return;
@@ -857,7 +956,7 @@
   function garantirBotaoHistoriadores(){
     garantirPainelHistoriadores();
     if(document.getElementById('btn-historiadores'))return;
-    var b=document.createElement('button');b.id='btn-historiadores';b.type='button';b.className='btn-hud';b.textContent='✦';b.title='Habilidades e Teses dos historiadores';b.setAttribute('aria-label','Ver habilidades e Teses dos historiadores');
+    var b=document.createElement('button');b.id='btn-historiadores';b.type='button';b.className='btn-hud';b.textContent='✦ Habilidade/Tese';b.title='Ver habilidade e Tese dos historiadores (não usa nada)';b.setAttribute('aria-label','Ver habilidade e Tese dos historiadores, sem usar');b.setAttribute('aria-haspopup','dialog');
     b.addEventListener('click',function(){som('clique');abrirPainelHistoriadores();});
     var ref=$('#btn-regras');if(ref&&ref.parentNode)ref.parentNode.insertBefore(b,ref);else document.body.appendChild(b);
   }
@@ -941,6 +1040,69 @@
 
   /* ---------- interações globais (delegação) ---------- */
   function ligarInteracoes() {
+    /* Prévia de Habilidade/Tese: hover/foco no desktop; toque longo no
+       telemóvel. Ler nunca usa: o clique após o toque longo é suprimido
+       na fase de captura, antes do botão de ação receber o evento. */
+    document.addEventListener("mouseover", function (ev) {
+      var alvo = ev.target.closest && ev.target.closest("[data-poder-preview]");
+      if (alvo && !window.matchMedia("(hover: none)").matches) agendarTooltipPoder(alvo);
+    });
+    document.addEventListener("mouseout", function (ev) {
+      var alvo = ev.target.closest && ev.target.closest("[data-poder-preview]");
+      if (!alvo || tooltipPoderFixado) return;
+      if (alvo.contains(ev.relatedTarget)) return;
+      fecharTooltipPoder();
+    });
+    document.addEventListener("focusin", function (ev) {
+      var alvo = ev.target.closest && ev.target.closest("[data-poder-preview]");
+      if (alvo) mostrarTooltipPoder(alvo, false);
+    });
+    document.addEventListener("focusout", function (ev) {
+      var alvo = ev.target.closest && ev.target.closest("[data-poder-preview]");
+      if (alvo && !tooltipPoderFixado) fecharTooltipPoder();
+    });
+    document.addEventListener("pointerdown", function (ev) {
+      var alvo = ev.target.closest && ev.target.closest("[data-poder-preview]");
+      if (!alvo || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+      cancelarToqueLongo();
+      toqueLongoInicio = { x: ev.clientX, y: ev.clientY, alvo: alvo };
+      toqueLongoTimer = setTimeout(function () {
+        suprimirCliqueAte = Date.now() + 900;
+        mostrarTooltipPoder(alvo, true);
+        if (navigator.vibrate) navigator.vibrate(12);
+      }, 480);
+    }, true);
+    document.addEventListener("pointermove", function (ev) {
+      if (!toqueLongoInicio) return;
+      if (Math.hypot(ev.clientX - toqueLongoInicio.x, ev.clientY - toqueLongoInicio.y) > 14) cancelarToqueLongo();
+    }, true);
+    ["pointerup", "pointercancel"].forEach(function (tipo) {
+      document.addEventListener(tipo, cancelarToqueLongo, true);
+    });
+    document.addEventListener("contextmenu", function (ev) {
+      if (ev.target.closest && ev.target.closest("[data-poder-preview]")) ev.preventDefault();
+    });
+    document.addEventListener("click", function (ev) {
+      var alvo = ev.target.closest && ev.target.closest("[data-poder-preview]");
+      if (alvo && Date.now() < suprimirCliqueAte) {
+        ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
+        return;
+      }
+      /* Ícone circular não usa poder: clique/toque nele só alterna a leitura. */
+      if (alvo && alvo.classList.contains("hs-poder")) {
+        ev.preventDefault(); ev.stopPropagation();
+        if (tooltipPoderFixado && tooltipPoderAlvo === alvo) fecharTooltipPoder();
+        else { som("clique"); mostrarTooltipPoder(alvo, true); }
+        return;
+      }
+      if (!alvo && tooltipPoderFixado && !(ev.target.closest && ev.target.closest("#tooltip-poder"))) {
+        fecharTooltipPoder();
+      }
+    }, true);
+    window.addEventListener("resize", fecharTooltipPoder);
+    document.addEventListener("scroll", function (ev) {
+      if (!tooltipPoderFixado) fecharTooltipPoder();
+    }, true);
     document.addEventListener("click", function (ev) {
       if (ev.target.id === "modal-descarte" || ev.target.closest('[data-acao="fechar-descarte"]')) {
         som("clique"); fecharDescarte(); return;
@@ -1012,8 +1174,10 @@
       if (cartaEl) mostrarDetalhe(cartaEl.getAttribute("data-carta"));
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { fecharPainelHistoriadores(); fecharDescarte(); return; }
+      if (ev.key === "Escape") { fecharTooltipPoder(); fecharPainelHistoriadores(); fecharDescarte(); return; }
       if (ev.key !== "Enter" && ev.key !== " ") return;
+      var poderEl = ev.target.closest && ev.target.closest(".hs-poder[data-poder-preview]");
+      if (poderEl) { ev.preventDefault(); poderEl.click(); return; }
       var cartaEl = ev.target.closest && ev.target.closest("[data-carta]");
       if (cartaEl) { ev.preventDefault(); cartaEl.click(); }
     });

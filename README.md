@@ -25,6 +25,12 @@ No celular, o primeiro toque numa carta jogável lê a carta em tamanho
 grande e o segundo toque joga. No computador, passar o mouse amplia a
 leitura.
 
+Esqueceu o que a habilidade do historiador faz no meio da partida? Toque
+no **botão ✦ no topo da tela** ou no **retrato de um dos historiadores**.
+Abre um painel com a ficha dos dois historiadores em jogo: habilidade,
+Tese e se cada uma está pronta ou já foi usada. Consultar não ativa nada
+nem passa o turno; feche no **✕**, tocando fora do painel ou com **Esc**.
+
 Atalhos: **E** encerrar, **A** atacar, **H** habilidade, **T** Tese,
 **M** manter a mão, **1–9** cartas da mão, **L** registro, **S** som e
 **?** regras.
@@ -105,6 +111,11 @@ O historiador fica na mesa como comandante:
 - A **Tese** é o efeito grande, **1 vez por partida**.
 - Os dois botões circulares usam arte própria de cada historiador: um pra
   habilidade, outro pra Tese.
+- Pra reler o que cada um faz **durante a partida**, toque no **botão ✦
+  no topo da tela** ou no **retrato de um dos historiadores**. O painel
+  mostra habilidade e Tese dos dois, com o estado de cada uma: habilidade
+  pronta ou usada neste turno, Tese pronta ou já usada. Abrir e fechar o
+  painel não ativa efeito nenhum.
 
 ## Significado dos símbolos
 
@@ -187,7 +198,7 @@ especial dentro da coleção.
 | Casa vazia | Ainda falta registrar um Marco daquele Tempo |
 | Casa com § e nome | Marco já registrado naquela casa |
 | VIRADA | As 3 casas daquele Tempo foram fechadas e a Virada de Era aconteceu |
-| ✦ | Habilidade do historiador; também separa os dois Tempos na trilha |
+| ✦ no topo da tela | Abre as fichas dos dois historiadores da partida, com habilidade, Tese e estado de cada uma; na trilha, ✦ separa os dois Tempos |
 | Arte circular da esquerda | Botão da habilidade do historiador |
 | Arte circular da direita | Botão da Tese do historiador |
 | Botão aceso | Habilidade ou Tese pronta pra usar |
