@@ -158,8 +158,34 @@ function continuarPosCombate(jogo, jogadorId) {
   return true;
 }
 
+
+/* Mulligan de Londres (mão de 4): mesma régua do motor pra IA oponente.
+   Mão boa = alguma carta de custo total <=3 e algum Personagem <=5.
+   Devolve true se a mão deve ser mulligada. */
+function custoTotalCarta(jogo, nome) {
+  const txt = String(jogo.cartaDe(nome).custo_v2 || "0");
+  const m = txt.match(/(\d+)?\s*\+?\s*(◆*)/);
+  return (m && m[1] ? +m[1] : 0) + (m ? m[2].length : 0);
+}
+function maoInicialRuim(jogo, jogador) {
+  return !(jogador.mao.some(c => custoTotalCarta(jogo, c.nome) <= 3) &&
+    jogador.mao.some(c => jogo.cartaDe(c.nome).tipo_v2 === "Personagem" &&
+      custoTotalCarta(jogo, c.nome) <= 5));
+}
+/* Aplica o mulligan da IA no assento "voce" (simulação IA×IA): mulliga 1x
+   se a mão é ruim e manda a carta mais cara pro fundo ao manter. */
+function mulliganInicial(jogo) {
+  const j = jogo.estado.jogadores.voce;
+  if (!maoInicialRuim(jogo, j)) { jogo.manterMao(); return false; }
+  jogo.mulligan();
+  const pior = j.mao.reduce((a, c, i) =>
+    custoTotalCarta(jogo, c.nome) > custoTotalCarta(jogo, j.mao[a].nome) ? i : a, 0);
+  jogo.manterMao([pior]);
+  return true;
+}
+
 const api = { jogarTurno, continuarPosCombate, declararBloqueios, responder,
-  decidirAtacantes };
+  decidirAtacantes, maoInicialRuim, mulliganInicial };
 global.AcervoIAV2 = api;
 if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

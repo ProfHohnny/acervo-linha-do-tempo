@@ -36,7 +36,7 @@ Abra o `index.html` no navegador ou jogue pelo
 [GitHub Pages](https://profhohnny.github.io/acervo-linha-do-tempo/).
 Tu jogas de Mira Talha contra a Valentina pilotada pela IA.
 
-- Mão inicial de 7, com **mulligan de Londres**: mulligar embaralha e compra 7 de novo; ao manter, escolhes 1 carta por mulligan para o fundo do grimório (mão final 7 − mulligans).
+- Mão inicial de **4 cartas** (igual Riftbound), com **mulligan de Londres**: mulligar embaralha e compra 4 de novo; ao manter, escolhes 1 carta por mulligan para o fundo do grimório (mão final 4 − mulligans, teto de 3 mulligans). A IA faz o mesmo mulligan se a mão dela não tem jogada cedo.
 - Carta jogável acende com contorno dourado; clique/toque abre o detalhe
   com custo e efeito antes de confirmar.
 - No combate, **atacante é vermelho** (tag ⚔ ATACANTE, ou ⚔ DIRETO com
@@ -55,11 +55,11 @@ Tu jogas de Mira Talha contra a Valentina pilotada pela IA.
 O historiador **nunca entra em campo**. Ele fica no Gabinete a partida
 inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 
-- **Habilidade** — custa **1 Energia** na maioria (Inês e Ravi 0;
-  Tomás, Zara, Valentina e Bento 2; Cora 5), **1× por turno**.
-- **Tese** — custa **3 Energia + 1◆ de Evidência de cada um dos 2**
-  Tempos na maioria (Mira, Helena, Inês e Caio 2; Ravi 1; Zara,
-  Valentina e Bento 4; Cora 6), **1× por turno**. A Tese **não** é mais
+- **Habilidade** — custa **1 Energia** na maioria (Inês e Cora 0;
+  Zara e Bento 2; Ravi 3 e descarta 1), **1× por turno**.
+- **Tese** — custa Energia + 1◆ de Evidência de cada um dos 2 Tempos
+  (Cora e Tomás 1; Inês 2; Ravi, Zara e Valentina 3; Helena 4; Mira,
+  Bento e Caio 5), **1× por turno**. A Tese **não** é mais
   1× por partida: é a
   habilidade-assinatura cara do historiador, repetível todo turno se tu
   tiveres Fontes pra pagar.
@@ -92,7 +92,10 @@ inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 ### Turno e fases
 
 1. **Início** (automático): desvirar tudo → canalizar 2 Fontes →
-   comprar 1. Quem começa não compra no primeiro turno.
+   **comprar 1 carta em todo turno, inclusive o primeiro** (igual
+   Riftbound). A compensação de quem começa é de Fonte: no turno 1 ele
+   canaliza só 1 Fonte; quem vai em segundo canaliza 2 no seu primeiro
+   turno (+1 Fonte relativa).
 2. **Fase principal**: jogar Personagens, Relíquias, Instituições e
    Episódios; ativar habilidade/Tese; transformar Mito.
 3. **Combate**: declarar atacantes (viram ao atacar) → defensor declara

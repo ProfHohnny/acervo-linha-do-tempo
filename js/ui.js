@@ -101,8 +101,8 @@ function estiloMulligan() {
   .mull-curve{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:9px 0 3px}
   .mull-curve span{background:#0d181acc;border:1px solid var(--line);border-radius:999px;
     padding:4px 11px;font-size:13px;font-weight:bold;color:var(--gold2)}
-  .mull-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;
-    margin:14px auto 6px;max-width:1460px}
+  .mull-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;
+    margin:14px auto 6px;max-width:1180px}
   .mull-card{position:relative;background:#0d181a;border:3px solid rgba(216,178,92,.45);
     border-radius:13px;padding:0;overflow:hidden;cursor:pointer;color:#f2e7c9;
     transition:transform .18s,border-color .18s,box-shadow .18s;text-align:left}
@@ -155,8 +155,8 @@ function overlayInicio() {
   box.classList.add("mull-box");
   box.innerHTML = `<div class="mull-head"><h1>§ ACERVO v2 — Mão inicial</h1>
    <h2>${eu.nome} × ${ela.nome} · ${jogo.estado.primeiro === "voce" ? "Você começa" : ela.nome + " começa"} · Teu Mito: ${me.mito}</h2>
-   <p><b>Mulligan de Londres:</b> mulligar embaralha e compra <b>7 cartas de novo</b>.
-   Ao manter, tu escolhes <b>${need} carta(s)</b> para o <b>fundo do grimório</b> e joga com ${7 - need}.
+   <p><b>Mulligan de Londres:</b> mulligar embaralha e compra <b>4 cartas de novo</b>.
+   Ao manter, tu escolhes <b>${need} carta(s)</b> para o <b>fundo do grimório</b> e joga com ${4 - need}.
    ${need ? "Toca nas cartas marcadas para escolher." : "Olha a mão com calma — dá pra ler tudo."}</p>
    <div class="mull-curve">${curvaHTML}</div></div>
    <div class="mull-grid">${me.mao.map((inst, i) => { const c = jogo.cartaDe(inst.nome); return `
@@ -171,7 +171,7 @@ function overlayInicio() {
     </button>`; }).join("")}</div>
    <div class="mull-foot"><div class="mull-status" id="mull-status"></div>
    <div class="row"><button class="main" id="ov-start"></button>
-   <button class="ghost" id="ov-mull" ${need >= 6 ? "disabled" : ""}>↺ Mulligan de Londres — comprar 7 de novo (manter ${6 - need})</button></div></div>`;
+   <button class="ghost" id="ov-mull" ${need >= 3 ? "disabled" : ""}>↺ Mulligan de Londres — comprar 4 de novo (manter ${3 - need})</button></div></div>`;
   ov.classList.add("open");
   const pintar = () => {
     document.querySelectorAll("[data-mull]").forEach(b => {
@@ -179,12 +179,12 @@ function overlayInicio() {
       b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on);
     });
     $("#mull-status").textContent = need === 0
-      ? "Mão de 7 — manter joga com as 7."
-      : `Escolhe ${need} carta(s) pro fundo: ${sel.size}/${need} selecionada(s) · mão final de ${7 - need}.`;
+      ? "Mão de 4 — manter joga com as 4. Tu compras 1 carta em todo turno, inclusive o primeiro."
+      : `Escolhe ${need} carta(s) pro fundo: ${sel.size}/${need} selecionada(s) · mão final de ${4 - need}.`;
     const start = $("#ov-start");
     start.disabled = sel.size !== need;
     start.textContent = sel.size === need
-      ? `▶ Manter ${7 - need} carta(s) e jogar`
+      ? `▶ Manter ${4 - need} carta(s) e jogar`
       : `Escolhe ${need - sel.size} carta(s) pro fundo`;
   };
   document.querySelectorAll("[data-mull]").forEach(b => b.onclick = () => {
@@ -366,7 +366,7 @@ function render() {
   $("#opp-backs").innerHTML = foe.mao.map(() =>
     `<img src="img/verso.jpg" alt="">`).join("");
   $("#foe-fontes").innerHTML = foe.fontes.map(f =>
-    `<span class="fonte-wrap"><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span class="fonte-pip-badge">${AcervoSimbolos.pip(f.tempo)}</span></span>`).join("");
+    `<span class="fonte-wrap"><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"></span>`).join("");
   const zf = $("#zone-foe"), zm = $("#zone-mine");
   zf.replaceChildren(...foe.campo.map(p => unitEl(p, "ia")));
   zm.replaceChildren(...me.campo.map(p => unitEl(p, "voce")));
@@ -385,7 +385,7 @@ function render() {
   const fonteCurta = { "Pré-História": "Pré-Hist.", "Antiguidade": "Antig.",
     "Idade Média": "Média", "Idade Moderna": "Moderna", "Idade Contemporânea": "Contemp." };
   $("#fontes").innerHTML = me.fontes.map(f =>
-    `<figure><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span class="fonte-pip-badge">${AcervoSimbolos.pip(f.tempo)}</span><span>${fonteCurta[f.tempo] || f.tempo}</span></figure>`).join("");
+    `<figure><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span>${fonteCurta[f.tempo] || f.tempo}</span></figure>`).join("");
   $("#fontes-label").textContent =
     `Fontes ${me.fontes.filter(f => !f.virada).length}/${me.fontes.length} prontas · virar = Energia · reciclar = Evidência ◆ · deck ${me.fontesDeck.length}`;
   const hab = $("#btn-hab"), tese = $("#btn-tese");
@@ -420,7 +420,7 @@ function pintarCombate() {
   });
   const prompt = $("#prompt");
   if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>NOCAUTE!</b>" : "💀 Nocaute.";
-  else if (modo === "inicio") prompt.textContent = "Mulligan de Londres: mão de 7, escolhe o que vai pro fundo ao manter.";
+  else if (modo === "inicio") prompt.textContent = "Mulligan de Londres: mão de 4, escolhe o que vai pro fundo ao manter. Draw de 1 em todo turno.";
   else if (modo === "atacar") prompt.innerHTML = selAtk.size
     ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da oponente. Clique de novo pra tirar, ou confirme.`
     : atacantesLegais().length

@@ -21,10 +21,13 @@ a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`
 - **Fontes Riftbound**: deck separado de 12 (6/6), canaliza **2/turno**
   desviradas; virar = 1 Energia; reciclar (fundo do deck de Fontes) =
   1 Evidência ◆ do Tempo. Custo `3+◆◆` = vira 3, recicla 2 do Tempo.
-  Compensação: quem começa canaliza só **1 Fonte** no 1º turno e não
-  compra (simulação 900 jogos: primeiro jogador 49,7%).
+  Compensação: quem começa canaliza só **1 Fonte** no 1º turno, mas
+  **compra 1 em todo turno, inclusive o primeiro** (Riftbound 1v1:
+  quem vai em segundo canaliza +1 Fonte relativa). Mão inicial de **4**
+  com mulligan de Londres (compra 4 de novo, 1 pro fundo por mulligan,
+  teto 3; IA mulliga 1x se a mão não tem jogada cedo).
 - **Campo aberto** Poder/Resistência, sem teto. Fases: início automático
-  (desvirar → canalizar 2 → comprar; quem começa não compra no turno 1)
+  (desvirar → canalizar 2 → comprar 1, inclusive no turno 1)
   → `principal` → declarar atacantes → `bloqueadores` (defensor) →
   `resposta` (prioridade defensor, depois atacante; Intervenções,
   habilidade e Tese) → dano simultâneo (Iniciativa primeiro) →
@@ -68,8 +71,8 @@ const jogo = AcervoMotorV2.criarJogo("mira", {
   aoMudar: () => render(),
   aoEvento: (tipo, dados) => animar(tipo, dados)
 });
-jogo.mulligan();             // Londres: embaralha e compra 7 de novo (máx. 6)
-jogo.manterMao([0, 3]);      // índices escolhidos p/ fundo do grimório (= nº de mulligans)
+jogo.mulligan();             // Londres mão de 4: embaralha e compra 4 de novo (máx. 3)
+jogo.manterMao([0, 2]);      // índices escolhidos p/ fundo do grimório (= nº de mulligans)
 jogo.jogarCarta(idx, "voce", alvoUid?);
 jogo.ativarHabilidade("voce", alvoUid?);
 jogo.ativarTese("voce", alvoUid?);

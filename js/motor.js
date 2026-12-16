@@ -40,11 +40,11 @@ const HISTORIADORES = {
     tese:"A Noite Longa — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte.",
     resumo:"O deck que não morre: Resistência alta e escudos." },
   cora:      { nome:"Cora Ventania", epiteto:"a Cartógrafa das Origens", tempos:["Pré-História","Idade Moderna"],
-    habilidade:"Rota Antiga — 5 Energia: desvire um Personagem teu com Poder 2 ou menos.",
-    tese:"Terra à Vista — busque um Personagem com custo total 3 ou menos no grimório e ponha-o na tua mão.",
+    habilidade:"Rota Antiga — 0 Energia: desvire um Personagem teu com Poder 3 ou menos.",
+    tese:"Terra à Vista — busque um Personagem com custo total 5 ou menos no grimório e ponha-o na tua mão.",
     resumo:"Mobilidade e evasão." },
   ravi:      { nome:"Ravi Cinzas", epiteto:"o Arqueólogo do Amanhã", tempos:["Pré-História","Idade Contemporânea"],
-    habilidade:"Camada por Camada — descarte 1 carta: compre 3.",
+    habilidade:"Camada por Camada — 3 Energia, descarte 1 carta: compre 2.",
     tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, desvirados, com 1 de dano cada.",
     resumo:"Descarte como recurso e reanimação." },
   helena:    { nome:"Helena Muralha", epiteto:"a Arquiteta dos Reinos", tempos:["Antiguidade","Idade Média"],
@@ -52,7 +52,7 @@ const HISTORIADORES = {
     tese:"Cidade Eterna — teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
     resumo:"Construir e segurar a muralha." },
   tomas:     { nome:"Tomás Horizonte", epiteto:"o Navegador de Bibliotecas", tempos:["Antiguidade","Idade Moderna"],
-    habilidade:"Catálogo — 2 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
+    habilidade:"Catálogo — 1 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
     tese:"A Biblioteca Perdida — compre 3 cartas e descarte 1.",
     resumo:"Controle de mão e seleção." },
   zara:      { nome:"Zara Coluna", epiteto:"a Voz das Ruínas", tempos:["Antiguidade","Idade Contemporânea"],
@@ -68,19 +68,20 @@ const HISTORIADORES = {
     tese:"Luz Refeita — compre 1 carta, teus Personagens ganham +0/+2 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria, e desvire um Personagem teu.",
     resumo:"Manutenção: escudos e marcadores, ninguém cai." },
   valentina: { nome:"Valentina Maré-Alta", epiteto:"a Senhora das Marés Longas", tempos:["Idade Moderna","Idade Contemporânea"],
-    habilidade:"Maré Longa — 2 Energia: desvire 2 Fontes tuas.",
+    habilidade:"Maré Longa — 1 Energia: desvire 2 Fontes tuas.",
     tese:"Um Século em um Dia — compre 3 cartas e canalize 2 Fontes extras, desviradas.",
     resumo:"Recurso, compra e fôlego." }
 };
 const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
-/* Balanceamento IA×IA com decks de identidade pura (zero anacronismo,
-   pool 22/Tempo + 8 neutras): alavancas de Fontes/vida/custos por
-   historiador. Simulação 2.700 jogos: faixa ~43–56%, primeiro ~46%. */
-const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 0, cora: 2, zara: 2, valentina: 1, bento: 2 };
-const CUSTO_TESE_ENERGIA = { mira: 5, helena: 4, ines: 2, caio: 5, ravi: 2, cora: 1, zara: 3, valentina: 2, bento: 5, tomas: 1 };
+/* Balanceamento IA×IA, decks de identidade pura, mão inicial de 4 +
+   draw 1/turno (Riftbound): alavancas de Fontes/vida/custos por
+   historiador. Comprar carta vale mais com mão de 4 — Ravi/Valentina
+   pagam mais pelas habilidades de compra. */
+const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 3, cora: 0, zara: 2, valentina: 1, bento: 2, tomas: 1 };
+const CUSTO_TESE_ENERGIA = { mira: 5, helena: 4, ines: 2, caio: 5, ravi: 3, cora: 1, zara: 3, valentina: 3, bento: 5, tomas: 1 };
 const DESCARTA_HAB = { ravi: 1 };
-const VIDA_INICIAL = { bento: 18, caio: 18, helena: 18, mira: 19, valentina: 22, cora: 23, tomas: 25, ines: 20, ravi: 21 };
-const PARES_FONTES = { cora: 9, valentina: 8, tomas: 9, ines: 8, ravi: 6, caio: 4, bento: 4, helena: 4, mira: 5 };
+const VIDA_INICIAL = { bento: 18, caio: 18, helena: 18, mira: 19, valentina: 22, cora: 25, tomas: 25, ines: 20, ravi: 19 };
+const PARES_FONTES = { cora: 9, valentina: 8, tomas: 9, ines: 8, ravi: 5, caio: 4, bento: 4, helena: 4, mira: 5 };
 for (const [chave, h] of Object.entries(HISTORIADORES)) {
   h.custoHabEnergia = CUSTO_HAB_ENERGIA[chave] ?? 1;
   h.custoTeseEnergia = CUSTO_TESE_ENERGIA[chave] ?? 3;
@@ -618,7 +619,7 @@ function criarJogo(minhaChave, hooks) {
     jogadores: { voce: novoJogador("voce", minhaChave, rng, hooks.mito),
                  ia: novoJogador("ia", outra, rng, hooks.mitoOponente) }
   };
-  for (const j of Object.values(G.jogadores)) comprar(G, j, 7);
+  for (const j of Object.values(G.jogadores)) comprar(G, j, 4); /* mão inicial de 4 (Riftbound) */
   G.primeiro = rng() < 0.5 ? "voce" : "ia";
   log(G, `${nomeJogador(G.jogadores[G.primeiro])} começa. Vida 20, deck singleton de 40, historiador no Gabinete.`);
 
@@ -641,9 +642,12 @@ function criarJogo(minhaChave, hooks) {
     G.fase = "principal"; G.atacantes = []; G.bloqueios = {}; G.prioridade = null;
     evento(G, "turno", { jogador: j.id, turno: G.turno });
     log(G, `— Turno ${G.turno}: ${nomeJogador(j)} (vida ${j.vida}) —`);
-    /* quem começa não compra no 1º turno */
+    /* Riftbound 1v1: compra 1 em TODO turno, inclusive o primeiro de
+       quem começa; a compensação é de Fonte — quem começa canaliza só
+       1 no turno 1 (quem vai em segundo canaliza 2 no seu primeiro,
+       ou seja, +1 Fonte relativa, igual ao Riftbound). */
     canalizar(G, j, G.turno === 1 ? 1 : 2);
-    if (G.turno !== 1) comprar(G, j, 1);
+    comprar(G, j, 1);
     mudou(G);
   }
   function limparFimDeTurno() {
@@ -658,6 +662,28 @@ function criarJogo(minhaChave, hooks) {
     G.atacantes = []; G.bloqueios = {};
   }
 
+  /* IA também faz mulligan de Londres (mão de 4): mão sem jogada cedo
+     (nenhuma carta de custo total <=3 ou nenhum Personagem <=5) é
+     embaralhada e comprada de novo, 1x; ao manter, a carta mais cara
+     vai pro fundo. Mão boa fica com as 4. */
+  function mulliganIA() {
+    const ia = G.jogadores.ia;
+    const custo = nome => custoTotal(parseCusto(carta(nome).custo_v2, carta(nome).tempo));
+    const boa = mao => mao.some(c => custo(c.nome) <= 3) &&
+      mao.some(c => carta(c.nome).tipo_v2 === "Personagem" && custo(c.nome) <= 5);
+    if (boa(ia.mao)) return;
+    ia.mulligans++;
+    ia.deck.push(...ia.mao); ia.mao = [];
+    for (let i = ia.deck.length - 1; i > 0; i--) {
+      const k = Math.floor(rng() * (i + 1)); [ia.deck[i], ia.deck[k]] = [ia.deck[k], ia.deck[i]];
+    }
+    comprar(G, ia, 4);
+    const pior = ia.mao.reduce((a, c, i) => custo(c.nome) > custo(ia.mao[a].nome) ? i : a, 0);
+    const [fundo] = ia.mao.splice(pior, 1);
+    ia.deck.unshift(fundo);
+    log(G, `${nomeJogador(ia)} fez mulligan de Londres e ficou com ${ia.mao.length} cartas.`);
+  }
+
   const jogo = {
     estado: G, HISTORIADORES, TEMPOS, MITOS,
     cartaDe: nome => carta(nome),
@@ -666,10 +692,10 @@ function criarJogo(minhaChave, hooks) {
     keywordsDe: perm => keywordsDe(perm, G), custoDe: (jogador, nome) => custoCarta(jogador, carta(nome)),
     podePagar: (jogador, custo) => podePagar(jogador, custo),
 
-    /* Mulligan de Londres: cada mulligan embaralha a mão e compra 7 de
-       novo; ao manter, o jogador escolhe exatamente `mulligans` cartas
-       para colocar no fundo do grimório (índices da mão atual).
-       Teto de 6 mulligans para sempre sobrar ao menos 1 carta. */
+    /* Mulligan de Londres com mão de 4: cada mulligan embaralha a mão e
+       compra 4 de novo; ao manter, o jogador escolhe exatamente
+       `mulligans` cartas para o fundo do grimório (índices da mão).
+       Teto de 3 mulligans para sempre sobrar ao menos 1 carta. */
     manterMao(descartar) {
       if (G.fase !== "mulligan") return false;
       const j = G.jogadores.voce;
@@ -682,6 +708,7 @@ function criarJogo(minhaChave, hooks) {
       j.deck.unshift(...fundo); /* topo é o fim do array (pop) */
       if (fundo.length)
         log(G, `Mulligan de Londres: ${fundo.length} carta(s) no fundo do grimório, mão de ${j.mao.length}.`);
+      mulliganIA();
       G.atual = G.primeiro;
       iniciarTurno();
       return true;
@@ -689,13 +716,13 @@ function criarJogo(minhaChave, hooks) {
     mulligan() {
       if (G.fase !== "mulligan") return false;
       const j = G.jogadores.voce;
-      if (j.mulligans >= 6) return false;
+      if (j.mulligans >= 3) return false;
       j.mulligans++;
       j.deck.push(...j.mao); j.mao = [];
       for (let i = j.deck.length - 1; i > 0; i--) {
         const k = Math.floor(rng() * (i + 1)); [j.deck[i], j.deck[k]] = [j.deck[k], j.deck[i]];
       }
-      comprar(G, j, 7);
+      comprar(G, j, 4);
       mudou(G); return true;
     },
 
@@ -797,14 +824,14 @@ function criarJogo(minhaChave, hooks) {
           for (const p of criaturas(jogador)) if (p !== t) proteger(G, p, 1);
           break; }
         case "cora": {
-          const elegivel = p => poderDe(G, p) <= 2;
+          const elegivel = p => poderDe(G, p) <= 3;
           const t = alvo && alvo.dono === jogador.id && elegivel(alvo) ? alvo :
             criaturas(jogador).filter(p => p.virada && elegivel(p))
               .sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
           if (t) { t.virada = false;
             evento(G, "desvirar", { alvo: t.uid, nome: t.nome }); }
           break; }
-        case "ravi": comprar(G, jogador, 3); break;
+        case "ravi": comprar(G, jogador, 2); break;
         case "helena": jogador.descontoReliquia = 2; break;
         case "tomas": {
           const topo = jogador.deck.slice(-2);
@@ -858,7 +885,7 @@ function criarJogo(minhaChave, hooks) {
         case "cora": {
           const idx = jogador.deck.map((c, i) => [c, i])
             .filter(([c]) => carta(c.nome).tipo_v2 === "Personagem" &&
-              custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo)) <= 3)
+              custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo)) <= 5)
             .sort((a, b) => custoTotal(parseCusto(carta(b[0].nome).custo_v2, carta(b[0].nome).tempo)) -
                             custoTotal(parseCusto(carta(a[0].nome).custo_v2, carta(a[0].nome).tempo)))[0];
           if (idx) jogador.mao.push(jogador.deck.splice(idx[1], 1)[0]);
