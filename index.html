@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>§ ACERVO v2 — Mira × Valentina</title>
+<title>§ ACERVO v2 — escolha teu historiador</title>
 <style>
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 :root{--bg:#0d1517;--felt:#16282b;--line:rgba(216,178,92,.45);--gold:#d8b25c;--gold2:#ffd968;
@@ -210,6 +210,49 @@ padding:26px;max-width:520px;text-align:center;box-shadow:0 24px 60px #000}
  .inspector img{width:46%;margin:0 auto}
  .dmg{font-size:32px}
 }
+
+/* escolha historiador/Mito + embelezamento board */
+.field::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+background:radial-gradient(75% 58% at 50% 48%,transparent 55%,rgba(0,0,0,.42)),linear-gradient(180deg,rgba(56,182,211,.07),transparent 28%,transparent 72%,rgba(216,178,92,.09))}
+.field>*{position:relative}.field>#arrows{position:absolute}
+.rail{background:linear-gradient(180deg,#243a3e,#0d181a 58%,#171207)}
+.legend img.art{transition:transform .5s cubic-bezier(.2,.9,.25,1)}
+.legend:hover img.art{transform:scale(1.025)}
+.tempo-chips{display:flex;gap:5px;justify-content:center;margin-top:5px;flex-wrap:wrap}
+.tempo-chip{font-size:10px;font-weight:bold;padding:2px 8px;border-radius:999px;color:#fff;text-shadow:0 1px 2px #000;border:1px solid #ffffff55}
+.powers button img{width:30px;height:30px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);vertical-align:-9px;margin-right:5px}
+.select-screen{position:fixed;inset:0;z-index:130;display:none;overflow-y:auto;padding:22px;
+background:radial-gradient(110% 90% at 50% 0,#31565b,#101d20 52%,#070d0e)}
+.select-screen.open{display:block}
+.select-wrap{max-width:1240px;margin:0 auto}
+.select-wrap h1{text-align:center;color:var(--gold2);font-size:clamp(28px,4vw,44px);letter-spacing:.03em}
+.select-wrap .lede{text-align:center;color:#e6d9b8;margin:6px auto 18px;max-width:760px;line-height:1.45}
+.hist-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.hist-card{position:relative;overflow:hidden;text-align:left;border:2px solid rgba(216,178,92,.35);border-radius:14px;
+background:#101d20;padding:0;min-height:238px;box-shadow:0 12px 28px rgba(0,0,0,.55);
+transition:transform .28s cubic-bezier(.2,.9,.25,1.2),border-color .2s,box-shadow .2s;animation:rise .45s both}
+.hist-card:nth-child(2n){animation-delay:.04s}.hist-card:nth-child(3n){animation-delay:.08s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.hist-card:hover{transform:translateY(-5px);border-color:var(--gold2)}
+.hist-card.sel{border-color:var(--gold2);box-shadow:0 0 0 3px var(--gold),0 18px 38px #000;transform:translateY(-5px)}
+.hist-card img{width:100%;height:150px;object-fit:cover;object-position:top;display:block}
+.hist-card .hc-body{display:block;padding:9px 11px 11px}.hist-card b{font-size:16px}.hist-card small{display:block;opacity:.82;margin:2px 0 6px}
+.hist-detail{margin-top:16px;display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:stretch}
+.detail-box,.myth-box{background:linear-gradient(180deg,rgba(34,56,60,.96),rgba(13,24,26,.96));
+border:1.5px solid var(--line);border-radius:15px;padding:16px;box-shadow:0 16px 36px rgba(0,0,0,.5)}
+.detail-box h2,.myth-box h2{color:var(--gold2);font-size:21px;margin-bottom:6px}
+.detail-box p{line-height:1.5;margin:7px 0;color:#efe3c2}.detail-box b{color:var(--gold2)}
+.myth-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.myth-card{text-align:left;background:#0d1517;border:2px solid rgba(216,178,92,.35);border-radius:12px;padding:12px;
+transition:transform .22s,border-color .2s,box-shadow .2s;line-height:1.4}
+.myth-card:hover{transform:translateY(-3px)}.myth-card.sel{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold),0 12px 26px #000}
+.myth-card b{color:#fff}.myth-card small{display:block;color:#cdbd93;margin-top:5px}
+.select-actions{display:flex;justify-content:center;margin:18px 0 8px}
+.select-actions button{background:linear-gradient(#e8c877,#b8860b);color:#2a1c05;border:2px solid var(--gold2);
+border-radius:13px;padding:16px 28px;font-size:17px;font-weight:bold;box-shadow:0 12px 28px rgba(0,0,0,.6)}
+@media(max-width:900px){.hist-grid{grid-template-columns:repeat(2,1fr)}.hist-detail{grid-template-columns:1fr}}
+@media(max-width:520px){.select-screen{padding:12px}.hist-card{min-height:205px}.hist-card img{height:112px}
+.myth-options{grid-template-columns:1fr}.hist-card b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
 </style></head><body>
 <div class="board">
@@ -220,15 +263,14 @@ padding:26px;max-width:520px;text-align:center;box-shadow:0 24px 60px #000}
   </defs><g id="arrow-layer"></g></svg>
 
   <div class="strip">
-   <img class="avatar" src="img/retratos/valentina-mare-alta.jpg" alt="Valentina">
-   <div><div class="name">Valentina Maré-Alta</div>
-   <div class="sub">Historiadora · Moderna + Contemporânea · fora de campo</div></div>
+   <img class="avatar" id="foe-avatar" src="img/retratos/valentina-mare-alta.jpg" alt="">
+   <div><div class="name" id="foe-name">Oponente</div><div class="sub" id="foe-sub"></div></div>
    <div class="life" id="life-foe"><small>MEMÓRIA</small><span>20</span></div>
    <div class="foe-fontes" id="foe-fontes" aria-label="Fontes da oponente"></div>
    <div class="opp-hand"><span id="opp-hand-n"></span><span class="backs" id="opp-backs"></span></div>
   </div>
 
-  <div class="zone foe" id="zone-foe" data-empty="campo da Valentina vazio" aria-label="Campo da oponente"></div>
+  <div class="zone foe" id="zone-foe" data-empty="campo da oponente vazio" aria-label="Campo da oponente"></div>
   <div class="centerline"><div class="steps" id="steps">
    <span data-s="principal">PRINCIPAL</span><span data-s="atacantes">⚔ ATACANTES</span>
    <span data-s="bloqueadores">🛡 BLOQUEADORES</span><span data-s="resposta">RESPOSTA · DANO</span>
@@ -247,10 +289,10 @@ padding:26px;max-width:520px;text-align:center;box-shadow:0 24px 60px #000}
  </main>
 
  <aside class="rail">
-  <h3>HISTORIADORA · FORA DE CAMPO</h3>
+  <h3>HISTORIADOR · FORA DE CAMPO</h3>
   <div class="legend" id="legend">
-   <img class="art" src="img/historiadores/mira-talha.jpg" alt="Mira Talha, arte cheia">
-   <div class="plate"><b>Mira Talha</b><span>Pré-História ✋ + Antiguidade 🏛 · define os 2 Tempos</span></div>
+   <img class="art" id="legend-art" src="img/historiadores/mira-talha.jpg" alt="">
+   <div class="plate"><b id="legend-name"></b><span id="legend-sub"></span><div class="tempo-chips" id="legend-tempos"></div></div>
   </div>
   <div class="my-life"><div class="life" id="life-me"><small>TUA MEMÓRIA</small><span>20</span></div></div>
   <div class="powers">
@@ -285,9 +327,19 @@ padding:26px;max-width:520px;text-align:center;box-shadow:0 24px 60px #000}
 </div>
 <div class="inspector" id="inspector" role="dialog" aria-label="Detalhe da carta"></div>
 <div class="overlay" id="overlay"><div class="box" id="overlay-box"></div></div>
+<section class="select-screen" id="select-screen" aria-label="Escolha do historiador e do Mito">
+ <div class="select-wrap"><h1>§ ACERVO</h1>
+ <p class="lede">Escolhe teu historiador: ele fica <b>fora de campo</b>, define os 2 Tempos do deck singleton de 40 e ativa habilidade e Tese pagando Fontes. Depois escolhe <b>1 Mito transformável</b> de um dos teus Tempos.</p>
+ <div class="hist-grid" id="hist-grid"></div>
+ <div class="hist-detail"><article class="detail-box" id="hist-detail"></article>
+ <article class="myth-box"><h2>§ Teu Mito — 1 por deck</h2><p>Figura → Consagrado → Mito full art, com custo e requisito.</p>
+ <div class="myth-options" id="myth-options"></div></article></div>
+ <div class="select-actions"><button id="btn-start-match">▶ Entrar na partida</button></div>
+ </div></section>
 
 <script src="js/pool-v2.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/ia.js"></script>
 <script src="js/ui.js"></script>
+<script src="js/drag.js"></script>
 </body></html>

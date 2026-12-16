@@ -1,8 +1,8 @@
 # Acervo v2 — API do motor (frente 1/5)
 
-Arquivos: `js/pool-v2.js` (62 cartas de `cartas-v2.csv`), `js/motor.js`,
-`js/ia.js`, `testes/qa-motor.mjs` (226 passes, 0 falhas; simulação 60
-partidas IA×IA: 59 nocautes, ~12,9 turnos).
+Arquivos: `js/pool-v2.js` (66 cartas geradas por `../gerar_cartas_v2.py`
+a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`,
+`js/ia.js`, `testes/qa-motor.mjs` e `testes/qa-cartas-v2.mjs` (carta a carta).
 
 ## Regras implementadas (decisões do Hohnny, 16/12/2026)
 
@@ -12,12 +12,17 @@ partidas IA×IA: 59 nocautes, ~12,9 turnos).
   fase principal e na janela de resposta.
 - **Vitória por nocaute**: vida **20**; dano não bloqueado baixa a vida.
   Deck-out também perde. Sem Marco.
-- **Deck 40 singleton** (1 cópia), **1 Mito transformável por deck**
-  (linha Alexandre/Joana/Operária, prefere Tempo do historiador),
-  faces de Transformação fora do deck.
+- **Deck 40 singleton** (1 cópia), **1 Mito transformável por deck**:
+  1 linha por Tempo (Luzia, Alexandre, Joana, Leonardo, Voz das Ruas),
+  obrigatoriamente de um Tempo do historiador; `montarDeck(chave, mitoId)`
+  aceita a escolha (`luzia|alexandre|joana|leonardo|voz-das-ruas`) e sem
+  escolha alterna entre os 2 Tempos pra rodar os 5. Faces fora do deck.
+  Seleção do resto por curva/tipo (próprio > neutra > anacronismo).
 - **Fontes Riftbound**: deck separado de 12 (6/6), canaliza **2/turno**
   desviradas; virar = 1 Energia; reciclar (fundo do deck de Fontes) =
   1 Evidência ◆ do Tempo. Custo `3+◆◆` = vira 3, recicla 2 do Tempo.
+  Compensação: quem começa canaliza só **1 Fonte** no 1º turno e não
+  compra (simulação 900 jogos: primeiro jogador 49,7%).
 - **Campo aberto** Poder/Resistência, sem teto. Fases: início automático
   (desvirar → canalizar 2 → comprar; quem começa não compra no turno 1)
   → `principal` → declarar atacantes → `bloqueadores` (defensor) →
@@ -27,17 +32,30 @@ partidas IA×IA: 59 nocautes, ~12,9 turnos).
 - **Anacronismo**: carta fora dos 2 Tempos entra no deck (singleton de 40
   exige, pool próprio tem ~27) e custa **+2 Energia e +1◆** qualquer.
   `custoDe()` devolve `{custo, anacronismo, desconto}` pra UI marcar.
-- **Transformação**: custo da carta + requisito. Padrão: marcador de
-  **Feito** (atacou/bloqueou e sobreviveu). Se os dados trouxerem
-  `carta.transformacao = {custo, requisito:{tipo, quantidade}}`, o motor
-  aceita `feito`, `sacrificio`, `instituicao` (ter Instituição em campo)
-  e `arquivo-criaturas` (N Personagens no Arquivo).
-- Keywords: Ímpeto, Guarda, Avanço, Letal, Elevado, Alcance, Iniciativa,
-  Baluarte (−1 dano), Cerco (0 ou 2+ bloqueadores), Assalto N, Sustento,
-  Intocável (texto), Perene, Presságio (evento `olhar-topo`).
-- Efeitos de entrada/documento das 62 cartas implementados por nome.
-  Adaptações sem Marco: Fonte Falsa devolve permanente pra mão;
-  Revisionismo exila carta do Arquivo e compra 1.
+- **Transformação**: custo + requisito temático da carta
+  (`carta.transformacao = {custo, requisito:{tipo, quantidade, texto}}`),
+  1x por turno por carta, nunca no turno em que entrou, só na principal.
+  Tipos: `sacrificar_personagem`, `sacrificar_instituicao`,
+  `controlar_instituicao`, `controlar_reliquia`,
+  `controlar_personagens_min`, `controlar_trabalhadores_min`,
+  `controlar_nao_personagens_min`, `arquivo_personagens_min`,
+  `dano_combate_jogador_neste_turno`. Sacrifício é custo adicional
+  (`transformar(uid, jogador, sacrificioUid?)`). Dano/virado se mantêm;
+  sair de campo reseta pra Figura. `infoTransformacao(perm)` devolve
+  `{para, custo, custoTexto, requisito}` e `requisitoAtendido(jogador, perm)`
+  separa requisito de custo pra UI montar o checklist.
+- Keywords todas implementadas: Ímpeto, Guarda, Avanço, Letal, Elevado,
+  Alcance, Iniciativa, Baluarte (−1 dano de cada fonte), Cerco (0 ou 2+
+  bloqueadores), Assalto N, Sustento, Intocável (oponente não mira),
+  Perene (não morre por dano) e Presságio (olha o topo; carta morta vai
+  pro fundo — decisão automática documentada em `pressagio()`).
+- **Efeito é dado, não código por nome**: cada carta traz `efeito`
+  estruturado (`{quando, acao, ...}`) e o motor tem um interpretador
+  único (`executarEfeito`); ação desconhecida lança erro e o QA pega.
+  Nenhum texto cita ativo/banco/Marco — Fonte Falsa devolve permanente
+  pra mão, Revisionismo exila do Arquivo e compra, Rádio compra ao
+  transformar, Mosqueteiro causa 1 ao atacar, Amelia concede Ímpeto a
+  Elevado. Regra da lenda implementada.
 
 ## Uso
 

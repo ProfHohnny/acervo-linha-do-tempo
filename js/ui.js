@@ -12,7 +12,10 @@
 const $ = s => document.querySelector(s);
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const sleep = ms => new Promise(r => setTimeout(r, reduced ? 0 : ms));
-const HIST = AcervoMotorV2.HISTORIADORES;
+const HIST = AcervoMotorV2.HISTORIADORES, TEMPOS = AcervoMotorV2.TEMPOS, MITOS = AcervoMotorV2.MITOS;
+const params = new URLSearchParams(location.search);
+let escolhaHist = HIST[params.get("hist")] ? params.get("hist") : "mira";
+let escolhaMito = MITOS[params.get("mito")] ? params.get("mito") : null;
 const slug = n => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
   .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 /* Cartas rebrandadas v2 (frame Magic×Riftbound) onde já renderizadas;
@@ -38,10 +41,48 @@ const imgFonte = tempo => `img/fontes/${slug(tempo)}.jpg`;
 let jogo, eventos = [], modo = "inicio"; /* inicio|jogo|atacar|bloquear|dano */
 let selAtk = new Set(), selBlk = null, mapaBlk = {}, ocupado = false;
 
+const mitosDoHist = chave => Object.entries(MITOS).filter(([,m]) => HIST[chave].tempos.includes(m.tempo));
+const chipsTempos = tempos => tempos.map(t =>
+  `<span class="tempo-chip" style="background:${TEMPOS[t].cor}">${TEMPOS[t].simbolo} ${t}</span>`).join("");
+function pintarEscolha() {
+  if (!mitosDoHist(escolhaHist).some(([id]) => id === escolhaMito))
+    escolhaMito = mitosDoHist(escolhaHist)[0][0];
+  $("#hist-grid").innerHTML = Object.entries(HIST).map(([chave,h]) => `
+   <button class="hist-card${chave===escolhaHist?" sel":""}" data-hist="${chave}" aria-pressed="${chave===escolhaHist}">
+    <img src="img/historiadores/${slug(h.nome)}.jpg" alt="${h.nome}">
+    <span class="hc-body"><b>${h.nome}</b><small>${h.epiteto}</small>
+    <span class="tempo-chips" style="justify-content:flex-start">${chipsTempos(h.tempos)}</span></span>
+   </button>`).join("");
+  document.querySelectorAll("[data-hist]").forEach(b => b.onclick = () => {
+    escolhaHist = b.dataset.hist; escolhaMito = null; pintarEscolha();
+  });
+  const h = HIST[escolhaHist];
+  $("#hist-detail").innerHTML = `<h2>${h.nome}, ${h.epiteto}</h2>
+   <div class="tempo-chips" style="justify-content:flex-start">${chipsTempos(h.tempos)}</div>
+   <p>${h.resumo}</p><p><b>✦ Habilidade · 1 Energia · 1×/turno</b><br>${h.habilidade}</p>
+   <p><b>🔴 Tese · 3 Energia + ◆ de cada Tempo · 1×/turno</b><br>${h.tese}</p>`;
+  $("#myth-options").innerHTML = mitosDoHist(escolhaHist).map(([id,m]) => `
+   <button class="myth-card${id===escolhaMito?" sel":""}" data-mito="${id}" aria-pressed="${id===escolhaMito}">
+    <span class="tempo-chip" style="background:${TEMPOS[m.tempo].cor}">${TEMPOS[m.tempo].simbolo} ${m.tempo}</span>
+    <br><b>§ ${m.nome}</b><small>Começa como ${m.figura}. ${m.requisito}</small>
+   </button>`).join("");
+  document.querySelectorAll("[data-mito]").forEach(b => b.onclick = () => {
+    escolhaMito = b.dataset.mito; pintarEscolha();
+  });
+  $("#btn-start-match").textContent = `▶ Jogar de ${h.nome} · Mito ${MITOS[escolhaMito].nome}`;
+}
 function novoJogo() {
   eventos = []; modo = "inicio"; selAtk.clear(); selBlk = null; mapaBlk = {}; ocupado = false;
-  const seed = new URLSearchParams(location.search).get("seed");
-  jogo = AcervoMotorV2.criarJogo("mira", { oponente: "valentina",
+  $("#overlay").classList.remove("open");
+  if (params.get("autostart") === "1" && !novoJogo._auto) { novoJogo._auto = true; iniciarPartida(); return; }
+  pintarEscolha(); $("#select-screen").classList.add("open");
+}
+function iniciarPartida() {
+  $("#select-screen").classList.remove("open");
+  const seed = params.get("seed");
+  const opp = HIST[params.get("oponente")] && params.get("oponente") !== escolhaHist
+    ? params.get("oponente") : undefined;
+  jogo = AcervoMotorV2.criarJogo(escolhaHist, { oponente: opp, mito: escolhaMito,
     seed: seed != null ? +seed : undefined,
     aoEvento: (t, d) => eventos.push({ t, d }), aoMudar: () => {} });
   render(); overlayInicio();
@@ -49,12 +90,13 @@ function novoJogo() {
 function overlayInicio() {
   const ov = $("#overlay"), box = $("#overlay-box");
   const mao = jogo.estado.jogadores.voce.mao.map(c => c.nome).join(" · ");
-  box.innerHTML = `<h1>§ ACERVO v2</h1><h2>Mira Talha × Valentina Maré-Alta</h2>
-   <p>Historiadora fora de campo, no Gabinete. Vitória por <b>nocaute</b>:
+  const eu=HIST[jogo.estado.jogadores.voce.historiador], ela=HIST[jogo.estado.jogadores.ia.historiador];
+  box.innerHTML = `<h1>§ ACERVO v2</h1><h2>${eu.nome} × ${ela.nome}</h2>
+   <p>Historiador fora de campo, no Gabinete. Vitória por <b>nocaute</b>:
    Memória 20. Deck singleton de 40, Fontes canalizam 2/turno estilo Riftbound.
    Habilidade e Tese pagando custo, 1× por turno cada.</p>
    <p><b>Tua mão (${jogo.estado.jogadores.voce.mao.length}):</b> ${mao}</p>
-   <p>${jogo.estado.primeiro === "voce" ? "Você começa." : "A Valentina começa."}</p>
+   <p>${jogo.estado.primeiro === "voce" ? "Você começa." : ela.nome + " começa."} Teu Mito: <b>${jogo.estado.jogadores.voce.mito}</b>.</p>
    <div class="row"><button class="main" id="ov-start">▶ Manter mão e jogar</button>
    <button class="ghost" id="ov-mull">Mulligan (−1 carta)</button></div>`;
   ov.classList.add("open");
@@ -68,8 +110,8 @@ function overlayFim() {
   const G = jogo.estado, ov = $("#overlay");
   $("#inspector").classList.remove("open");
   $("#overlay-box").innerHTML = `<h1>${G.fim.vencedor === "voce" ? "🏆 NOCAUTE!" : "💀 Nocaute"}</h1>
-   <p>${G.fim.vencedor === "voce" ? "A Memória da Valentina zerou. A história ficou de pé do teu lado."
-     : "Tua Memória zerou. A Valentina reescreveu o recorte."}</p>
+   <p>${G.fim.vencedor === "voce" ? `A Memória de ${HIST[G.jogadores.ia.historiador].nome} zerou. A história ficou de pé do teu lado.`
+     : `Tua Memória zerou. ${HIST[G.jogadores.ia.historiador].nome} reescreveu o recorte.`}</p>
    <div class="row"><button class="main" id="ov-again">↺ Jogar de novo</button></div>`;
   ov.classList.add("open");
   $("#ov-again").onclick = () => { ov.classList.remove("open"); novoJogo(); };
@@ -142,7 +184,7 @@ function abrirTransformacao(p) {
   const total = info.custo.energia + (info.custo.evidQualquer || 0) +
     Object.values(info.custo.evid || {}).reduce((a, b) => a + b, 0);
   $("#transform-reqs").innerHTML =
-    `<li><span class="${pode ? "ok" : "no"}">${pode ? "✓" : "✕"}</span> <b>Requisito:</b> ${REQ_TEXTO[req.tipo] || req.tipo}</li>
+    `<li><span class="${pode ? "ok" : "no"}">${pode ? "✓" : "✕"}</span> <b>Requisito:</b> ${req.texto || REQ_TEXTO[req.tipo] || req.tipo}</li>
      <li><span class="${fontesLivres >= total ? "ok" : "no"}">${fontesLivres >= total ? "✓" : "✕"}</span>
      <b>Fontes:</b> ${fontesLivres} livres de ${total} necessárias (virar = Energia, reciclar = Evidência ◆).</li>
      <li><span class="ok">✓</span> Transformação 1×/turno, na tua fase principal. Dano e virado se mantêm.</li>`;
@@ -198,6 +240,15 @@ function pares() {
 }
 function render() {
   const G = jogo.estado, me = G.jogadores.voce, foe = G.jogadores.ia;
+  const eu = HIST[me.historiador], ela = HIST[foe.historiador];
+  $("#foe-avatar").src = `img/retratos/${slug(ela.nome)}.jpg`; $("#foe-avatar").alt = ela.nome;
+  $("#foe-name").textContent = ela.nome;
+  $("#foe-sub").textContent = `${ela.epiteto} · ${ela.tempos.join(" + ")} · fora de campo`;
+  $("#zone-foe").dataset.empty = `campo de ${ela.nome} vazio`;
+  $("#legend-art").src = `img/historiadores/${slug(eu.nome)}.jpg`; $("#legend-art").alt = eu.nome;
+  $("#legend-name").textContent = eu.nome;
+  $("#legend-sub").textContent = `${eu.epiteto} · Mito: ${me.mito}`;
+  $("#legend-tempos").innerHTML = chipsTempos(eu.tempos);
   $("#life-foe span").textContent = foe.vida;
   $("#life-me span").textContent = me.vida;
   $("#opp-hand-n").textContent = foe.mao.length + " na mão";
@@ -224,9 +275,10 @@ function render() {
   $("#fontes-label").textContent =
     `Fontes ${me.fontes.filter(f => !f.virada).length}/${me.fontes.length} prontas · virar = Energia · reciclar = Evidência ◆ · deck ${me.fontesDeck.length}`;
   const hab = $("#btn-hab"), tese = $("#btn-tese");
-  hab.innerHTML = `✦ Escavação<span class="once">HABILIDADE · 1×/TURNO</span><span class="cost">1 Energia</span>`;
-  tese.innerHTML = `🔴 Primeira Inscrição<span class="once">TESE · 1×/TURNO</span><span class="cost">3 + ◆◆</span>`;
-  hab.title = HIST.mira.habilidade; tese.title = HIST.mira.tese;
+  const nomePoder = t => t.split(" — ")[0];
+  hab.innerHTML = `<img src="img/icones/${slug(eu.nome)}-habilidade.jpg" alt="">✦ ${nomePoder(eu.habilidade)}<span class="once">HABILIDADE · 1×/TURNO</span><span class="cost">1 Energia</span>`;
+  tese.innerHTML = `<img src="img/icones/${slug(eu.nome)}-tese.jpg" alt="">🔴 ${nomePoder(eu.tese)}<span class="once">TESE · 1×/TURNO</span><span class="cost">3 + ◆◆</span>`;
+  hab.title = eu.habilidade; tese.title = eu.tese;
   hab.disabled = ocupado || modo === "inicio" || !jogo.podeAtivar(me, "habilidade");
   tese.disabled = ocupado || modo === "inicio" || !jogo.podeAtivar(me, "tese");
   $("#piles").innerHTML =
@@ -254,16 +306,16 @@ function pintarCombate() {
   if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>NOCAUTE!</b>" : "💀 Nocaute.";
   else if (modo === "inicio") prompt.textContent = "Mão inicial de 7 cartas.";
   else if (modo === "atacar") prompt.innerHTML = selAtk.size
-    ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da Valentina. Clique de novo pra tirar, ou confirme.`
+    ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da oponente. Clique de novo pra tirar, ou confirme.`
     : "Clique nas tuas criaturas prontas (contorno dourado) pra declarar <b>atacantes</b>.";
   else if (modo === "bloquear") prompt.innerHTML = selBlk
     ? "🛡 Agora clique no <b>atacante</b> que ela vai bloquear."
-    : "🛡 A Valentina atacou! Clique numa criatura tua, depois no atacante. Sem bloqueio, o dano vai <b>direto na tua Memória</b>.";
-  else if (G.fase === "bloqueadores") prompt.innerHTML = "⚔ Atacantes declarados. Valentina escolhe os <b>bloqueadores</b>…";
+    : `🛡 ${HIST[jogo.estado.jogadores.ia.historiador].nome} atacou! Clique numa criatura tua, depois no atacante. Sem bloqueio, o dano vai <b>direto na tua Memória</b>.`;
+  else if (G.fase === "bloqueadores") prompt.innerHTML = "⚔ Atacantes declarados. Oponente escolhe os <b>bloqueadores</b>…";
   else if (G.fase === "resposta") prompt.innerHTML = G.prioridade === "voce"
     ? "Janela de <b>resposta</b>: Intervenção, habilidade ou Tese — ou passe pra resolver o dano."
-    : "Valentina responde…";
-  else if (G.atual === "ia") prompt.textContent = "Turno da Valentina…";
+    : `${HIST[G.jogadores.ia.historiador].nome} responde…`;
+  else if (G.atual === "ia") prompt.textContent = `Turno de ${HIST[G.jogadores.ia.historiador].nome}…`;
   else prompt.innerHTML = `Teu turno ${G.turno} · fase <b>${G.fase === "principal" ? "principal" : "principal 2"}</b>. Cartas com contorno dourado dá pra jogar.`;
   const ps = pares(), num = new Map();
   ps.forEach(([a, b], i) => { num.set(a, i + 1); num.set(b, i + 1); });
@@ -354,7 +406,7 @@ function botaoPrincipal() {
       else { eventos = []; jogo.encerrarTurno(); await turnoIA(); }
     }; return;
   }
-  b.textContent = "TURNO DA VALENTINA…"; b.disabled = true;
+  b.textContent = `TURNO DE ${HIST[G.jogadores.ia.historiador].nome.toUpperCase()}…`; b.disabled = true;
 }
 function atacantesLegais() {
   return jogo.estado.jogadores.voce.campo.filter(p => jogo.podeAtacar(p)).map(p => p.uid);
@@ -510,6 +562,7 @@ async function continuarIA() {
 }
 $("#btn-hab").onclick = () => { if (!ocupado) { eventos = []; jogo.ativarHabilidade("voce"); render(); } };
 $("#btn-tese").onclick = () => { if (!ocupado) { eventos = []; jogo.ativarTese("voce"); render(); } };
+$("#btn-start-match").onclick = iniciarPartida;
 $("#btn-restart").onclick = () => { $("#overlay").classList.remove("open"); novoJogo(); };
 addEventListener("resize", () => requestAnimationFrame(desenharSetas));
 document.addEventListener("keydown", e => {

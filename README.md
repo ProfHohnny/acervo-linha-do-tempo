@@ -182,16 +182,16 @@ Tese custa 3 Energia + 1◆ de cada Tempo, **cada uma 1× por turno**.
 
 | Historiador | Tempos | Habilidade (1 Energia) | Tese (3 + ◆◆) |
 |---|---|---|---|
-| **Mira Talha**, a Cronista da Pedra | ✋ + 🏛 | **Escavação** — olhe o topo do grimório; se for Personagem, ponha na mão e descarte outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo, virado. |
+| **Mira Talha**, a Cronista da Pedra | ✋ + 🏛 | **Escavação** — olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo. |
 | **Bento Fagulha**, o Guardião da Fogueira | ✋ + 🛡 | **Fogueira Acesa** — remova 3 de dano de um Personagem teu e 1 de cada outro. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |
-| **Cora Ventania**, a Cartógrafa das Origens | ✋ + 🧭 | **Rota Antiga** — Personagem teu ganha Elevado até o fim do turno. | **Terra à Vista** — busque um Personagem no grimório, ponha na mão; ele custa 2 a menos neste turno. |
+| **Cora Ventania**, a Cartógrafa das Origens | ✋ + 🧭 | **Rota Antiga** — desvire um Personagem teu com Poder 3 ou menos. | **Terra à Vista** — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão. |
 | **Ravi Cinzas**, o Arqueólogo do Amanhã | ✋ + ⚙ | **Camada por Camada** — descarte 1 carta: compre 2. | **Extinção Reversa** — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada. |
 | **Helena Muralha**, a Arquiteta dos Reinos | 🏛 + 🛡 | **Fundação** — tua próxima Relíquia ou Instituição neste turno custa 2 a menos. | **Cidade Eterna** — remova todo o dano dos teus Personagens. |
 | **Tomás Horizonte**, o Navegador de Bibliotecas | 🏛 + 🧭 | **Catálogo** — olhe as 2 cartas do topo do grimório e devolva na ordem que quiser. | **A Biblioteca Perdida** — compre 3 cartas e descarte 1. |
-| **Zara Coluna**, a Voz das Ruínas | 🏛 + ⚙ | **Discurso** — Personagem teu ganha +2/+0 até o fim do turno. Passiva: teus atacantes têm +1/+0. | **Monumento Vivo** — compre 2, desvire teus atacantes: há uma fase de combate adicional. |
+| **Zara Coluna**, a Voz das Ruínas | 🏛 + ⚙ | **Discurso** — Personagem teu ganha +1/+0 até o fim do turno. | **Monumento Vivo** — desvire teus atacantes: há uma fase de combate adicional. |
 | **Inês Travessia**, a Cronista das Caravelas | 🛡 + 🧭 | **Diário de Bordo** — teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos. | **Novo Mundo** — canalize 2 Fontes extras, desviradas, e compre 1 carta. |
-| **Caio Vitral**, o Restaurador de Catedrais | 🛡 + ⚙ | **Restauração** — remova 4 de dano de um Personagem teu. Passiva: outros Personagens teus têm +0/+1. | **Luz Refeita** — compre 1, remova todo o dano dos teus Personagens e desvire um Personagem teu. |
-| **Valentina Maré-Alta**, a Senhora das Marés Longas | 🧭 + ⚙ | **Maré Longa** — descarte 1 carta: desvire 2 Fontes tuas. | **Um Século em um Dia** — compre 2 cartas e canalize 2 Fontes extras, desviradas. |
+| **Caio Vitral**, o Restaurador de Catedrais | 🛡 + ⚙ | **Restauração** — remova 5 de dano de um Personagem teu. | **Luz Refeita** — compre 1, remova todo o dano dos teus Personagens e desvire um Personagem teu. |
+| **Valentina Maré-Alta**, a Senhora das Marés Longas | 🧭 + ⚙ | **Maré Longa** — desvire 2 Fontes tuas. | **Um Século em um Dia** — compre 3 cartas e canalize 2 Fontes extras, desviradas. |
 
 ## Desenvolvimento
 

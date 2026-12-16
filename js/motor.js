@@ -32,7 +32,7 @@ const TEMPOS = {
    Tese padrão: 3 Energia + 1◆ de cada Tempo, 1x por turno. */
 const HISTORIADORES = {
   mira:      { nome:"Mira Talha", epiteto:"a Cronista da Pedra", tempos:["Pré-História","Antiguidade"],
-    habilidade:"Escavação — 1 Energia: olhe o topo do grimório; se for Personagem, ponha na mão e descarte outra carta.",
+    habilidade:"Escavação — 1 Energia: olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta.",
     tese:"Primeira Inscrição — devolva um Personagem do teu Arquivo pro campo, virado.",
     resumo:"Corpos grandes, cura e segunda chance." },
   bento:     { nome:"Bento Fagulha", epiteto:"o Guardião da Fogueira", tempos:["Pré-História","Idade Média"],
@@ -40,8 +40,8 @@ const HISTORIADORES = {
     tese:"A Noite Longa — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte.",
     resumo:"O deck que não morre: Resistência alta e cura." },
   cora:      { nome:"Cora Ventania", epiteto:"a Cartógrafa das Origens", tempos:["Pré-História","Idade Moderna"],
-    habilidade:"Rota Antiga — 1 Energia: Personagem teu ganha Elevado até o fim do turno.",
-    tese:"Terra à Vista — busque um Personagem no grimório, ponha na mão; ele custa 2 a menos neste turno.",
+    habilidade:"Rota Antiga — 1 Energia: desvire um Personagem teu com Poder 3 ou menos.",
+    tese:"Terra à Vista — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão.",
     resumo:"Mobilidade e evasão." },
   ravi:      { nome:"Ravi Cinzas", epiteto:"o Arqueólogo do Amanhã", tempos:["Pré-História","Idade Contemporânea"],
     habilidade:"Camada por Camada — 1 Energia, descarte 1 carta: compre 2.",
@@ -56,24 +56,24 @@ const HISTORIADORES = {
     tese:"A Biblioteca Perdida — compre 3 cartas e descarte 1.",
     resumo:"Controle de mão e seleção." },
   zara:      { nome:"Zara Coluna", epiteto:"a Voz das Ruínas", tempos:["Antiguidade","Idade Contemporânea"],
-    habilidade:"Discurso — 1 Energia: Personagem teu ganha +2/+0 até o fim do turno. Passiva: teus atacantes têm +1/+0.",
-    tese:"Monumento Vivo — compre 2, desvire teus atacantes: há uma fase de combate adicional.",
+    habilidade:"Discurso — 1 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
+    tese:"Monumento Vivo — desvire teus atacantes: há uma fase de combate adicional.",
     resumo:"Agressão com plateia." },
   ines:      { nome:"Inês Travessia", epiteto:"a Cronista das Caravelas", tempos:["Idade Média","Idade Moderna"],
     habilidade:"Diário de Bordo — 1 Energia: teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos.",
     tese:"Novo Mundo — canalize 2 Fontes extras, desviradas, e compre 1 carta.",
     resumo:"Aceleração e truques baratos." },
   caio:      { nome:"Caio Vitral", epiteto:"o Restaurador de Catedrais", tempos:["Idade Média","Idade Contemporânea"],
-    habilidade:"Restauração — 1 Energia: remova 4 de dano de um Personagem teu. Passiva: outros Personagens teus têm +0/+1.",
+    habilidade:"Restauração — 1 Energia: remova 5 de dano de um Personagem teu.",
     tese:"Luz Refeita — compre 1, remova todo o dano dos teus Personagens e desvire um Personagem teu.",
     resumo:"Manutenção: ninguém fica machucado." },
   valentina: { nome:"Valentina Maré-Alta", epiteto:"a Senhora das Marés Longas", tempos:["Idade Moderna","Idade Contemporânea"],
-    habilidade:"Maré Longa — 1 Energia, descarte 1 carta: desvire 2 Fontes tuas.",
-    tese:"Um Século em um Dia — compre 2 cartas e canalize 2 Fontes extras, desviradas.",
+    habilidade:"Maré Longa — 1 Energia: desvire 2 Fontes tuas.",
+    tese:"Um Século em um Dia — compre 3 cartas e canalize 2 Fontes extras, desviradas.",
     resumo:"Recurso, compra e fôlego." }
 };
 const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
-const DESCARTA_HAB = { ravi: 1, valentina: 1 };
+const DESCARTA_HAB = { ravi: 1 };
 
 let CARTAS = [], POR_NOME = {};
 function definirCartas(cartas) {
@@ -83,7 +83,15 @@ function definirCartas(cartas) {
 definirCartas(global.ACERVO_CARTAS_V2 || []);
 const carta = nome => POR_NOME[nome];
 const FACES = () => new Set(CARTAS.map(c => c.transforma_em).filter(Boolean));
-const LINHAS_MITO = ["Alexandre, Príncipe da Macedônia", "Operária da Fábrica", "Joana, a Camponesa"];
+const LINHAS_MITO = ["Caçadora de Lagoa Santa", "Alexandre, Príncipe da Macedônia",
+  "Joana, a Camponesa", "Leonardo, o Inventor", "Operária da Fábrica"];
+const MITOS = {
+  luzia:{nome:"Luzia, Mãe das Origens",figura:"Caçadora de Lagoa Santa",tempo:"Pré-História",requisito:"Sacrifique outro Personagem; depois controle uma Instituição."},
+  alexandre:{nome:"Alexandre Magno, Lenda dos Dois Mundos",figura:"Alexandre, Príncipe da Macedônia",tempo:"Antiguidade",requisito:"Controle 3 Personagens; depois cause dano de combate ao jogador."},
+  joana:{nome:"Santa Joana, Voz das Chamas",figura:"Joana, a Camponesa",tempo:"Idade Média",requisito:"Controle uma Instituição; depois sacrifique uma Instituição."},
+  leonardo:{nome:"Leonardo, Mente Universal",figura:"Leonardo, o Inventor",tempo:"Idade Moderna",requisito:"Controle uma Relíquia; depois 3 permanentes não-Personagem."},
+  "voz-das-ruas":{nome:"Voz das Ruas, Mito Urbano",figura:"Operária da Fábrica",tempo:"Idade Contemporânea",requisito:"Controle 3 Trabalhadores; depois 3 Personagens no Arquivo."}
+};
 
 /* ---------- custos ---------- */
 function parseCusto(txt, tempoCarta) {
@@ -111,16 +119,17 @@ function custoCarta(jogador, cd) {
     c.energia += 2; c.evidQualquer += 1;
   }
   let desconto = 0;
-  const campo = jogador.campo.map(p => p.nome);
-  if ((cd.tipo_v2 === "Relíquia" || cd.tipo_v2 === "Instituição")) {
-    if (campo.includes("Construtor de Göbekli Tepe") || campo.includes("Ferreiro da Vila")) desconto += 1;
-    if (jogador.descontoReliquia) desconto += jogador.descontoReliquia;
+  for (const perm of jogador.campo) {
+    const e = carta(perm.nome).efeito;
+    if (e && e.quando === "estatico" && e.acao === "desconto" &&
+        e.tipos.includes(cd.tipo_v2) &&
+        !(e.primeiroPorTurno && jogador.imprensaUsada))
+      desconto += e.quantidade || 1;
   }
-  if (cd.tipo_v2 === "Intervenção" || cd.tipo_v2 === "Episódio") {
-    if (campo.includes("Gutenberg")) desconto += 1;
-    if (campo.includes("Imprensa") && !jogador.imprensaUsada) desconto += 1;
-    if (jogador.descontoDocumento) desconto += jogador.descontoDocumento;
-  }
+  if ((cd.tipo_v2 === "Relíquia" || cd.tipo_v2 === "Instituição") && jogador.descontoReliquia)
+    desconto += jogador.descontoReliquia;
+  if ((cd.tipo_v2 === "Intervenção" || cd.tipo_v2 === "Episódio") && jogador.descontoDocumento)
+    desconto += jogador.descontoDocumento;
   if (jogador.descontoProximaCriatura && cd.tipo_v2 === "Personagem")
     desconto += jogador.descontoProximaCriatura;
   c.energia = Math.max(0, c.energia - desconto);
@@ -170,7 +179,7 @@ function pagar(G, jogador, custo, motivo) {
 }
 
 /* ---------- deck ---------- */
-function montarDeck(chaveHist) {
+function montarDeck(chaveHist, mitoEscolhido) {
   const hist = HISTORIADORES[chaveHist];
   const faces = FACES();
   const pool = CARTAS.filter(c => !faces.has(c.nome));
@@ -179,13 +188,37 @@ function montarDeck(chaveHist) {
   /* 1 Mito transformável por deck: prefere linha de um Tempo do historiador */
   const mitos = LINHAS_MITO.map(carta).filter(Boolean)
     .sort((a, b) => (proprio(b) ? 1 : 0) - (proprio(a) ? 1 : 0));
-  const mito = mitos[0];
-  const resto = pool.filter(c => !LINHAS_MITO.includes(c.nome))
-    .sort((a, b) => {
+  const pedido = MITOS[mitoEscolhido] ? MITOS[mitoEscolhido].figura : mitoEscolhido;
+  /* sem escolha explícita, alterna entre os 2 Tempos do historiador pra
+     rodar os 5 Mitos (escolha da UI sempre vence) */
+  const idxHist = Object.keys(HISTORIADORES).indexOf(chaveHist);
+  const tempoPadrao = hist.tempos[idxHist % 2];
+  const mito = mitos.find(c => c.nome === pedido && proprio(c)) ||
+    mitos.find(c => c.tempo === tempoPadrao) || mitos.find(proprio) || mitos[0];
+  /* seleção por curva e tipo: próprio > neutra > anacronismo, sem encher
+     o deck só das mais baratas nem de documentos mortos */
+  const custoEfetivo = c => valor(c) + (proprio(c) || c.tempo === "Neutra" ? 0 : 3);
+  const alvoCurva = { 2: 6, 3: 9, 4: 9, 5: 7, 6: 5, 7: 4 };
+  const escolhidas = [], contagem = {}, tipos = {};
+  const candidatas = pool.filter(c => !LINHAS_MITO.includes(c.nome));
+  while (escolhidas.length < 39 && candidatas.length) {
+    candidatas.sort((a, b) => {
       const grupo = c => proprio(c) ? 0 : c.tempo === "Neutra" ? 1 : 2;
-      return grupo(a) - grupo(b) || valor(a) - valor(b);
+      const falta = c => (alvoCurva[Math.min(7, custoEfetivo(c))] || 0) -
+        (contagem[Math.min(7, custoEfetivo(c))] || 0);
+      const tetoTipo = c => (["Intervenção","Episódio"].includes(c.tipo_v2) && (tipos.doc || 0) >= 12) ||
+        (["Relíquia","Instituição"].includes(c.tipo_v2) && (tipos.perm || 0) >= 6) ? 1 : 0;
+      return grupo(a) - grupo(b) || tetoTipo(a) - tetoTipo(b) ||
+        falta(b) - falta(a) || custoEfetivo(a) - custoEfetivo(b);
     });
-  const deck = [mito, ...resto].filter(Boolean).slice(0, 40).map(c => c.nome);
+    const c = candidatas.shift();
+    escolhidas.push(c);
+    const faixa = Math.min(7, custoEfetivo(c));
+    contagem[faixa] = (contagem[faixa] || 0) + 1;
+    if (["Intervenção","Episódio"].includes(c.tipo_v2)) tipos.doc = (tipos.doc || 0) + 1;
+    if (["Relíquia","Instituição"].includes(c.tipo_v2)) tipos.perm = (tipos.perm || 0) + 1;
+  }
+  const deck = [mito, ...escolhidas].filter(Boolean).slice(0, 40).map(c => c.nome);
   const fontes = [];
   for (let i = 0; i < 6; i++) fontes.push(hist.tempos[0], hist.tempos[1]);
   return { deck, fontes, mito: mito && mito.nome,
@@ -195,12 +228,12 @@ function montarDeck(chaveHist) {
 
 /* ---------- estado ---------- */
 let UID = 1;
-function novoJogador(id, chaveHist, rng) {
-  const { deck, fontes } = montarDeck(chaveHist);
+function novoJogador(id, chaveHist, rng, mito) {
+  const montado = montarDeck(chaveHist, mito); const { deck, fontes } = montado;
   const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   return {
-    id, historiador: chaveHist, vida: 20,
+    id, historiador: chaveHist, mito: montado.mito, vida: 20,
     mao: [], deck: embaralhar(deck.map(nome => ({ uid: UID++, nome }))),
     arquivo: [], campo: [],
     fontes: [], fontesDeck: embaralhar(fontes.map(tempo => ({ uid: UID++, tempo, virada: false }))),
@@ -215,25 +248,40 @@ function mudou(G) { if (G.hooks.aoMudar) G.hooks.aoMudar(G); }
 const oponente = (G, j) => G.jogadores[j.id === "voce" ? "ia" : "voce"];
 const nomeJogador = j => HISTORIADORES[j.historiador].nome;
 
-function keywordsDe(perm) {
-  const base = (carta(perm.nome).keywords || "").split(",").map(s => s.trim()).filter(Boolean);
-  return [...base, ...perm.keywordsTemp];
+function keywordsBase(perm) {
+  return (carta(perm.nome).keywords || "").split(",").map(s => s.trim()).filter(Boolean);
 }
-const temKw = (perm, kw) => keywordsDe(perm).some(k => k.startsWith(kw));
+function keywordsDe(perm, G) {
+  const kws = [...keywordsBase(perm), ...perm.keywordsTemp];
+  if (G) {
+    const dono = G.jogadores[perm.dono];
+    for (const outro of dono.campo) {
+      const e = carta(outro.nome).efeito;
+      const concede = e && ((e.quando === "estatico" && e.acao === "concede-keyword") ||
+        (e.estatico && e.estatico.acao === "concede-keyword"));
+      if (!concede) continue;
+      const g = e.quando === "estatico" ? e : e.estatico;
+      if (g.escopo === "outros" && outro === perm) continue;
+      if (g.exigeKeyword && !keywordsBase(perm).some(k => k.startsWith(g.exigeKeyword))) continue;
+      if (!kws.includes(g.keyword)) kws.push(g.keyword);
+    }
+  }
+  return kws;
+}
+const temKw = (perm, kw, G) => keywordsDe(perm, G).some(k => k.startsWith(kw));
 function bonusEstatico(G, perm) {
   let p = 0, r = 0;
   const dono = G.jogadores[perm.dono];
   for (const outro of dono.campo) {
-    if (outro === perm) continue;
-    if (outro.nome === "Domadora de Lobos") r += 1;
-    if (outro.nome === "Matriarca do Clã" && carta(perm.nome).tempo === "Pré-História") r += 1;
-    if (["Alexandre, o Conquistador", "Líder Sindical", "Joana, a Guerreira de Orléans"].includes(outro.nome)) r += 1;
-    if (outro.nome === "Totem do Clã" && carta(perm.nome).tempo === "Pré-História") r += 1;
-    if (outro.nome === "Vitral da Catedral" && carta(perm.nome).tempo === "Idade Média") r += 1;
+    const e = carta(outro.nome).efeito;
+    if (!e || e.quando !== "estatico") continue;
+    if (e.acao === "lord") {
+      if (e.escopo === "outros" && outro === perm) continue;
+      if (e.tempo && carta(perm.nome).tempo !== e.tempo) continue;
+      p += e.poder || 0; r += e.resistencia || 0;
+    }
+    if (e.acao === "assalto-atacantes" && perm.atacando) p += e.quantidade || 1;
   }
-  if (dono.historiador === "caio") r += 1;
-  if (dono.historiador === "zara" && perm.atacando) p += 1;
-  if (dono.campo.some(x => x.nome === "Coluna Quebrada")) p += perm.atacando ? 1 : 0;
   return { p, r };
 }
 function poderDe(G, perm) {
@@ -288,7 +336,7 @@ function curar(G, perm, qtd) {
 function destruir(G, perm, motivo) {
   const dono = G.jogadores[perm.dono];
   if (dono.indestrutivelAte >= G.turno && motivo === "dano") { perm.dano = resistenciaDe(G, perm) - 1; return false; }
-  if (temKw(perm, "Perene") && motivo === "dano") { perm.dano = resistenciaDe(G, perm) - 1; return false; }
+  if (temKw(perm, "Perene", G) && motivo === "dano") { perm.dano = resistenciaDe(G, perm) - 1; return false; }
   dono.campo.splice(dono.campo.indexOf(perm), 1);
   dono.arquivo.push({ uid: perm.uid, nome: perm.nomeBase || perm.nome });
   evento(G, "destruida", { alvo: perm.uid, nome: perm.nome, dono: perm.dono, motivo });
@@ -304,10 +352,10 @@ function checarMortes(G) {
 function causarDanoCriatura(G, perm, qtd, fontePerm) {
   if (qtd <= 0) return 0;
   let dano = qtd;
-  if (temKw(perm, "Baluarte")) dano = Math.max(0, dano - 1);
+  if (temKw(perm, "Baluarte", G)) dano = Math.max(0, dano - 1);
   perm.dano += dano;
-  if (fontePerm && temKw(fontePerm, "Letal") && dano > 0) perm.letal = true;
-  if (fontePerm && temKw(fontePerm, "Sustento") && dano > 0) {
+  if (fontePerm && temKw(fontePerm, "Letal", G) && dano > 0) perm.letal = true;
+  if (fontePerm && temKw(fontePerm, "Sustento", G) && dano > 0) {
     const dono = G.jogadores[fontePerm.dono];
     dono.vida += dano;
     evento(G, "cura-jogador", { jogador: dono.id, quantidade: dano, vida: dono.vida });
@@ -319,7 +367,7 @@ function causarDanoCriatura(G, perm, qtd, fontePerm) {
 function causarDanoJogador(G, jogador, qtd, fontePerm) {
   if (qtd <= 0) return;
   jogador.vida -= qtd;
-  if (fontePerm && temKw(fontePerm, "Sustento")) {
+  if (fontePerm && temKw(fontePerm, "Sustento", G)) {
     const dono = G.jogadores[fontePerm.dono]; dono.vida += qtd;
   }
   evento(G, "dano-jogador", { jogador: jogador.id, quantidade: qtd,
@@ -340,19 +388,34 @@ function entrarEmCampo(G, jogador, nome, opts) {
   opts = opts || {};
   const perm = { uid: opts.uid || UID++, nome, nomeBase: opts.nomeBase || nome,
     dono: jogador.id, virada: !!opts.virada, dano: opts.dano || 0,
-    feito: false, letal: false, entrouTurno: G.turno, atacando: false,
+    letal: false, entrouTurno: G.turno, atacando: false,
     bloqueando: null, tempP: 0, tempR: 0, keywordsTemp: [], naoDesvira: false,
-    transformacoes: 0 };
+    transformacoes: 0, transformouTurno: -1, danoCombateJogadorTurno: -1 };
+  /* regra da lenda: 1 cópia lendária com o mesmo nome por jogador */
+  if (carta(nome).supertipo === "Lendário" &&
+      jogador.campo.some(p => p.nome === nome)) {
+    jogador.arquivo.push({ uid: perm.uid, nome: perm.nomeBase });
+    evento(G, "lenda-duplicada", { jogador: jogador.id, nome });
+    log(G, `${nome} já está em campo: a cópia vai pro Arquivo (regra da lenda).`);
+    return perm;
+  }
   jogador.campo.push(perm);
   evento(G, "entrar", { jogador: jogador.id, alvo: perm.uid, nome });
   if (ehCriatura(perm)) efeitoEntrada(G, jogador, perm, opts.alvoUid);
   checarMortes(G);
   return perm;
 }
+function alvoLegal(G, jogador, perm, donoEsperado) {
+  if (!perm) return false;
+  if (donoEsperado && perm.dono !== donoEsperado) return false;
+  /* Intocável: oponente não pode mirar */
+  if (perm.dono !== jogador.id && temKw(perm, "Intocável", G)) return false;
+  return true;
+}
 function alvoAuto(G, jogador, filtro) {
   const opp = oponente(G, jogador);
   const candidatos = [...criaturas(opp), ...criaturas(jogador)]
-    .filter(p => !filtro || filtro(p));
+    .filter(p => alvoLegal(G, jogador, p) && (!filtro || filtro(p)));
   return candidatos.sort((a, b) => poderDe(G, b) - poderDe(G, a))[0] || null;
 }
 function acharPerm(G, uid) {
@@ -362,102 +425,129 @@ function acharPerm(G, uid) {
   }
   return null;
 }
-function efeitoEntrada(G, jogador, perm, alvoUid) {
+function pressagio(G, jogador, n) {
+  /* decisão automática documentada: carta morta (custa mais que Fontes+2)
+     vai pro fundo; as demais ficam no topo, mais barata primeiro */
+  const topo = [];
+  for (let i = 0; i < n && jogador.deck.length; i++) topo.push(jogador.deck.pop());
+  evento(G, "pressagio", { jogador: jogador.id, cartas: topo.map(c => c.nome) });
+  const valor = c => custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo));
+  const limite = jogador.fontes.length + 2;
+  const fundo = topo.filter(c => valor(c) > limite);
+  const ficam = topo.filter(c => valor(c) <= limite).sort((a, b) => valor(b) - valor(a));
+  jogador.deck.unshift(...fundo);
+  jogador.deck.push(...ficam);
+}
+/* Interpretador único: TODO efeito de carta vem de carta.efeito (dado).
+   Ação desconhecida é erro de dado e aparece no QA, nunca silêncio. */
+function executarEfeito(G, jogador, cd, efeito, ctx) {
+  ctx = ctx || {};
   const opp = oponente(G, jogador);
-  const alvo = alvoUid ? acharPerm(G, alvoUid) : null;
-  const txt = carta(perm.nome).texto_v2 || "";
-  const ev = modo => evento(G, "habilidade-carta", { jogador: jogador.id,
-    nome: perm.nome, modo: modo || "entrada", texto: txt });
-  switch (perm.nome) {
-    case "Pintora de Altamira": case "Cartógrafa": ev(); break; /* Presságio: UI pode mostrar topo */
-    case "Xamã das Cavernas": case "Curandeira do Mosteiro": case "Médico de Campanha": {
-      ev(); const t = alvo && alvo.dono === jogador.id ? alvo :
-        criaturas(jogador).filter(p => p.dano > 0).sort((a, b) => b.dano - a.dano)[0];
-      if (t) curar(G, t, 2); break; }
-    case "Escriba do Nilo": case "Monge Copista":
-      ev(); comprar(G, jogador, 1); descartarPior(G, jogador); break;
-    case "Hipátia de Alexandria": case "Galileu Galilei":
-      ev(); comprar(G, jogador, 1); break;
-    case "Cleópatra": case "Rainha Regente": case "Fotógrafa de Guerra":
-      ev(); evento(G, "revelar-mao", { jogador: opp.id,
-        cartas: opp.mao.map(c => c.nome) }); break;
-    case "Grumete": { ev();
-      const t = criaturas(jogador).find(p => p.virada && p !== perm);
+  const alvo = ctx.alvoUid ? acharPerm(G, ctx.alvoUid) : null;
+  const fonte = ctx.fonte || null;
+  const q = efeito.quantidade || 1;
+  const alvoOponente = () => alvoLegal(G, jogador, alvo, opp.id) ? alvo :
+    alvoAuto(G, jogador, p => p.dono === opp.id);
+  const alvoProprio = () => alvoLegal(G, jogador, alvo, jogador.id) ? alvo :
+    criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
+  switch (efeito.acao) {
+    case "pressagio": pressagio(G, jogador, q); break;
+    case "curar": { const t = alvoProprio(); if (t) curar(G, t, q); break; }
+    case "curar-todos": for (const p of criaturas(jogador)) curar(G, p, 99); break;
+    case "loot": comprar(G, jogador, efeito.comprar || 1);
+      for (let i = 0; i < (efeito.descartar || 0); i++) descartarPior(G, jogador); break;
+    case "comprar": comprar(G, jogador, q); break;
+    case "revelar-mao": case "revelar-comprar": case "revelar-descartar":
+    case "revelar-pressagio": {
+      evento(G, "revelar-mao", { jogador: opp.id, cartas: opp.mao.map(c => c.nome) });
+      if (efeito.acao === "revelar-comprar") comprar(G, jogador, q);
+      if (efeito.acao === "revelar-descartar") descartarPior(G, opp);
+      if (efeito.acao === "revelar-pressagio") pressagio(G, jogador, q);
+      break; }
+    case "desvirar-outro": {
+      const t = criaturas(jogador).find(p => p.virada && p !== fonte);
       if (t) { t.virada = false; evento(G, "desvirar", { alvo: t.uid, nome: t.nome }); } break; }
-    case "Rainha Nzinga": { ev();
-      const t = alvo && alvo.dono === opp.id ? alvo : alvoAuto(G, jogador, p => p.dono === opp.id);
+    case "virar-congelar-oponente": {
+      const t = alvoOponente();
       if (t) { t.virada = true; t.naoDesvira = true;
         evento(G, "virar-criatura", { alvo: t.uid, nome: t.nome }); } break; }
-    case "Pirata do Caribe": case "Arqueiro de Muralha": { ev();
-      const t = alvo && alvo.dono === opp.id ? alvo : alvoAuto(G, jogador, p => p.dono === opp.id);
-      if (t) causarDanoCriatura(G, t, 1, perm); break; }
-    case "Marie Curie": { ev();
-      const t = alvo && alvo.dono === opp.id ? alvo : alvoAuto(G, jogador, p => p.dono === opp.id);
-      if (t) causarDanoCriatura(G, t, 1, perm);
-      const meu = criaturas(jogador).filter(p => p !== perm)
-        .sort((a, b) => resistenciaDe(G, b) - resistenciaDe(G, a))[0];
-      if (meu) causarDanoCriatura(G, meu, 1, perm); break; }
-    case "Leonardo, o Inventor": { ev();
+    case "virar-todos-oponente":
+      for (const p of criaturas(opp)) { p.virada = true; p.naoDesvira = true;
+        evento(G, "virar-criatura", { alvo: p.uid, nome: p.nome }); } break;
+    case "dano-oponente": { const t = alvoOponente();
+      if (t) causarDanoCriatura(G, t, q, fonte); break; }
+    case "dano-oponente-e-si": { const t = alvoOponente();
+      if (t) causarDanoCriatura(G, t, q, fonte);
+      if (fonte) causarDanoCriatura(G, fonte, q, null); break; }
+    case "dano-qualquer": {
+      const t = alvoLegal(G, jogador, alvo, opp.id) ? alvo :
+        alvoAuto(G, jogador, p => p.dono === opp.id &&
+          resistenciaDe(G, p) - p.dano <= q);
+      if (t) causarDanoCriatura(G, t, q, fonte);
+      else causarDanoJogador(G, opp, q, fonte);
+      break; }
+    case "dano-todos-oponente":
+      for (const p of [...criaturas(opp)]) causarDanoCriatura(G, p, q, fonte); break;
+    case "buscar-reliquia": {
       const idx = jogador.deck.findIndex(c => carta(c.nome).tipo_v2 === "Relíquia");
-      if (idx >= 0) jogador.mao.push(jogador.deck.splice(idx, 1)[0]); break; }
-    default: if (txt) ev("passiva");
-  }
-}
-function efeitoDocumento(G, jogador, cd, alvoUid) {
-  const opp = oponente(G, jogador);
-  const alvo = alvoUid ? acharPerm(G, alvoUid) : null;
-  evento(G, "habilidade-carta", { jogador: jogador.id, nome: cd.nome,
-    modo: cd.tipo_v2 === "Intervenção" ? "intervencao" : "episodio", texto: cd.texto_v2 });
-  switch (cd.nome) {
-    case "Fogueira Antiga": {
-      const t = alvo && alvo.dono === jogador.id ? alvo :
-        criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
-      if (t) curar(G, t, 3); break; }
-    case "Pedra Lascada": case "Bula Papal": case "Canhão de Bordo": {
-      const dano = cd.nome === "Pedra Lascada" ? 2 : 3;
-      const t = alvo || alvoAuto(G, jogador, p => p.dono === opp.id);
-      if (t && t.dono === opp.id) causarDanoCriatura(G, t, dano, null);
-      else causarDanoJogador(G, opp, dano, null);
-      break; }
-    case "Tábua de Argila": comprar(G, jogador, 1); descartarPior(G, jogador); break;
-    case "Manuscrito Perdido": case "Crônica do Reino": comprar(G, jogador, 2); break;
-    case "Jornal da Manhã": comprar(G, jogador, 2); descartarPior(G, jogador); break;
-    case "Escavação": {
+      if (idx >= 0) { const c = jogador.deck.splice(idx, 1)[0];
+        jogador.mao.push(c);
+        evento(G, "buscar", { jogador: jogador.id, nome: c.nome }); } break; }
+    case "devolver-arquivo-mao": {
+      const tipos = efeito.tipos || [efeito.tipo];
       const idx = jogador.arquivo.map((c, i) => [c, i])
-        .filter(([c]) => carta(c.nome) && carta(c.nome).tipo_v2 === "Personagem").pop();
+        .filter(([c]) => carta(c.nome) && tipos.includes(carta(c.nome).tipo_v2)).pop();
       if (idx) jogador.mao.push(jogador.arquivo.splice(idx[1], 1)[0]);
       break; }
-    case "Fotografia Antiga": {
-      const idx = jogador.arquivo.map((c, i) => [c, i])
-        .filter(([c]) => carta(c.nome) &&
-          ["Intervenção", "Episódio"].includes(carta(c.nome).tipo_v2)).pop();
-      if (idx) jogador.mao.push(jogador.arquivo.splice(idx[1], 1)[0]);
-      break; }
-    case "Fonte Falsa": { /* sem Marco na v2: devolve permanente pra mão */
-      const t = alvo && alvo.dono === opp.id ? alvo :
-        [...opp.campo].sort((a, b) => custoTotal(parseCusto(carta(b.nome).custo_v2, carta(b.nome).tempo)) -
-          custoTotal(parseCusto(carta(a.nome).custo_v2, carta(a.nome).tempo)))[0];
+    case "devolver-permanente-mao": {
+      const t = alvoLegal(G, jogador, alvo, opp.id) ? alvo :
+        [...opp.campo].filter(p => alvoLegal(G, jogador, p))
+          .sort((a, b) => custoTotal(parseCusto(carta(b.nome).custo_v2, carta(b.nome).tempo)) -
+            custoTotal(parseCusto(carta(a.nome).custo_v2, carta(a.nome).tempo)))[0];
       if (t) { opp.campo.splice(opp.campo.indexOf(t), 1);
         opp.mao.push({ uid: t.uid, nome: t.nomeBase || t.nome });
         evento(G, "devolver-mao", { alvo: t.uid, nome: t.nome, dono: opp.id }); }
       break; }
-    case "Revisionismo": { /* sem Marco: exila carta do Arquivo e compra */
-      if (opp.arquivo.length) opp.arquivo.pop();
-      comprar(G, jogador, 1); break; }
-    case "Rota de Fuga": {
-      const t = alvo && alvo.dono === jogador.id ? alvo :
+    case "devolver-proprio-mao": {
+      const t = alvoLegal(G, jogador, alvo, jogador.id) ? alvo :
         criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
       if (t) { jogador.campo.splice(jogador.campo.indexOf(t), 1);
         jogador.mao.push({ uid: t.uid, nome: t.nomeBase || t.nome });
         evento(G, "devolver-mao", { alvo: t.uid, nome: t.nome, dono: jogador.id }); }
       break; }
-    case "Greve Geral":
-      for (const p of criaturas(opp)) { p.virada = true; p.naoDesvira = true;
-        evento(G, "virar-criatura", { alvo: p.uid, nome: p.nome }); }
-      break;
-    default: break;
+    case "exilar-arquivo-comprar": {
+      const c = opp.arquivo.pop();
+      if (c) evento(G, "exilar", { jogador: opp.id, nome: c.nome });
+      comprar(G, jogador, q); break; }
+    case "reanimar-arquivo": {
+      let feitos = 0;
+      for (let i = jogador.arquivo.length - 1; i >= 0 && feitos < q; i--) {
+        const c = jogador.arquivo[i];
+        if (carta(c.nome) && carta(c.nome).tipo_v2 === "Personagem") {
+          jogador.arquivo.splice(i, 1);
+          entrarEmCampo(G, jogador, c.nome, { uid: c.uid });
+          feitos++;
+        }
+      } break; }
+    case "buff-time":
+      for (const p of criaturas(jogador)) { p.tempP += efeito.poder || 0;
+        p.tempR += efeito.resistencia || 0; } break;
+    default:
+      throw new Error("efeito não implementado: " + cd.nome + " / " + efeito.acao);
   }
   checarMortes(G);
+}
+function efeitoEntrada(G, jogador, perm, alvoUid) {
+  const cd = carta(perm.nome), e = cd.efeito;
+  if (!e) return;
+  evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+    modo: e.quando === "entrada" ? "entrada" : "passiva", texto: cd.texto_v2 });
+  if (e.quando === "entrada") executarEfeito(G, jogador, cd, e, { fonte: perm, alvoUid });
+}
+function efeitoDocumento(G, jogador, cd, alvoUid) {
+  evento(G, "habilidade-carta", { jogador: jogador.id, nome: cd.nome,
+    modo: cd.tipo_v2 === "Intervenção" ? "intervencao" : "episodio", texto: cd.texto_v2 });
+  if (cd.efeito) executarEfeito(G, jogador, cd, cd.efeito, { alvoUid });
 }
 
 /* ---------- criação / fluxo ---------- */
@@ -477,8 +567,8 @@ function criarJogo(minhaChave, hooks) {
     hooks, rng, turno: 0, fase: "mulligan", atual: null, primeiro: null,
     prioridade: null, atacantes: [], bloqueios: {}, combateExtra: false,
     log: [], fim: null,
-    jogadores: { voce: novoJogador("voce", minhaChave, rng),
-                 ia: novoJogador("ia", outra, rng) }
+    jogadores: { voce: novoJogador("voce", minhaChave, rng, hooks.mito),
+                 ia: novoJogador("ia", outra, rng, hooks.mitoOponente) }
   };
   for (const j of Object.values(G.jogadores)) comprar(G, j, 7);
   G.primeiro = rng() < 0.5 ? "voce" : "ia";
@@ -503,7 +593,8 @@ function criarJogo(minhaChave, hooks) {
     G.fase = "principal"; G.atacantes = []; G.bloqueios = {}; G.prioridade = null;
     evento(G, "turno", { jogador: j.id, turno: G.turno });
     log(G, `— Turno ${G.turno}: ${nomeJogador(j)} (vida ${j.vida}) —`);
-    canalizar(G, j, 2);
+    /* compensação: quem começa canaliza só 1 Fonte no 1º turno e não compra */
+    canalizar(G, j, G.turno === 1 ? 1 : 2);
     if (!(G.turno === 1)) comprar(G, j, 1);
     mudou(G);
   }
@@ -519,11 +610,11 @@ function criarJogo(minhaChave, hooks) {
   }
 
   const jogo = {
-    estado: G, HISTORIADORES, TEMPOS,
+    estado: G, HISTORIADORES, TEMPOS, MITOS,
     cartaDe: nome => carta(nome),
     poderDe: perm => poderDe(G, perm),
     resistenciaDe: perm => resistenciaDe(G, perm),
-    keywordsDe, custoDe: (jogador, nome) => custoCarta(jogador, carta(nome)),
+    keywordsDe: perm => keywordsDe(perm, G), custoDe: (jogador, nome) => custoCarta(jogador, carta(nome)),
     podePagar: (jogador, custo) => podePagar(jogador, custo),
 
     manterMao() {
@@ -567,8 +658,10 @@ function criarJogo(minhaChave, hooks) {
         jogador.descontoReliquia = 0;
       if (jogador.descontoDocumento && ["Intervenção", "Episódio"].includes(cd.tipo_v2))
         jogador.descontoDocumento = 0;
-      if (jogador.campo.some(p => p.nome === "Imprensa") &&
-          ["Intervenção", "Episódio"].includes(cd.tipo_v2)) jogador.imprensaUsada = true;
+      if (["Intervenção", "Episódio"].includes(cd.tipo_v2) &&
+          jogador.campo.some(p => { const e = carta(p.nome).efeito;
+            return e && e.acao === "desconto" && e.primeiroPorTurno; }))
+        jogador.imprensaUsada = true;
       evento(G, "jogar", { jogador: jogador.id, nome: cd.nome, tipo: cd.tipo_v2,
         tempo: cd.tempo, anacronismo });
       log(G, `${nomeJogador(jogador)} joga ${cd.nome}${anacronismo ? " (Anacronismo!)" : ""}.`);
@@ -578,9 +671,22 @@ function criarJogo(minhaChave, hooks) {
         efeitoDocumento(G, jogador, cd, alvoUid);
         jogador.arquivo.push(inst);
       }
-      const ada = jogador.campo.find(p => p.nome === "Ada Lovelace");
-      if (ada && ["Intervenção", "Episódio"].includes(cd.tipo_v2) && !jogador.adaUsada) {
-        jogador.adaUsada = true; comprar(G, jogador, 1);
+      for (const perm of [...jogador.campo]) {
+        const e = carta(perm.nome).efeito;
+        if (!e) continue;
+        if (e.quando === "gatilho-documento" &&
+            ["Intervenção", "Episódio"].includes(cd.tipo_v2) &&
+            !(e.umaVezPorTurno && jogador.adaUsada)) {
+          if (e.umaVezPorTurno) jogador.adaUsada = true;
+          evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+            modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+          executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm });
+        }
+        if (e.quando === "gatilho-reliquia" && cd.tipo_v2 === "Relíquia") {
+          evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+            modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+          executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm, alvoUid });
+        }
       }
       mudou(G); return true;
     },
@@ -614,9 +720,7 @@ function criarJogo(minhaChave, hooks) {
         case "mira": {
           const topo = jogador.deck[jogador.deck.length - 1];
           evento(G, "olhar-topo", { jogador: jogador.id, nome: topo && topo.nome });
-          if (topo && carta(topo.nome).tipo_v2 === "Personagem") {
-            jogador.mao.push(jogador.deck.pop()); descartarPior(G, jogador);
-          } else if (topo) jogador.deck.unshift(jogador.deck.pop());
+          if (topo) { jogador.mao.push(jogador.deck.pop()); descartarPior(G, jogador); }
           break; }
         case "bento": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
@@ -625,10 +729,12 @@ function criarJogo(minhaChave, hooks) {
           for (const p of criaturas(jogador)) if (p !== t) curar(G, p, 1);
           break; }
         case "cora": {
-          const t = alvo && alvo.dono === jogador.id ? alvo :
-            criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
-          if (t) { t.keywordsTemp.push("Elevado");
-            evento(G, "ganha-keyword", { alvo: t.uid, nome: t.nome, keyword: "Elevado" }); }
+          const elegivel = p => poderDe(G, p) <= 3;
+          const t = alvo && alvo.dono === jogador.id && elegivel(alvo) ? alvo :
+            criaturas(jogador).filter(p => p.virada && elegivel(p))
+              .sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
+          if (t) { t.virada = false;
+            evento(G, "desvirar", { alvo: t.uid, nome: t.nome }); }
           break; }
         case "ravi": comprar(G, jogador, 2); break;
         case "helena": jogador.descontoReliquia = 2; break;
@@ -639,14 +745,14 @@ function criarJogo(minhaChave, hooks) {
         case "zara": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
             criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
-          if (t) { t.tempP += 2;
-            evento(G, "buff", { alvo: t.uid, nome: t.nome, poder: 2, resistencia: 0 }); }
+          if (t) { t.tempP += 1;
+            evento(G, "buff", { alvo: t.uid, nome: t.nome, poder: 1, resistencia: 0 }); }
           break; }
         case "ines": jogador.descontoDocumento = 2; break;
         case "caio": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
             criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
-          if (t) curar(G, t, 4);
+          if (t) curar(G, t, 5);
           break; }
         case "valentina": {
           let n = 0;
@@ -664,35 +770,35 @@ function criarJogo(minhaChave, hooks) {
       const hist = HISTORIADORES[jogador.historiador];
       evento(G, "tese", { jogador: jogador.id, historiador: hist.nome, texto: hist.tese });
       log(G, `🔴 TESE de ${hist.nome}: ${hist.tese.split("—")[0].trim()}`);
-      const reanimar = max => {
+      const reanimar = (max, virada = true) => {
         let feitos = 0;
         for (let i = jogador.arquivo.length - 1; i >= 0 && feitos < max; i--) {
           const c = jogador.arquivo[i];
           if (carta(c.nome) && carta(c.nome).tipo_v2 === "Personagem") {
             jogador.arquivo.splice(i, 1);
-            entrarEmCampo(G, jogador, c.nome, { uid: c.uid, virada: true,
+            entrarEmCampo(G, jogador, c.nome, { uid: c.uid, virada,
               dano: max > 1 ? 1 : 0 });
             feitos++;
           }
         }
       };
       switch (jogador.historiador) {
-        case "mira": reanimar(1); break;
+        case "mira": reanimar(1, false); break;
         case "bento":
           jogador.indestrutivelAte = G.turno;
           comprar(G, jogador, 1); canalizar(G, jogador, 1); break;
         case "cora": {
           const idx = jogador.deck.map((c, i) => [c, i])
-            .filter(([c]) => carta(c.nome).tipo_v2 === "Personagem")
+            .filter(([c]) => carta(c.nome).tipo_v2 === "Personagem" &&
+              custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo)) <= 4)
             .sort((a, b) => custoTotal(parseCusto(carta(b[0].nome).custo_v2, carta(b[0].nome).tempo)) -
                             custoTotal(parseCusto(carta(a[0].nome).custo_v2, carta(a[0].nome).tempo)))[0];
           if (idx) jogador.mao.push(jogador.deck.splice(idx[1], 1)[0]);
-          jogador.descontoProximaCriatura = 2; break; }
+          break; }
         case "ravi": reanimar(2); break;
         case "helena": for (const p of criaturas(jogador)) curar(G, p, 99); break;
         case "tomas": comprar(G, jogador, 3); descartarPior(G, jogador); break;
         case "zara":
-          comprar(G, jogador, 2);
           for (const p of criaturas(jogador)) if (p.atacando) p.virada = false;
           G.combateExtra = true; break;
         case "ines": canalizar(G, jogador, 2); comprar(G, jogador, 1); break;
@@ -704,70 +810,106 @@ function criarJogo(minhaChave, hooks) {
           if (t && t.dono === jogador.id) { t.virada = false;
             evento(G, "desvirar", { alvo: t.uid, nome: t.nome }); }
           break; }
-        case "valentina": comprar(G, jogador, 2); canalizar(G, jogador, 2); break;
+        case "valentina": comprar(G, jogador, 3); canalizar(G, jogador, 2); break;
       }
       checarMortes(G); mudou(G); return true;
     },
 
-    /* Transformação (Mito): custo + requisito. Padrão: marcador de Feito.
-       Dados podem trazer carta.transformacao = { custo:"2+◆◆",
-       requisito:{tipo:"sacrificio"|"instituicao"|"arquivo-criaturas"|"feito",
-       quantidade:n} } — frente de cartas/mitos pode sobrescrever. */
+    /* Transformação (Mito): custo + requisito temático da carta
+       (carta.transformacao), 1x por turno por carta, nunca no turno em
+       que entrou, só na fase principal. Sacrifício é custo adicional. */
     infoTransformacao(perm) {
       const cd = carta(perm.nome);
-      if (!cd.transforma_em) return null;
-      const t = cd.transformacao || {};
-      const custoTxt = t.custo ||
-        (cd.texto_v2.match(/([\d+◆]+),/) || [])[1] || "1+◆";
+      if (!cd.transforma_em || !cd.transformacao) return null;
       return { para: cd.transforma_em,
-        custo: parseCusto(custoTxt, cd.tempo),
-        requisito: t.requisito || { tipo: "feito", quantidade: 1 } };
+        custo: parseCusto(cd.transformacao.custo, cd.tempo),
+        custoTexto: cd.transformacao.custo,
+        requisito: cd.transformacao.requisito };
+    },
+    requisitoAtendido(jogador, perm) {
+      const info = jogo.infoTransformacao(perm);
+      if (!info) return false;
+      const req = info.requisito, q = req.quantidade || 1;
+      switch (req.tipo) {
+        case "sacrificar_personagem":
+          return criaturas(jogador).filter(p => p !== perm).length >= q;
+        case "sacrificar_instituicao":
+        case "controlar_instituicao":
+          return jogador.campo.filter(p =>
+            carta(p.nome).tipo_v2 === "Instituição").length >= q;
+        case "controlar_reliquia":
+          return jogador.campo.filter(p =>
+            carta(p.nome).tipo_v2 === "Relíquia").length >= q;
+        case "controlar_personagens_min":
+          return criaturas(jogador).length >= q;
+        case "controlar_trabalhadores_min":
+          return criaturas(jogador).filter(p =>
+            (carta(p.nome).subtipos || "").includes("Trabalhador")).length >= q;
+        case "controlar_nao_personagens_min":
+          return jogador.campo.filter(p => !ehCriatura(p)).length >= q;
+        case "arquivo_personagens_min":
+          return jogador.arquivo.filter(c => carta(c.nome) &&
+            carta(c.nome).tipo_v2 === "Personagem").length >= q;
+        case "dano_combate_jogador_neste_turno":
+          return perm.danoCombateJogadorTurno === G.turno;
+        default: return false;
+      }
     },
     podeTransformar(jogador, perm) {
       const info = jogo.infoTransformacao(perm);
       if (!info || G.fim) return false;
       if (!(jogador === atual() && ["principal", "principal2"].includes(G.fase))) return false;
+      if (perm.entrouTurno >= G.turno) return false;
+      if (perm.transformouTurno === G.turno) return false;
       if (!podePagar(jogador, info.custo)) return false;
-      const req = info.requisito;
-      if (req.tipo === "feito") return perm.feito;
-      if (req.tipo === "sacrificio")
-        return criaturas(jogador).filter(p => p !== perm).length >= (req.quantidade || 1);
-      if (req.tipo === "instituicao")
-        return jogador.campo.some(p => carta(p.nome).tipo_v2 === "Instituição");
-      if (req.tipo === "arquivo-criaturas")
-        return jogador.arquivo.filter(c => carta(c.nome) &&
-          carta(c.nome).tipo_v2 === "Personagem").length >= (req.quantidade || 3);
-      return true;
+      return jogo.requisitoAtendido(jogador, perm);
     },
     transformar(uid, jogadorId, sacrificioUid) {
       const jogador = G.jogadores[jogadorId || G.atual];
       const perm = jogador.campo.find(p => p.uid === uid);
       if (!perm || !jogo.podeTransformar(jogador, perm)) return false;
       const info = jogo.infoTransformacao(perm);
-      pagar(G, jogador, info.custo, "transformacao");
-      if (info.requisito.tipo === "feito") perm.feito = false;
-      if (info.requisito.tipo === "sacrificio") {
-        const vitima = sacrificioUid ? acharPerm(G, sacrificioUid) :
-          criaturas(jogador).filter(p => p !== perm)
-            .sort((a, b) => poderDe(G, a) - poderDe(G, b))[0];
-        if (vitima) { evento(G, "sacrificio", { alvo: vitima.uid, nome: vitima.nome });
-          destruir(G, vitima, "sacrificio"); }
+      if (!pagar(G, jogador, info.custo, "transformacao")) return false;
+      const req = info.requisito;
+      if (req.tipo === "sacrificar_personagem" || req.tipo === "sacrificar_instituicao") {
+        const tipo = req.tipo === "sacrificar_personagem" ? "Personagem" : "Instituição";
+        const candidatas = jogador.campo.filter(p => p !== perm &&
+          carta(p.nome).tipo_v2 === tipo);
+        const vitima = candidatas.find(p => p.uid === sacrificioUid) ||
+          candidatas.sort((a, b) =>
+            custoTotal(parseCusto(carta(a.nome).custo_v2, carta(a.nome).tempo)) -
+            custoTotal(parseCusto(carta(b.nome).custo_v2, carta(b.nome).tempo)))[0];
+        if (!vitima) return false;
+        evento(G, "sacrificio", { alvo: vitima.uid, nome: vitima.nome });
+        destruir(G, vitima, "sacrificio");
       }
       const de = perm.nome;
       perm.nome = info.para; perm.transformacoes++;
-      evento(G, "transformar", { jogador: jogador.id, alvo: perm.uid, de, para: perm.nome });
+      perm.transformouTurno = G.turno;
+      evento(G, "transformar", { jogador: jogador.id, alvo: perm.uid, de, para: perm.nome,
+        fullArt: !carta(perm.nome).transforma_em });
       log(G, `§ ${de} se transforma em ${perm.nome}!`);
-      if (perm.nome === "Voz das Ruas, Mito Urbano")
-        for (const p of criaturas(defensor())) causarDanoCriatura(G, p, 1, perm);
-      if (perm.nome === "Santa Joana, Voz das Chamas")
-        for (const p of criaturas(jogador)) curar(G, p, 99);
+      const cd = carta(perm.nome);
+      if (cd.efeito && cd.efeito.quando === "transformacao") {
+        evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+          modo: "transformacao", texto: cd.texto_v2 });
+        executarEfeito(G, jogador, cd, cd.efeito, { fonte: perm });
+      }
+      for (const outro of [...jogador.campo]) {
+        const e = carta(outro.nome).efeito;
+        if (e && e.quando === "gatilho-transformacao") {
+          evento(G, "habilidade-carta", { jogador: jogador.id, nome: outro.nome,
+            modo: "gatilho", texto: carta(outro.nome).texto_v2 });
+          executarEfeito(G, jogador, carta(outro.nome), e, { fonte: outro });
+        }
+      }
       checarMortes(G); mudou(G); return true;
     },
 
     /* ---------- combate ---------- */
     podeAtacar(perm) {
       return ehCriatura(perm) && !perm.virada &&
-        (perm.entrouTurno < G.turno || temKw(perm, "Ímpeto"));
+        (perm.entrouTurno < G.turno || temKw(perm, "Ímpeto", G));
     },
     declararAtacantes(uids) {
       if (G.fase !== "principal" && !(G.fase === "principal2" && G.combateExtra)) return false;
@@ -777,11 +919,22 @@ function criarJogo(minhaChave, hooks) {
         const perm = jogador.campo.find(p => p.uid === uid);
         if (!perm || !jogo.podeAtacar(perm)) continue;
         perm.atacando = true;
-        if (!temKw(perm, "Guarda")) perm.virada = true;
+        if (!temKw(perm, "Guarda", G)) perm.virada = true;
         G.atacantes.push(uid);
         evento(G, "atacar", { jogador: jogador.id, atacante: uid, nome: perm.nome,
           alvo: defensor().id, poder: poderDe(G, perm) });
       }
+      for (const uid of [...G.atacantes]) {
+        const perm = acharPerm(G, uid);
+        if (!perm) continue;
+        const e = carta(perm.nome).efeito;
+        if (e && e.quando === "gatilho-ataque") {
+          evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+            modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+          executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm });
+        }
+      }
+      if (G.fim) { mudou(G); return true; }
       if (!G.atacantes.length) {
         G.fase = G.fase === "principal" ? "principal2" : "principal2";
         G.combateExtra = false;
@@ -797,7 +950,7 @@ function criarJogo(minhaChave, hooks) {
       const atk = acharPerm(G, atacanteUid);
       if (!atk) return [];
       return criaturas(defensor()).filter(p => !p.virada && !p.bloqueando &&
-        (!temKw(atk, "Elevado") || temKw(p, "Elevado") || temKw(p, "Alcance")));
+        (!temKw(atk, "Elevado", G) || temKw(p, "Elevado", G) || temKw(p, "Alcance", G)));
     },
     declararBloqueadores(mapa) {
       if (G.fase !== "bloqueadores") return false;
@@ -811,7 +964,7 @@ function criarJogo(minhaChave, hooks) {
           return p && !usados.has(uid) &&
             jogo.bloqueadoresLegais(+atkUid).some(x => x.uid === uid);
         });
-        if (temKw(atk, "Cerco") && legais.length === 1) continue;
+        if (temKw(atk, "Cerco", G) && legais.length === 1) continue;
         G.bloqueios[atkUid] = legais;
         for (const uid of legais) {
           usados.add(uid);
@@ -873,7 +1026,7 @@ function criarJogo(minhaChave, hooks) {
       for (const atkUid of G.atacantes) {
         const atk = acharPerm(G, atkUid);
         if (!atk) continue;
-        const temIniciativa = temKw(atk, "Iniciativa");
+        const temIniciativa = temKw(atk, "Iniciativa", G);
         if (iniciativa !== temIniciativa) continue;
         let poder = poderDe(G, atk);
         const blks = (G.bloqueios[atkUid] || []).map(uid => acharPerm(G, uid)).filter(Boolean);
@@ -886,7 +1039,7 @@ function criarJogo(minhaChave, hooks) {
             const qtd = Math.min(poder, Math.max(letal, 1));
             danos.push([blk, qtd, atk]); poder -= qtd;
           }
-          if (poder > 0 && temKw(atk, "Avanço")) danos.push([null, poder, atk]);
+          if (poder > 0 && temKw(atk, "Avanço", G)) danos.push([null, poder, atk]);
         }
       }
       for (const [atkUid, blkUids] of Object.entries(G.bloqueios)) {
@@ -895,13 +1048,14 @@ function criarJogo(minhaChave, hooks) {
         for (const uid of blkUids) {
           const blk = acharPerm(G, uid);
           if (!blk) continue;
-          if (iniciativa !== temKw(blk, "Iniciativa")) continue;
+          if (iniciativa !== temKw(blk, "Iniciativa", G)) continue;
           danos.push([atk, poderDe(G, blk), blk]);
         }
       }
       for (const [alvo, qtd, fonte] of danos) {
         if (alvo) causarDanoCriatura(G, alvo, qtd, fonte);
-        else causarDanoJogador(G, def, qtd, fonte);
+        else { if (fonte && qtd > 0) fonte.danoCombateJogadorTurno = G.turno;
+          causarDanoJogador(G, def, qtd, fonte); }
         if (G.fim) return;
       }
       checarMortes(G);
@@ -910,9 +1064,9 @@ function criarJogo(minhaChave, hooks) {
     if (!G.fim) passo(false);
     for (const uid of G.atacantes) {
       const p = acharPerm(G, uid);
-      if (p) { p.feito = true; p.atacando = false; }
+      if (p) p.atacando = false;
     }
-    for (const p of criaturas(def)) if (p.bloqueando) { p.feito = true; p.bloqueando = null; }
+    for (const p of criaturas(def)) if (p.bloqueando) p.bloqueando = null;
     G.atacantes = []; G.bloqueios = {};
     if (!G.fim) {
       G.fase = "principal2";
@@ -924,7 +1078,7 @@ function criarJogo(minhaChave, hooks) {
   return jogo;
 }
 
-const api = { criarJogo, HISTORIADORES, TEMPOS, montarDeck, definirCartas,
+const api = { criarJogo, HISTORIADORES, TEMPOS, MITOS, montarDeck, definirCartas,
   parseCusto, LINHAS_MITO };
 global.AcervoMotorV2 = api;
 if (typeof module !== "undefined") module.exports = api;
