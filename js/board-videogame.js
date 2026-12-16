@@ -1,9 +1,10 @@
 /* § ACERVO v2 — board videogame: escolher alvo com seta + banner de turno.
-   Alvo: carta/habilidade/Tese com alvo entra em modo mira — seta curva
-   segue o ponteiro, alvos válidos acendem em ciano, resto escurece,
-   clique no alvo executa com alvoUid no motor, Esc/clique fora cancela.
-   Banner: varredura "SEU TURNO / TURNO DE X" a cada troca e no início
-   mostrando quem começa. Não mexe no motor nem no fluxo de combate. */
+   Alvo: documento/habilidade/Tese mira ANTES de pagar (cancelar não
+   gasta nada); trigger de entrada/ataque/morte joga primeiro e o motor
+   pausa em estado.pendente — a mira abre com a carta já em campo
+   (ela mesma é opção quando o texto permite) e o clique resolve via
+   resolverPendente(uid); Esc/clique fora/botão cancela o efeito.
+   As opções vêm do motor (opcoesAlvo), mesma lista da IA. */
 (function () {
 "use strict";
 const $ = s => document.querySelector(s);
@@ -23,6 +24,8 @@ svg.innerHTML = `<defs><marker id="vg-ah" viewBox="0 0 10 10" refX="8" refY="5"
  <circle id="vg-arrow-dot" r="9" fill="#bffbff" stroke="#46e0ff" stroke-width="3"/>`;
 const bannerAlvo = document.createElement("div");
 bannerAlvo.id = "vg-alvo-banner"; bannerAlvo.setAttribute("role", "status");
+bannerAlvo.style.zIndex = "160"; /* acima do orbe de Memória: botão clicável */
+bannerAlvo.style.pointerEvents = "auto";
 const bannerTurno = document.createElement("div");
 bannerTurno.id = "vg-turno"; bannerTurno.setAttribute("aria-hidden", "true");
 bannerTurno.innerHTML = `<div class="faixa"><img alt=""><span class="quem">
@@ -33,58 +36,95 @@ const dot = svg.querySelector("#vg-arrow-dot");
 svg.style.display = "none";
 
 /* ---------- quem precisa de alvo ---------- */
-const ALVO_CARTA = { /* acao do efeito -> lado do alvo */
-  "virar-congelar-oponente": "ia", "dano-oponente": "ia",
-  "dano-oponente-e-si": "ia", "dano-qualquer": "qualquer",
-  "devolver-permanente-mao": "ia",
-  "curar": "voce", "devolver-proprio-mao": "voce",
-};
-const ALVO_HAB = { bento: "voce", cora: "voce", zara: "voce", caio: "voce" };
-const ALVO_TESE = { caio: "voce" };
 const jogo = () => window.AcervoUIV2 && window.AcervoUIV2.jogo;
-function alvosValidos(lado) {
-  const j = jogo(); if (!j) return [];
-  return j.estado.jogadores[lado].campo.filter(p =>
-    j.cartaDe(p.nome).tipo_v2 === "Personagem" &&
-    !(j.keywordsDe(p) || []).some(k => k.startsWith("Intocável")));
+/* Documento com alvo: mira antes de conjurar. Trigger (entrada,
+   ataque, morte, transformação): NÃO mira antes — a carta entra e o
+   motor pausa em pendente, tratado pelo vigia abaixo. */
+function opcoesDocumento(c) {
+  const j = jogo();
+  if (!j || !c.efeito || c.efeito.quando !== "conjurar") return null;
+  if (!j.especificacaoAlvo(c.efeito)) return null;
+  return j.opcoesAlvo("voce", c.efeito, null);
+}
+function opcoesPoder(histChave, tipo) {
+  const j = jogo(); if (!j) return null;
+  const me = j.estado.jogadores.voce;
+  const proprias = me.campo.filter(p => j.cartaDe(p.nome).tipo_v2 === "Personagem");
+  if (tipo === "habilidade") {
+    if (["bento", "zara", "caio"].includes(histChave))
+      return proprias.map(p => p.uid);
+    if (histChave === "cora")
+      return proprias.filter(p => p.virada && j.poderDe(p) <= 3).map(p => p.uid);
+  }
+  if (tipo === "tese" && histChave === "caio")
+    return proprias.filter(p => p.virada).map(p => p.uid);
+  return null;
 }
 
 /* ---------- modo mira ---------- */
-let mira = null; /* {origemEl, executar(uid), rotulo} */
+let mira = null; /* {origemEl, origemUid, opcoes, executar, onCancel, pendenteId} */
 let ultimoIdxMao = null;
 document.addEventListener("click", e => {
   const hc = e.target.closest("#hand .hcard");
   if (hc) ultimoIdxMao = [...document.querySelectorAll("#hand .hcard")].indexOf(hc);
 }, true);
 
+function elementoOrigem() {
+  if (!mira) return null;
+  if (mira.origemUid != null) {
+    const el = document.querySelector(`.unit[data-uid="${mira.origemUid}"]`);
+    if (el) { mira.origemEl = el; return el; }
+  }
+  return mira.origemEl && mira.origemEl.isConnected ? mira.origemEl : $("#prompt");
+}
 function desenharMira(x, y) {
   if (!mira) return;
-  const r = mira.origemEl.getBoundingClientRect();
+  const origem = elementoOrigem(); if (!origem) return;
+  const r = origem.getBoundingClientRect();
   const x1 = r.left + r.width / 2, y1 = r.top + r.height / 2;
   const mx = (x1 + x) / 2, my = Math.min(y1, y) - 90;
   path.setAttribute("d", `M${x1} ${y1} Q${mx} ${my} ${x} ${y}`);
   dot.setAttribute("cx", x1); dot.setAttribute("cy", y1);
 }
-function iniciarMira(origemEl, lado, rotulo, executar, danoQtd, nomeCarta) {
-  const validos = lado === "qualquer"
-    ? [...alvosValidos("ia"), ...alvosValidos("voce")] : alvosValidos(lado);
-  const memoria = lado === "qualquer" ? $("#life-foe") : null;
-  if ((!validos.length && !memoria) || !origemEl) return false;
-  mira = { origemEl, executar, danoQtd, nomeCarta };
-  document.body.classList.add("vg-alvo");
-  bannerAlvo.textContent = innerWidth < 560
-    ? `◎ ${rotulo}` : `◎ ${rotulo} — clique no alvo · Esc cancela`;
-  const uids = new Set(validos.map(p => p.uid));
+function pintarValidos() {
+  if (!mira) return;
+  const uids = new Set(mira.opcoes.filter(o => typeof o === "number"));
   document.querySelectorAll(".unit[data-uid]").forEach(el =>
     el.classList.toggle("alvo-valido", uids.has(+el.dataset.uid)));
-  if (memoria) memoria.classList.add("alvo-valido-memoria");
-  $("#inspector").classList.remove("open", "preview");
+  const mem = $("#life-foe");
+  if (mem) mem.classList.toggle("alvo-valido-memoria",
+    mira.opcoes.includes("memoria-ia"));
+  const memMe = $("#life-me");
+  if (memMe) memMe.classList.toggle("alvo-valido-memoria",
+    mira.opcoes.includes("memoria-voce"));
+}
+function iniciarMira(origemEl, opcoes, rotulo, executar, danoQtd, nomeCarta, opts) {
+  opts = opts || {};
+  if (!opcoes || !opcoes.length || !origemEl) return false;
+  mira = { origemEl, origemUid: opts.origemUid ?? null, opcoes: [...opcoes],
+    executar, onCancel: opts.onCancel || null, pendenteId: opts.pendenteId ?? null,
+    danoQtd, nomeCarta };
+  document.body.classList.add("vg-alvo");
+  bannerAlvo.innerHTML = "";
+  const txt = document.createElement("span");
+  txt.textContent = innerWidth < 560
+    ? `◎ ${rotulo}` : `◎ ${rotulo} — clique no alvo aceso`;
+  const btn = document.createElement("button");
+  btn.id = "vg-alvo-cancel"; btn.type = "button"; btn.textContent = "✕ Cancelar";
+  btn.style.cssText = "margin-left:12px;min-height:36px;padding:6px 14px;" +
+    "border-radius:999px;border:2px solid #46e0ff;background:#0d2b33;" +
+    "color:#bffbff;font-weight:800;cursor:pointer";
+  bannerAlvo.append(txt, btn);
+  pintarValidos();
+  $("#inspector")?.classList.remove("open", "preview");
   svg.style.display = "";
   const r = origemEl.getBoundingClientRect();
-  desenharMira(r.left + r.width / 2, r.top - 60);
+  desenharMira(r.left + r.width / 2, Math.max(40, r.top - 60));
   return true;
 }
-function encerrarMira() {
+function encerrarMira(cancelar) {
+  if (!mira) return;
+  const onCancel = mira.onCancel;
   mira = null;
   document.body.classList.remove("vg-alvo");
   document.querySelectorAll(".unit.alvo-valido")
@@ -92,10 +132,11 @@ function encerrarMira() {
   document.querySelectorAll(".alvo-valido-memoria")
     .forEach(el => el.classList.remove("alvo-valido-memoria"));
   svg.style.display = "none";
+  if (cancelar && onCancel) onCancel();
 }
 addEventListener("pointermove", e => { if (mira) desenharMira(e.clientX, e.clientY); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && mira) encerrarMira(); });
-document.addEventListener("contextmenu", e => { if (mira) { e.preventDefault(); encerrarMira(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && mira) encerrarMira(true); });
+document.addEventListener("contextmenu", e => { if (mira) { e.preventDefault(); encerrarMira(true); } });
 function animarDanoCarta(origemEl, alvoEl, qtd, nomeCarta, direto) {
   if (!origemEl || !alvoEl || !qtd) return Promise.resolve();
   const de = origemEl.getBoundingClientRect(), para = alvoEl.getBoundingClientRect();
@@ -142,40 +183,74 @@ document.addEventListener("click", async e => {
   const unit = e.target.closest(".unit.alvo-valido");
   const mem = e.target.closest(".alvo-valido-memoria");
   e.preventDefault(); e.stopPropagation();
-  const { executar, origemEl, danoQtd, nomeCarta } = mira;
-  encerrarMira();
-  if (unit || mem) {
-    const alvoEl = unit || mem;
-    await animarDanoCarta(origemEl, alvoEl, danoQtd, nomeCarta, !!mem);
-    executar(mem ? "memoria-ia" : +unit.dataset.uid);
+  if (!unit && !mem) { encerrarMira(true); return; } /* fora/botão: cancela */
+  const { executar, danoQtd, nomeCarta } = mira;
+  const origemEl = elementoOrigem();
+  const alvoUid = mem
+    ? (mem.id === "life-me" ? "memoria-voce" : "memoria-ia")
+    : +unit.dataset.uid;
+  encerrarMira(false);
+  const alvoEl = unit || mem;
+  if (danoQtd) await animarDanoCarta(origemEl, alvoEl, danoQtd, nomeCarta, !!mem);
+  else if (!reduced && alvoEl.animate) {
+    alvoEl.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" },
+      { transform: "scale(1)" }], { duration: 260, easing: "ease-out" });
+    await new Promise(r => setTimeout(r, 170));
   }
+  executar(alvoUid);
 }, true);
 
-/* intercepta Jogar (inspetor), Habilidade e Tese quando têm alvo */
+/* Vigia do alvo pendente: trigger pausado no motor abre a mira com a
+   carta-fonte já em campo; render() recria as unidades, então repinta
+   os válidos e reancora a origem a cada ciclo. */
+setInterval(() => {
+  const j = jogo(); if (!j || !j.estado) return;
+  const pendente = j.estado.pendente;
+  if (!pendente || pendente.jogador !== "voce") {
+    if (mira && mira.pendenteId != null) encerrarMira(false);
+    return;
+  }
+  if (mira && mira.pendenteId === pendente.id) { pintarValidos(); return; }
+  if (mira) return; /* outra mira aberta: espera ela fechar */
+  const origem = (pendente.fonteUid != null &&
+    document.querySelector(`.unit[data-uid="${pendente.fonteUid}"]`)) || $("#prompt");
+  const efeito = j.cartaDe(pendente.nome)?.efeito;
+  iniciarMira(origem, pendente.opcoes, pendente.rotulo,
+    uid => { if (j.resolverPendente(uid)) window.AcervoUIV2.render(); },
+    efeito && efeito.acao.startsWith("dano") ? (efeito.quantidade || 0) : 0,
+    pendente.nome,
+    { origemUid: pendente.fonteUid, pendenteId: pendente.id,
+      onCancel: () => { if (j.resolverPendente(null)) window.AcervoUIV2.render(); } });
+}, 160);
+
+/* intercepta Jogar (documento), Habilidade e Tese quando têm alvo.
+   Personagem/Relíquia com ETB de alvo NÃO é interceptado: joga, entra
+   em campo e o vigia do pendente abre a mira incluindo ela mesma. */
 document.addEventListener("click", e => {
   if (mira) return;
   const j = jogo(); if (!j) return;
   const G = j.estado, me = G.jogadores.voce;
+  if (G.pendente || G.escolhaPendente) return;
   if (e.target.closest("#insp-play") && ultimoIdxMao != null) {
     const inst = me.mao[ultimoIdxMao]; if (!inst) return;
-    const c = j.cartaDe(inst.nome), lado = c.efeito && ALVO_CARTA[c.efeito.acao];
-    if (!lado) return;
+    const c = j.cartaDe(inst.nome), opcoes = opcoesDocumento(c);
+    if (!opcoes || !opcoes.length) return;
     const idx = ultimoIdxMao;
-    if (iniciarMira(e.target.closest("#inspector"), lado,
+    if (iniciarMira(e.target.closest("#inspector"), opcoes,
         `Escolhe o alvo de ${inst.nome}`,
         uid => { if (j.jogarCarta(idx, "voce", uid)) window.AcervoUIV2.render(); },
-        c.efeito && c.efeito.acao.startsWith("dano") ? c.efeito.quantidade : 0, inst.nome)) {
+        c.efeito.acao.startsWith("dano") ? c.efeito.quantidade : 0, inst.nome)) {
       e.preventDefault(); e.stopPropagation();
     }
     return;
   }
   const hab = e.target.closest("#btn-hab"), tese = e.target.closest("#btn-tese");
   const btn = hab || tese; if (!btn || btn.disabled) return;
-  const lado = (hab ? ALVO_HAB : ALVO_TESE)[me.historiador];
-  if (!lado) return;
+  const opcoes = opcoesPoder(me.historiador, hab ? "habilidade" : "tese");
+  if (!opcoes || !opcoes.length) return;
   const hist = window.AcervoMotorV2.HISTORIADORES[me.historiador];
   const nome = (hab ? hist.habilidade : hist.tese).split(" — ")[0];
-  if (iniciarMira(btn, lado, `Escolhe o alvo de ${nome}`,
+  if (iniciarMira(btn, opcoes, `Escolhe o alvo de ${nome}`,
       uid => {
         const ok = hab ? j.ativarHabilidade("voce", uid) : j.ativarTese("voce", uid);
         if (ok) window.AcervoUIV2.render();
@@ -223,12 +298,12 @@ setInterval(() => {
 window.AcervoMiraCarta = (idx, origemEl, executarPadrao) => {
   const j = jogo(); if (!j) return false;
   const inst = j.estado.jogadores.voce.mao[idx]; if (!inst) return false;
-  const c = j.cartaDe(inst.nome), lado = c.efeito && ALVO_CARTA[c.efeito.acao];
-  if (!lado) return false;
-  return iniciarMira(origemEl, lado, `Escolhe o alvo de ${inst.nome}`,
+  const c = j.cartaDe(inst.nome), opcoes = opcoesDocumento(c);
+  if (!opcoes || !opcoes.length) return false;
+  return iniciarMira(origemEl, opcoes, `Escolhe o alvo de ${inst.nome}`,
     uid => executarPadrao(uid),
     c.efeito.acao.startsWith("dano") ? c.efeito.quantidade : 0, inst.nome);
 };
 window.AcervoBoardVG = { iniciarMira, encerrarMira, mostrarBannerTurno, animarDanoCarta,
-  get mirando() { return !!mira; } };
+  get mirando() { return !!mira; }, get pendenteId() { return mira ? mira.pendenteId : null; } };
 })();

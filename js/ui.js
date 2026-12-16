@@ -83,9 +83,13 @@ function iniciarPartida() {
   const opp = HIST[params.get("oponente")] && params.get("oponente") !== escolhaHist
     ? params.get("oponente") : undefined;
   jogo = AcervoMotorV2.criarJogo(escolhaHist, { oponente: opp, mito: escolhaMito,
+    /* humano escolhe alvo de trigger e topo/busca de verdade; a IA
+       continua resolvendo sozinha no motor */
+    alvoPendente: true, escolhaManual: true,
     seed: seed != null ? +seed : undefined,
     aoEvento: (t, d) => { eventos.push({ t, d });
-      if (window.AcervoSom) AcervoSom.evento(t, d); }, aoMudar: () => {} });
+      if (window.AcervoSom) AcervoSom.evento(t, d);
+      if (window.AcervoEfeitos) AcervoEfeitos.evento(t, d); }, aoMudar: () => {} });
   render(); overlayInicio();
 }
 /* ---------- mulligan de Londres: mão grande e nítida ---------- */
@@ -404,6 +408,7 @@ function render() {
   if (modo === "atacar" || modo === "bloquear" ||
       G.fase === "bloqueadores" || G.fase === "resposta") fecharPreview();
   pintarCombate(); botaoPrincipal();
+  if (window.AcervoEscolhasTopo) AcervoEscolhasTopo.sincronizar();
   requestAnimationFrame(desenharSetas);
   if (G.fim && modo !== "dano") overlayFim();
 }
@@ -419,7 +424,11 @@ function pintarCombate() {
       ordem.indexOf(s.dataset.s) < ordem.indexOf(passo) ? "done" : "";
   });
   const prompt = $("#prompt");
-  if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>NOCAUTE!</b>" : "💀 Nocaute.";
+  if (G.escolhaPendente) prompt.innerHTML =
+    `👁 <b>${G.escolhaPendente.titulo}</b>: escolhe no painel pra continuar.`;
+  else if (G.pendente) prompt.innerHTML =
+    `◎ <b>${G.pendente.nome}</b>: clica num alvo aceso em ciano — ou cancela o efeito. <small>${G.pendente.texto || ""}</small>`;
+  else if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>NOCAUTE!</b>" : "💀 Nocaute.";
   else if (modo === "inicio") prompt.textContent = "Mulligan de Londres: mão de 4, escolhe o que vai pro fundo ao manter. Draw de 1 em todo turno.";
   else if (modo === "atacar") prompt.innerHTML = selAtk.size
     ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da oponente. Clique de novo pra tirar, ou confirme.`
@@ -511,6 +520,8 @@ function botaoPrincipal() {
   const b = $("#btn-main"), G = jogo.estado;
   if (G.fim) { b.textContent = "↺ JOGAR DE NOVO"; b.disabled = false; b.onclick = novoJogo; return; }
   if (modo === "inicio") { b.textContent = "ESCOLHE A MÃO INICIAL"; b.disabled = true; return; }
+  if (G.pendente) { b.textContent = "◎ ESCOLHE O ALVO"; b.disabled = true; return; }
+  if (G.escolhaPendente) { b.textContent = "👁 ESCOLHE PRA CONTINUAR"; b.disabled = true; return; }
   if (ocupado) { b.textContent = "RESOLVENDO…"; b.disabled = true; return; }
   b.disabled = false;
   if (modo === "atacar") {
@@ -576,6 +587,10 @@ function cliquePerm(p, side) {
 async function confirmarAtacantes() {
   const uids = [...selAtk]; selAtk.clear(); modo = "jogo"; eventos = []; $("#inspector").classList.remove("open");
   jogo.declararAtacantes(uids); render();
+  /* trigger de ataque com alvo (Mosqueteiro) pausa antes dos bloqueios */
+  while (jogo.estado.pendente || jogo.estado.escolhaPendente ||
+         jogo.estado.continuacoes.length) await sleep(200);
+  render();
   if (jogo.estado.fase !== "bloqueadores") return;
   ocupado = true; render(); await sleep(950);
   AcervoIAV2.declararBloqueios(jogo, "ia"); render(); await sleep(1250);
@@ -594,6 +609,7 @@ async function passarResposta() {
     jogo.passarPrioridade(); render(); await sleep(750);
     await resolverComAnimacao(() => AcervoIAV2.responder(jogo, "ia"));
   }
+  await esperarEscolhas();
   if (!jogo.estado.fim && jogo.estado.atual === "ia") await continuarIA();
   else render();
 }
@@ -611,7 +627,10 @@ function snapshot() {
 async function resolverComAnimacao(acao) {
   const snap = snapshot();
   eventos = []; modo = "dano"; ocupado = true; render();
-  acao();
+  if (window.AcervoEfeitos) AcervoEfeitos.suprimirDanoCombate(true);
+  try { acao(); } finally {
+    if (window.AcervoEfeitos) AcervoEfeitos.suprimirDanoCombate(false);
+  }
   const danos = eventos.filter(e => e.t === "dano" || e.t === "dano-jogador");
   for (const e of danos) {
     const alvo = e.t === "dano" ? e.d.alvo : "vida-" + e.d.jogador;
@@ -669,17 +688,33 @@ function thump() {
     o.start(); o.stop(audioCtx.currentTime + .25);
   } catch (e) { /* sem som, sem drama */ }
 }
+async function esperarEscolhas() {
+  /* trigger teu (alvo/topo) pausado no turno da IA: libera o clique,
+     espera resolver e só então a IA continua */
+  if (!jogo.estado.pendente && !jogo.estado.escolhaPendente) return;
+  ocupado = false; render();
+  while (jogo.estado.pendente || jogo.estado.escolhaPendente ||
+         jogo.estado.continuacoes.length) await sleep(200);
+  render();
+}
 async function turnoIA() {
   if (jogo.estado.fim || jogo.estado.atual !== "ia") { render(); return; }
   ocupado = true; render(); await sleep(850);
   eventos = []; AcervoIAV2.jogarTurno(jogo, "ia"); render(); await sleep(950);
   ocupado = false;
+  if (jogo.estado.pendente || jogo.estado.escolhaPendente) {
+    await esperarEscolhas();
+    if (!jogo.estado.fim && jogo.estado.atual === "ia" &&
+        jogo.estado.fase === "principal") return turnoIA();
+  }
   if (jogo.estado.fase === "bloqueadores") {
     modo = "bloquear"; mapaBlk = {}; selBlk = null; $("#inspector").classList.remove("open"); render(); return;
   }
   await continuarIA();
 }
 async function continuarIA() {
+  if (jogo.estado.fim || jogo.estado.atual !== "ia") { render(); return; }
+  await esperarEscolhas();
   if (jogo.estado.fim || jogo.estado.atual !== "ia") { render(); return; }
   ocupado = true; render(); await sleep(650);
   AcervoIAV2.continuarPosCombate(jogo, "ia"); render(); await sleep(750);

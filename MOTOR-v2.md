@@ -53,8 +53,8 @@ a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`
 - Keywords todas implementadas: Ímpeto, Guarda, Avanço, Letal, Elevado,
   Alcance, Iniciativa, Baluarte (−1 dano de cada fonte), Cerco (0 ou 2+
   bloqueadores), Assalto N, Sustento, Intocável (oponente não mira),
-  Perene (não morre por dano) e Presságio (olha o topo; carta morta vai
-  pro fundo — decisão automática documentada em `pressagio()`).
+  Perene (não morre por dano) e Presságio (olha o topo e escolhe manter
+  ou mandar pro fundo, na ordem que quiser).
 - **Efeito é dado, não código por nome**: cada carta traz `efeito`
   estruturado (`{quando, acao, ...}`) e o motor tem um interpretador
   único (`executarEfeito`); ação desconhecida lança erro e o QA pega.
@@ -68,6 +68,7 @@ a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`
 ```js
 const jogo = AcervoMotorV2.criarJogo("mira", {
   oponente: "valentina", seed: 123,           // seed opcional
+  escolhaManual: true, alvoPendente: true,    // humano escolhe topo/busca/alvo
   aoMudar: () => render(),
   aoEvento: (tipo, dados) => animar(tipo, dados)
 });
@@ -81,6 +82,8 @@ jogo.declararAtacantes([uid, ...]);          // [] pula combate
 jogo.declararBloqueadores({ [atkUid]: [blkUid, ...] });
 jogo.passarPrioridade();                      // resposta: defensor→atacante→dano
 jogo.avancarFase(); jogo.encerrarTurno();
+jogo.resolverEscolha(resposta); // topo/busca/revelar: ver abaixo
+jogo.resolverPendente(alvoUidOuNull); // alvo de trigger/carta
 jogo.acoesLegais("voce");    // {cartasJogaveis, atacantes, habilidade, tese, transformar}
 jogo.podeJogar(jogador, idx); jogo.podeAtivar(jogador, "habilidade"|"tese");
 jogo.podeAtacar(perm); jogo.bloqueadoresLegais(atkUid);
@@ -88,8 +91,20 @@ jogo.poderDe(perm); jogo.resistenciaDe(perm); jogo.keywordsDe(perm);
 jogo.custoDe(jogador, nome); jogo.custoHabilidade(j); jogo.custoTese(j);
 ```
 
+**Escolhas de topo/busca/revelar** (`hooks.escolhaManual`, ligado na UI):
+Presságio, Catálogo do Tomás, Escavação da Mira, buscar no grimório
+(Leonardo, Tese da Cora e ações `buscar*`) e revelar a mão da oponente
+pausam o efeito em `estado.escolhaPendente`
+(`{id, tipo: pressagio|escavacao|buscar|revelar-mao, titulo, instrucao,
+cartas|opcoes, permitirFundo?, mao?}`), bloqueiam as demais ações e só
+continuam (gatilhos seguintes incluídos) após
+`jogo.resolverEscolha({id, topo:[uid...], fundo:[uid...]})` /
+`{id, acao:"topo"|"mao", descartarUid}` / `{id, uid|null}` / `{id}`.
+Buscar embaralha o grimório mesmo se não buscar nada. Sem o hook
+(IA/simulação), a escolha resolve automaticamente na hora.
+
 Estado `jogo.estado`: `{turno, fase, atual, prioridade, atacantes,
-bloqueios, log[], fim, jogadores:{voce, ia}}`. Jogador: `{id, historiador,
+bloqueios, escolhaPendente, pendentes, log[], fim, jogadores:{voce, ia}}`. Jogador: `{id, historiador,
 vida, mao[{uid,nome}], deck, arquivo, campo[perm], fontes[{uid,tempo,
 virada}], fontesDeck, habUsada, teseUsada}`. Permanente: `{uid, nome,
 nomeBase, dono, virada, dano, feito, entrouTurno, atacando, bloqueando}`.
@@ -101,7 +116,10 @@ jogar{anacronismo}, entrar, habilidade-carta, habilidade, tese, transformar,
 sacrificio, atacar{atacante,nome,alvo,poder}, bloquear{bloqueador,nome,
 atacante,atacanteNome}, dano{alvo,quantidade,fonte}, dano-jogador,
 cura, cura-jogador, destruida, devolver-mao, virar-criatura, desvirar,
-buff, ganha-keyword, olhar-topo, revelar-mao, vitoria, log`.
+buff, ganha-keyword, olhar-topo, pressagio, revelar-mao, buscar,
+escolha-pendente, escolha-resolvida, pressagio-resolvido,
+olhar-topo-resolvido, buscar-resolvido, embaralhar-grimorio,
+alvo-pendente, alvo-resolvido, vitoria, log`.
 
 ## IA (`js/ia.js`)
 
@@ -115,7 +133,8 @@ pra não morrer/troca boa, Tese com fôlego de Fontes.
 ## Ressalvas
 
 - Sem pilha completa: resposta é janela única defensor→atacante.
-- Alvo automático quando `alvoUid` não vem (maior Poder inimigo etc.).
+- Na UI humana, alvo/topo/busca nunca resolvem sozinhos: viram escolha
+  pendente clicável. Alvo automático é só da IA/simulação.
 - Balanceamento é ponto de partida: simulação IA×IA 30×30 em 60 partidas,
   mas espelho de heurística não é playtest humano.
 
@@ -127,3 +146,28 @@ e +1◆, splash concentrado num Tempo, Cora com 10 Fontes, Caio com 14,
 Bento com 19 de vida. Identidade: pool singleton atual só tem ~24 cartas
 próprias+neutras por par, então deck de 40 carrega zero anacronismo (pool 22/Tempo + 8 neutras);
 reduzir isso de verdade exige expandir o pool por Tempo.
+
+## Arquétipos por temporalidade (16/12/2026, agente 4/5)
+
+Nem todo deck é Aggro. Cada Tempo tem dois planos, no espírito do Magic,
+e cada historiador mistura os seus dois Tempos com curva, tetos de tipo
+e tags próprios no `montarDeck` (`ARQUETIPOS` no motor — o que fica de
+fora do deck é o que separa os planos):
+
+| Tempo | Arquétipos | Motores no pool |
+|---|---|---|
+| Pré-História | Ramp/Stompy · Aristocrata do sacrifício | Coletora/Ritual canalizam Fonte extra; Tecelã faz ficha; Anciã sacrifica e drena; Xamã/Totem drenam quando algo teu morre |
+| Antiguidade | Control · Tron de monumentos | compra/descarte da mão alheia; Coluna/Aqueduto/Vitral: 3+ monumentos = time maior |
+| Idade Média | Aristocrata de fichas · Control | Curandeira/Menestrel/Mosteiro fazem fichas; Abadessa drena na morte; Bula Papal varre 3 em todos |
+| Idade Moderna | Tempo · Combo/Tron de artefatos | evasivos e truques baratos; Leonardo busca Relíquia, Relojoeira desvira Fonte, descontos de documento/artefato |
+| Idade Contemporânea | Aggro/Burn · Aristocrata da greve | curva baixa, Ímpeto/Elevado, burn direto; Metalúrgica faz ficha Trabalhador, Líder drena na morte, Greve Geral trava a mesa |
+
+Decks: Mira Ramp/Stompy-Control, Bento Aristocrata de fichas, Cora
+Tempo/Ramp, Ravi Aristocrata/Reanimator, Helena Tron-Control, Tomás
+Control/Combo (mais documentos, custo médio alto), Zara Aggro/Burn
+(custo médio mais baixo), Inês Tempo fichas/artefatos, Caio
+Aristocrata/Control greve, Valentina Tempo/Burn/Combo. Fichas usam
+corpo/arte de Personagem pequeno do Tempo e somem ao morrer (não vão
+pro Arquivo). Ações novas do interpretador: `canalizar-extra`,
+`desvirar-fontes`, `ficha`, `sacrificar-drenar`, `drenar`,
+`dano-todos`, estático `tron` e gatilho `gatilho-morte`.

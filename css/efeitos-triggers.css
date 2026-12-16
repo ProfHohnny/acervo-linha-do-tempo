@@ -1,0 +1,82 @@
+/* § ACERVO — fila visual de triggers/efeitos.
+   Tudo pointer-events:none: animação nunca bloqueia clique, mira ou drag. */
+#fx-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;
+  font-family:Georgia,'Times New Roman',serif}
+#fx-stack{position:fixed;left:12px;top:76px;z-index:89;pointer-events:none;
+  display:flex;flex-direction:column;gap:7px;width:min(330px,calc(100vw - 24px))}
+.fx-chip{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px;
+  padding:7px 10px 8px 7px;border-radius:12px;color:#fff7dc;
+  background:linear-gradient(135deg,rgba(13,24,26,.94),rgba(43,30,12,.92));
+  border:1.5px solid color-mix(in srgb,var(--fx-cor,#e8c877) 78%,white);
+  box-shadow:0 12px 30px rgba(0,0,0,.62),inset 0 0 18px color-mix(in srgb,var(--fx-cor,#e8c877) 18%,transparent);
+  transform-origin:left center;overflow:hidden;position:relative}
+.fx-chip::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;
+  background:var(--fx-cor,#e8c877);transform-origin:left;animation:fx-progress var(--fx-dur,900ms) linear forwards}
+@keyframes fx-progress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.fx-chip img{width:38px;height:53px;object-fit:cover;border-radius:5px;
+  border:1px solid rgba(255,255,255,.55);box-shadow:0 4px 10px #000}
+.fx-chip .fx-ico{width:38px;height:53px;display:grid;place-items:center;font-size:27px;
+  border-radius:5px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35)}
+.fx-chip b{display:block;font-size:13px;letter-spacing:.055em;text-transform:uppercase;
+  color:var(--fx-cor,#ffe9b0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fx-chip small{display:block;font-size:12.5px;line-height:1.25;color:#f2e7c9;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fx-chip .fx-count{font-size:20px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000}
+.fx-chip.ia{border-style:dashed}
+.fx-queue-more{align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:12px;
+  font-weight:bold;color:#ffe9b0;background:rgba(8,16,18,.88);border:1px solid #e8c87788}
+.fx-clone{position:fixed;z-index:88;pointer-events:none;border-radius:9px;object-fit:cover;
+  box-shadow:0 24px 48px rgba(0,0,0,.78),0 0 0 2px color-mix(in srgb,var(--fx-cor,#e8c877) 70%,white);
+  will-change:transform,opacity,filter}
+.fx-ring{position:fixed;z-index:87;pointer-events:none;border-radius:50%;
+  border:4px solid var(--fx-cor,#e8c877);
+  box-shadow:0 0 22px var(--fx-cor,#e8c877),inset 0 0 18px var(--fx-cor,#e8c877);
+  will-change:transform,opacity}
+.fx-shield{position:fixed;z-index:87;pointer-events:none;border-radius:48% 48% 52% 52%/58% 58% 42% 42%;
+  border:3px solid #7ee7ff;background:radial-gradient(circle at 50% 35%,rgba(126,231,255,.34),rgba(30,130,180,.08) 62%,transparent 72%);
+  box-shadow:0 0 28px rgba(87,211,255,.8),inset 0 0 24px rgba(87,211,255,.55);
+  will-change:transform,opacity}
+.fx-label{position:fixed;z-index:91;pointer-events:none;transform:translate(-50%,-50%);
+  padding:4px 11px;border-radius:999px;white-space:nowrap;font-weight:bold;letter-spacing:.035em;
+  font-size:clamp(15px,2.2vw,24px);color:#fff;background:rgba(5,10,11,.78);
+  border:2px solid var(--fx-cor,#e8c877);text-shadow:0 2px 7px #000;
+  box-shadow:0 10px 26px rgba(0,0,0,.55);will-change:transform,opacity}
+.fx-particle{position:fixed;z-index:90;pointer-events:none;width:7px;height:7px;border-radius:50%;
+  background:var(--fx-cor,#ffe9b0);box-shadow:0 0 10px var(--fx-cor,#ffe9b0);
+  will-change:transform,opacity}
+.fx-beam{position:fixed;z-index:87;pointer-events:none;height:5px;border-radius:999px;
+  transform-origin:left center;background:linear-gradient(90deg,transparent,var(--fx-cor,#ff6b5e),#fff);
+  box-shadow:0 0 14px var(--fx-cor,#ff6b5e);will-change:transform,opacity}
+.fx-orb{position:fixed;z-index:90;pointer-events:none;width:18px;height:18px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0 18%,var(--fx-cor,#ff6b5e) 42%,transparent 72%);
+  filter:drop-shadow(0 0 12px var(--fx-cor,#ff6b5e));will-change:transform,opacity}
+.fx-major{position:fixed;left:50%;top:46%;z-index:92;pointer-events:none;
+  transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;text-align:center;
+  will-change:transform,opacity}
+.fx-major img{width:min(210px,38vw);aspect-ratio:5/7;object-fit:cover;border-radius:14px;
+  border:3px solid var(--fx-cor,#e8c877);box-shadow:0 30px 70px rgba(0,0,0,.82),0 0 44px var(--fx-cor,#e8c877)}
+.fx-major .fx-major-title{padding:7px 18px;border-radius:999px;font-size:clamp(18px,3.4vw,34px);
+  font-weight:bold;letter-spacing:.06em;color:#fff7dc;background:rgba(8,14,15,.88);
+  border:2px solid var(--fx-cor,#e8c877);text-shadow:0 3px 10px #000;max-width:92vw}
+.fx-major small{max-width:min(620px,92vw);padding:5px 12px;border-radius:10px;
+  background:rgba(8,14,15,.82);color:#f2e7c9;font-size:14px;line-height:1.35}
+.fx-reveal{position:fixed;left:50%;top:44%;z-index:92;pointer-events:none;
+  transform:translate(-50%,-50%);display:flex;gap:12px;align-items:flex-end;
+  will-change:transform,opacity}
+.fx-reveal figure{margin:0;text-align:center}
+.fx-reveal img{width:min(168px,30vw);aspect-ratio:5/7;object-fit:cover;border-radius:12px;
+  border:3px solid var(--fx-cor,#7ee7ff);box-shadow:0 26px 58px rgba(0,0,0,.8),0 0 34px var(--fx-cor,#7ee7ff)}
+.fx-reveal figcaption{margin-top:7px;padding:4px 10px;border-radius:999px;font-weight:bold;
+  color:#fff7dc;background:rgba(8,14,15,.9);border:1.5px solid var(--fx-cor,#7ee7ff);
+  font-size:clamp(12px,2vw,17px);max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){
+  #fx-stack{left:8px;top:64px;width:min(292px,calc(100vw - 16px))}
+  .fx-chip{grid-template-columns:32px minmax(0,1fr) auto;padding:5px 8px 7px 5px}
+  .fx-chip img,.fx-chip .fx-ico{width:32px;height:45px}
+  .fx-chip b{font-size:11.5px}.fx-chip small{font-size:11.5px}
+  .fx-major img{width:min(168px,46vw)}
+  .fx-reveal img{width:min(132px,40vw)}
+}
+@media(prefers-reduced-motion:reduce){
+  .fx-chip::after{animation:none}
+}

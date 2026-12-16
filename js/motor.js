@@ -34,59 +34,113 @@ const HISTORIADORES = {
   mira:      { nome:"Mira Talha", epiteto:"a Cronista da Pedra", tempos:["Pré-História","Antiguidade"],
     habilidade:"Escavação — 1 Energia: olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta.",
     tese:"Primeira Inscrição — devolva um Personagem do teu Arquivo pro campo, virado.",
-    resumo:"Corpos grandes, proteção e segunda chance." },
+    resumo:"Ramp/Stompy + Control — acelera Fontes e desce monstros atrás de muralha e compra." },
   bento:     { nome:"Bento Fagulha", epiteto:"o Guardião da Fogueira", tempos:["Pré-História","Idade Média"],
     habilidade:"Fogueira Acesa — 2 Energia: um Personagem teu ganha um escudo que previne os próximos 3 de dano; cada outro Personagem teu previne 1.",
     tese:"A Noite Longa — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte.",
-    resumo:"O deck que não morre: Resistência alta e escudos." },
+    resumo:"Aristocrata de fichas — enche a mesa de gente pequena, sacrifica e drena." },
   cora:      { nome:"Cora Ventania", epiteto:"a Cartógrafa das Origens", tempos:["Pré-História","Idade Moderna"],
     habilidade:"Rota Antiga — 0 Energia: desvire um Personagem teu com Poder 3 ou menos.",
     tese:"Terra à Vista — busque um Personagem com custo total 5 ou menos no grimório e ponha-o na tua mão.",
-    resumo:"Mobilidade e evasão." },
+    resumo:"Tempo/Ramp — evasivos baratos, desvira atacante e protege com truques." },
   ravi:      { nome:"Ravi Cinzas", epiteto:"o Arqueólogo do Amanhã", tempos:["Pré-História","Idade Contemporânea"],
     habilidade:"Camada por Camada — 3 Energia, descarte 1 carta: compre 2.",
     tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, desvirados, com 1 de dano cada.",
-    resumo:"Descarte como recurso e reanimação." },
+    resumo:"Aristocrata/Reanimator — Arquivo é mão extra, morte vira dano e retorno." },
   helena:    { nome:"Helena Muralha", epiteto:"a Arquiteta dos Reinos", tempos:["Antiguidade","Idade Média"],
     habilidade:"Fundação — 1 Energia: tua próxima Relíquia ou Instituição neste turno custa 2 a menos.",
     tese:"Cidade Eterna — teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
-    resumo:"Construir e segurar a muralha." },
+    resumo:"Tron de monumentos + Control — monta 3 monumentos e a cidade vira fortaleza." },
   tomas:     { nome:"Tomás Horizonte", epiteto:"o Navegador de Bibliotecas", tempos:["Antiguidade","Idade Moderna"],
-    habilidade:"Catálogo — 1 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
+    habilidade:"Catálogo — 0 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
     tese:"A Biblioteca Perdida — compre 3 cartas e descarte 1.",
-    resumo:"Controle de mão e seleção." },
+    resumo:"Control/Combo de artefatos — compra, descarta a mão alheia e monta a máquina." },
   zara:      { nome:"Zara Coluna", epiteto:"a Voz das Ruínas", tempos:["Antiguidade","Idade Contemporânea"],
     habilidade:"Discurso — 2 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
     tese:"Monumento Vivo — desvire teus atacantes: há uma fase de combate adicional.",
-    resumo:"Agressão com plateia." },
+    resumo:"Aggro/Burn — curva baixa, Assalto e dano direto pra fechar." },
   ines:      { nome:"Inês Travessia", epiteto:"a Cronista das Caravelas", tempos:["Idade Média","Idade Moderna"],
     habilidade:"Diário de Bordo — 0 Energia: teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos.",
     tese:"Novo Mundo — canalize 2 Fontes extras, desviradas, e compre 1 carta.",
-    resumo:"Aceleração e truques baratos." },
+    resumo:"Tempo de fichas e artefatos — documentos baratos, mesa larga, virada de mesa." },
   caio:      { nome:"Caio Vitral", epiteto:"o Restaurador de Catedrais", tempos:["Idade Média","Idade Contemporânea"],
     habilidade:"Restauração — 1 Energia: um Personagem teu ganha um marcador +0/+1 e um escudo que previne os próximos 2 de dano.",
     tese:"Luz Refeita — compre 1 carta, teus Personagens ganham +0/+2 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria, e desvire um Personagem teu.",
-    resumo:"Manutenção: escudos e marcadores, ninguém cai." },
+    resumo:"Aristocrata/Control — fichas, escudos, dreno e greve pra travar o oponente." },
   valentina: { nome:"Valentina Maré-Alta", epiteto:"a Senhora das Marés Longas", tempos:["Idade Moderna","Idade Contemporânea"],
     habilidade:"Maré Longa — 1 Energia: desvire 2 Fontes tuas.",
     tese:"Um Século em um Dia — compre 3 cartas e canalize 2 Fontes extras, desviradas.",
-    resumo:"Recurso, compra e fôlego." }
+    resumo:"Tempo/Burn/Combo — Fontes desviradas, compra e dano direto no fim." }
 };
 const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
 /* Balanceamento IA×IA, decks de identidade pura, mão inicial de 4 +
    draw 1/turno (Riftbound): alavancas de Fontes/vida/custos por
    historiador. Comprar carta vale mais com mão de 4 — Ravi/Valentina
    pagam mais pelas habilidades de compra. */
-const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 3, cora: 0, zara: 2, valentina: 1, bento: 2, tomas: 1 };
-const CUSTO_TESE_ENERGIA = { mira: 5, helena: 4, ines: 2, caio: 5, ravi: 3, cora: 1, zara: 3, valentina: 3, bento: 5, tomas: 1 };
+const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 3, cora: 0, zara: 2, valentina: 1, bento: 3, tomas: 0, caio: 2 };
+const CUSTO_TESE_ENERGIA = { mira: 5, helena: 4, ines: 2, caio: 6, ravi: 4, cora: 1, zara: 3, valentina: 3, bento: 5, tomas: 0 };
 const DESCARTA_HAB = { ravi: 1 };
-const VIDA_INICIAL = { bento: 18, caio: 18, helena: 18, mira: 19, valentina: 22, cora: 25, tomas: 25, ines: 20, ravi: 19 };
-const PARES_FONTES = { cora: 9, valentina: 8, tomas: 9, ines: 8, ravi: 5, caio: 4, bento: 4, helena: 4, mira: 5 };
+const VIDA_INICIAL = { bento: 16, caio: 16, helena: 17, mira: 19, valentina: 24, cora: 25, tomas: 30, ines: 22, ravi: 17 };
+const PARES_FONTES = { cora: 9, valentina: 10, tomas: 12, ines: 10, ravi: 5, caio: 4, bento: 4, helena: 4, mira: 7 };
 for (const [chave, h] of Object.entries(HISTORIADORES)) {
   h.custoHabEnergia = CUSTO_HAB_ENERGIA[chave] ?? 1;
   h.custoTeseEnergia = CUSTO_TESE_ENERGIA[chave] ?? 3;
   h.vidaInicial = VIDA_INICIAL[chave] ?? 20;
   h.fontesTotal = 2 * (PARES_FONTES[chave] ?? 6);
+}
+
+/* Arquétipos por Tempo (Hohnny: nem todo deck é Aggro):
+   Pré-História Ramp/Stompy + Aristocrata (sacrifício); Antiguidade
+   Control + Tron de monumentos; Idade Média Aristocrata de fichas +
+   Control; Idade Moderna Tempo + Combo/Tron de artefatos;
+   Contemporânea Aggro/Burn + Aristocrata da greve. Cada historiador
+   mistura os dois Tempos num plano próprio (curva, tetos e tags). */
+const ARQUETIPOS = {
+  mira:      { nome:"Ramp/Stompy-Control", curva:{2:4,3:7,4:10,5:9,6:6,7:3}, doc:9,  perm:6, pesoCusto:2.6, pesoDoc:2,
+               tags:{rampa:6,grande:5,compra:4,remocao:4,monumento:3,evasivo:0,barato:0} },
+  bento:     { nome:"Aristocrata de fichas", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:8, perm:5, pesoCusto:-1.0, pesoDoc:0,
+               tags:{ficha:7,sacrificio:7,morte:7,protecao:3,barato:4,grande:0} },
+  cora:      { nome:"Tempo/Ramp evasivo", curva:{2:9,3:11,4:10,5:6,6:3,7:0}, doc:10, perm:4, pesoCusto:-1.6, pesoDoc:3,
+               tags:{evasivo:7,truque:6,rampa:4,compra:3,barato:4,grande:0} },
+  ravi:      { nome:"Aristocrata/Reanimator", curva:{2:8,3:10,4:9,5:7,6:4,7:1}, doc:10, perm:4, pesoCusto:-0.6, pesoDoc:2,
+               tags:{sacrificio:7,morte:7,arquivo:7,ficha:5,burn:3,barato:3} },
+  helena:    { nome:"Tron de monumentos-Control", curva:{2:5,3:8,4:10,5:8,6:5,7:3}, doc:9, perm:8, pesoCusto:2.6, pesoDoc:2,
+               tags:{monumento:8,tron:8,remocao:5,compra:5,protecao:4,barato:0,evasivo:0} },
+  tomas:     { nome:"Control/Combo artefatos", curva:{2:6,3:9,4:10,5:8,6:4,7:2}, doc:8, perm:7, pesoCusto:2.5, pesoDoc:1,
+               tags:{compra:7,descarte:6,remocao:6,artefato:6,monumento:4,barato:0} },
+  zara:      { nome:"Aggro/Burn", curva:{2:12,3:12,4:8,5:5,6:2,7:0}, doc:7, perm:3, pesoCusto:-6, pesoDoc:-6,
+               tags:{barato:7,burn:7,evasivo:4,grande:0,compra:0,protecao:0} },
+  ines:      { nome:"Tempo fichas/artefatos", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:11, perm:6, pesoCusto:-1.0, pesoDoc:4,
+               tags:{ficha:6,artefato:5,truque:6,compra:4,barato:4,grande:0} },
+  caio:      { nome:"Aristocrata/Control greve", curva:{2:8,3:10,4:10,5:7,6:4,7:0}, doc:10, perm:5, pesoCusto:-0.4, pesoDoc:2,
+               tags:{ficha:6,morte:6,sacrificio:5,protecao:5,greve:6,compra:3} },
+  valentina: { nome:"Tempo/Burn/Combo", curva:{2:9,3:11,4:9,5:7,6:3,7:0}, doc:11, perm:5, pesoCusto:-1.6, pesoDoc:4,
+               tags:{burn:6,truque:6,compra:5,artefato:4,evasivo:4,barato:4} }
+};
+function tagsCarta(c) {
+  const t = new Set(), e = c.efeito || {}, kw = c.keywords || "";
+  const custo = custoTotal(parseCusto(c.custo_v2, c.tempo));
+  if (c.tipo_v2 === "Personagem" && custo <= 3) t.add("barato");
+  if (c.tipo_v2 === "Personagem" && custo >= 5) t.add("grande");
+  if (/Elevado|Ímpeto|Iniciativa|Cerco/.test(kw)) t.add("evasivo");
+  if (["Relíquia","Instituição"].includes(c.tipo_v2)) { t.add("monumento"); t.add("artefato"); }
+  const a = e.acao || "";
+  if (a === "canalizar-extra" || a === "desvirar-fontes") t.add("rampa");
+  if (a === "ficha" || a === "fichas") t.add("ficha");
+  if (a.startsWith("sacrificar")) t.add("sacrificio");
+  if (e.quando === "gatilho-morte") t.add("morte");
+  if (/arquivo|reanimar/.test(a)) t.add("arquivo");
+  if (["comprar","loot","pressagio","revelar-comprar","revelar-pressagio"].includes(a)) t.add("compra");
+  if (a === "revelar-descartar") t.add("descarte");
+  if (/dano|devolver-permanente|virar-congelar|virar-todos|exilar/.test(a)) t.add("remocao");
+  if (a === "dano-qualquer" || a === "drenar") t.add("burn");
+  if (["devolver-proprio-mao","desvirar-outro","virar-congelar-oponente","proteger"].includes(a) ||
+      c.tipo_v2 === "Intervenção") t.add("truque");
+  if (/proteger|marcador/.test(a) || /Baluarte|Sustento|Perene/.test(kw)) t.add("protecao");
+  if (e.acao === "tron" || (e.condicao && e.condicao.tipo === "monumentos")) t.add("tron");
+  if (a === "virar-todos-oponente") t.add("greve");
+  if (e.acao === "desconto") t.add("artefato");
+  return t;
 }
 
 let CARTAS = [], POR_NOME = {};
@@ -209,27 +263,33 @@ function montarDeck(chaveHist, mitoEscolhido) {
   const tempoPadrao = hist.tempos[idxHist % 2];
   const mito = mitos.find(c => c.nome === pedido && proprio(c)) ||
     mitos.find(c => c.tempo === tempoPadrao) || mitos.find(proprio) || mitos[0];
-  /* seleção por curva e tipo: próprio > neutra > anacronismo, sem encher
-     o deck só das mais baratas nem de documentos mortos */
-  const custoEfetivo = c => valor(c);
-  const alvoCurva = { 2: 6, 3: 9, 4: 9, 5: 7, 6: 5, 7: 4 };
+  /* Seleção pelo arquétipo do historiador: curva, tetos de tipo e tags
+     do plano (rampa/ficha/monumento/burn...) decidem o que entra e,
+     principalmente, o que FICA DE FORA — é isso que separa Aggro de
+     Control de Tron de Aristocrata com o mesmo pool singleton. */
+  const arq = ARQUETIPOS[chaveHist] || { curva:{2:6,3:9,4:9,5:7,6:5,7:4}, doc:12, perm:6, tags:{} };
   const escolhidas = [], contagem = {}, tipos = {};
   const candidatas = pool.filter(c => !LINHAS_MITO.includes(c.nome) && (proprio(c) || c.tempo === "Neutra"));
-  /* Identidade dura (Hohnny): deck só com os 2 Tempos + neutras.
-     Pool expandido: 22 conjuráveis/Tempo + 8 neutras => ZERO anacronismo. */
+  const pontos = c => {
+    const faixa = Math.min(7, valor(c));
+    let p = 0;
+    for (const t of tagsCarta(c)) p += arq.tags[t] || 0;
+    p += Math.max(-10, ((arq.curva[faixa] || 0) - (contagem[faixa] || 0)) * 3);
+    p += (arq.pesoCusto || 0) * valor(c);
+    if (["Intervenção","Episódio"].includes(c.tipo_v2)) {
+      p += arq.pesoDoc || 0;
+      if ((tipos.doc || 0) >= arq.doc) p -= 30;
+    }
+    if (["Relíquia","Instituição"].includes(c.tipo_v2) && (tipos.perm || 0) >= arq.perm) p -= 30;
+    if (c.tempo === "Neutra") p -= 2;
+    if (c.raridade === "rara") p += 1;
+    return p;
+  };
   while (escolhidas.length < 39 && candidatas.length) {
-    candidatas.sort((a, b) => {
-      const grupo = c => proprio(c) ? 0 : 1;
-      const falta = c => (alvoCurva[Math.min(7, custoEfetivo(c))] || 0) -
-        (contagem[Math.min(7, custoEfetivo(c))] || 0);
-      const tetoTipo = c => (["Intervenção","Episódio"].includes(c.tipo_v2) && (tipos.doc || 0) >= 12) ||
-        (["Relíquia","Instituição"].includes(c.tipo_v2) && (tipos.perm || 0) >= 6) ? 1 : 0;
-      return grupo(a) - grupo(b) || tetoTipo(a) - tetoTipo(b) ||
-        falta(b) - falta(a) || custoEfetivo(a) - custoEfetivo(b);
-    });
+    candidatas.sort((a, b) => pontos(b) - pontos(a) || valor(a) - valor(b));
     const c = candidatas.shift();
     escolhidas.push(c);
-    const faixa = Math.min(7, custoEfetivo(c));
+    const faixa = Math.min(7, valor(c));
     contagem[faixa] = (contagem[faixa] || 0) + 1;
     if (["Intervenção","Episódio"].includes(c.tipo_v2)) tipos.doc = (tipos.doc || 0) + 1;
     if (["Relíquia","Instituição"].includes(c.tipo_v2)) tipos.perm = (tipos.perm || 0) + 1;
@@ -240,7 +300,7 @@ function montarDeck(chaveHist, mitoEscolhido) {
   const fontes = [];
   const paresFontes = PARES_FONTES[chaveHist] ?? 6;
   for (let i = 0; i < paresFontes; i++) fontes.push(hist.tempos[0], hist.tempos[1]);
-  return { deck, fontes, mito: mito && mito.nome,
+  return { deck, fontes, mito: mito && mito.nome, arquetipo: arq.nome,
     anacronismos: deck.filter(n => { const c = carta(n);
       return c.tempo !== "Neutra" && !proprio(c); }).length };
 }
@@ -301,6 +361,12 @@ function bonusEstatico(G, perm) {
       p += e.poder || 0; r += e.resistencia || 0;
     }
     if (e.acao === "assalto-atacantes" && perm.atacando) p += e.quantidade || 1;
+    if (e.acao === "tron") {
+      /* Tron de monumentos: com 3+ Relíquias/Instituições montadas, a
+         cidade inteira cresce (o payoff de montar a máquina). */
+      const monumentos = dono.campo.filter(x => !ehCriatura(x)).length;
+      if (monumentos >= (e.minimo || 3)) { p += e.poder || 0; r += e.resistencia || 0; }
+    }
   }
   return { p, r };
 }
@@ -372,9 +438,20 @@ function destruir(G, perm, motivo) {
   if (dono.indestrutivelAte >= G.turno && motivo === "dano") { perm.dano = resistenciaDe(G, perm) - 1; return false; }
   if (temKw(perm, "Perene", G) && motivo === "dano") { perm.dano = resistenciaDe(G, perm) - 1; return false; }
   dono.campo.splice(dono.campo.indexOf(perm), 1);
-  dono.arquivo.push({ uid: perm.uid, nome: perm.nomeBase || perm.nome });
-  evento(G, "destruida", { alvo: perm.uid, nome: perm.nome, dono: perm.dono, motivo });
+  if (!perm.ficha) dono.arquivo.push({ uid: perm.uid, nome: perm.nomeBase || perm.nome });
+  evento(G, "destruida", { alvo: perm.uid, nome: perm.nome, dono: perm.dono, motivo, ficha: !!perm.ficha });
   log(G, `${perm.nome} vai pro Arquivo.`);
+  /* Aristocrata: morte de Personagem teu dispara os pagadores em campo */
+  if (ehCriatura(perm)) {
+    for (const outro of [...dono.campo]) {
+      const e = carta(outro.nome).efeito;
+      if (e && e.quando === "gatilho-morte") {
+        evento(G, "habilidade-carta", { jogador: dono.id, nome: outro.nome,
+          modo: "gatilho", texto: carta(outro.nome).texto_v2 });
+        executarEfeito(G, dono, carta(outro.nome), e, { fonte: outro });
+      }
+    }
+  }
   return true;
 }
 function checarMortes(G) {
@@ -441,7 +518,7 @@ function entrarEmCampo(G, jogador, nome, opts) {
   }
   jogador.campo.push(perm);
   evento(G, "entrar", { jogador: jogador.id, alvo: perm.uid, nome });
-  if (ehCriatura(perm)) efeitoEntrada(G, jogador, perm, opts.alvoUid);
+  if (!opts.semEfeito) efeitoEntrada(G, jogador, perm, opts.alvoUid);
   checarMortes(G);
   return perm;
 }
@@ -465,33 +542,273 @@ function acharPerm(G, uid) {
   }
   return null;
 }
-function pressagio(G, jogador, n) {
-  /* decisão automática documentada: carta morta (custa mais que Fontes+2)
-     vai pro fundo; as demais ficam no topo, mais barata primeiro */
+/* ---------- alvo pendente (trigger/spell que pede escolha) ----------
+   Fonte única da verdade de QUEM pode ser alvo: a UI (mira), a IA e o
+   motor leem a mesma especificação, então nenhum trigger cai mais no
+   alvo automático silencioso. Efeito novo pode declarar o próprio
+   alvo no dado: efeito.alvo = {lado, tipo, excluirFonte, apenasVirada,
+   memoria}. lado: "proprio" | "oponente" | "qualquer";
+   tipo: "Personagem" | "permanente". */
+const ALVO_POR_ACAO = {
+  "proteger":                { lado: "proprio",  tipo: "Personagem" },
+  "marcador":                { lado: "proprio",  tipo: "Personagem" },
+  "desvirar-outro":          { lado: "proprio",  tipo: "Personagem", excluirFonte: true, apenasVirada: true },
+  "devolver-proprio-mao":    { lado: "proprio",  tipo: "Personagem" },
+  "sacrificar-drenar":       { lado: "proprio",  tipo: "Personagem", excluirFonte: true },
+  "sacrificar-comprar":      { lado: "proprio",  tipo: "Personagem", excluirFonte: true },
+  "virar-congelar-oponente": { lado: "oponente", tipo: "Personagem" },
+  "dano-oponente":           { lado: "oponente", tipo: "Personagem" },
+  "dano-oponente-e-si":      { lado: "oponente", tipo: "Personagem" },
+  "devolver-permanente-mao": { lado: "oponente", tipo: "permanente" },
+  "dano-qualquer":           { lado: "qualquer", tipo: "Personagem", memoria: "oponente" },
+};
+function especificacaoAlvo(efeito) {
+  if (!efeito) return null;
+  const base = ALVO_POR_ACAO[efeito.acao] || null;
+  if (!efeito.alvo) return base;
+  /* dado pode declarar alvo: "proprio" (string) ou objeto completo */
+  const declarado = typeof efeito.alvo === "string"
+    ? { lado: efeito.alvo } : efeito.alvo;
+  return { tipo: "Personagem", ...(base || {}), ...declarado };
+}
+function opcoesAlvo(G, jogador, efeito, fonte) {
+  const spec = especificacaoAlvo(efeito);
+  if (!spec) return [];
+  const opp = oponente(G, jogador);
+  const donos = spec.lado === "proprio" ? [jogador]
+    : spec.lado === "oponente" ? [opp] : [opp, jogador];
+  const opcoes = [];
+  for (const dono of donos)
+    for (const p of dono.campo) {
+      if (spec.tipo === "Personagem" && !ehCriatura(p)) continue;
+      if (spec.excluirFonte && fonte && p.uid === fonte.uid) continue;
+      if (spec.apenasVirada && !p.virada) continue;
+      if (!alvoLegal(G, jogador, p)) continue;
+      opcoes.push(p.uid);
+    }
+  if (spec.memoria === "oponente") opcoes.push("memoria-" + opp.id);
+  if (spec.memoria === "qualquer") opcoes.push("memoria-" + opp.id, "memoria-" + jogador.id);
+  return opcoes;
+}
+/* Escolha da IA (e fallback fora da UI humana): mesma lista de opções,
+   heurística por ação — nunca mira ilegal, nunca mira a própria fonte
+   quando o texto diz "outro". */
+function escolhaAutomaticaAlvo(G, jogador, efeito, fonte) {
+  const opcoes = opcoesAlvo(G, jogador, efeito, fonte);
+  if (!opcoes.length) return null;
+  const opp = oponente(G, jogador), q = efeito.quantidade || 1;
+  const perms = opcoes.filter(o => typeof o === "number")
+    .map(uid => acharPerm(G, uid)).filter(Boolean);
+  const forte = lista => [...lista].sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
+  const custo = p => custoTotal(parseCusto(carta(p.nome).custo_v2, carta(p.nome).tempo));
+  let escolhido = null;
+  switch (efeito.acao) {
+    case "dano-oponente": case "dano-oponente-e-si": case "dano-qualquer": {
+      if (efeito.acao === "dano-qualquer" && opp.vida <= q &&
+          opcoes.includes("memoria-" + opp.id)) return "memoria-" + opp.id;
+      const mataveis = perms.filter(p => p.dono === opp.id &&
+        resistenciaDe(G, p) - p.dano <= q);
+      escolhido = forte(mataveis) || forte(perms.filter(p => p.dono === opp.id));
+      if (!escolhido && opcoes.includes("memoria-" + opp.id))
+        return "memoria-" + opp.id;
+      break; }
+    case "virar-congelar-oponente":
+      escolhido = forte(perms.filter(p => !p.virada)) || forte(perms); break;
+    case "devolver-permanente-mao":
+      escolhido = [...perms].sort((a, b) => custo(b) - custo(a))[0]; break;
+    case "devolver-proprio-mao":
+      escolhido = [...perms].sort((a, b) => b.dano - a.dano)[0]; break;
+    case "sacrificar-drenar": case "sacrificar-comprar":
+      escolhido = [...perms].sort((a, b) => poderDe(G, a) - poderDe(G, b))[0]; break;
+    default: /* proteger/marcador/desvirar-outro: o teu mais forte */
+      escolhido = forte(perms);
+  }
+  return escolhido ? escolhido.uid : opcoes[0];
+}
+let PENDENTE_ID = 1;
+function enfileirarPendente(G, jogador, cd, efeito, ctx, opcoes) {
+  G.pendentes = G.pendentes || [];
+  const pendente = {
+    id: PENDENTE_ID++, tipo: "alvo", jogador: jogador.id,
+    nome: cd.nome, texto: cd.texto_v2 || "", acao: efeito.acao,
+    quando: efeito.quando || null,
+    fonteUid: ctx.fonte ? ctx.fonte.uid : null,
+    opcoes, rotulo: `Escolhe o alvo de ${cd.nome}`,
+    /* guardados pra resolver depois; não vão pra UI além de opcoes */
+    _efeito: efeito, _carta: cd, _fonte: ctx.fonte || null,
+  };
+  G.pendentes.push(pendente);
+  G.pendente = G.pendentes[0];
+  evento(G, "alvo-pendente", { jogador: jogador.id, nome: cd.nome,
+    fonte: pendente.fonteUid, opcoes, texto: pendente.texto });
+  log(G, `◎ ${cd.nome}: escolhe um alvo.`);
+  return pendente;
+}
+/* ---------- escolhas de topo / busca (scry & search) ----------
+   O jogador humano (hooks.escolhaManual, ligado pela UI) escolhe de
+   verdade: o efeito pausa em G.escolhaPendente, as ações do jogo ficam
+   bloqueadas e o restante do efeito continua só após resolverEscolha().
+   IA e simulação (sem o hook) resolvem automaticamente na hora, com a
+   mesma régua de antes — nenhum teste/simulação trava esperando clique. */
+const escolhaManual = (G, jogador) =>
+  !!(G.hooks && G.hooks.escolhaManual && jogador.id === "voce");
+function adiarSePendente(G, fn) {
+  if (!G.escolhaPendente && !(G.pendentes && G.pendentes.length)) return false;
+  G.continuacoes.push(fn);
+  return true;
+}
+function criarEscolha(G, dados) {
+  dados.id = G.proximaEscolhaId++;
+  G.escolhaPendente = dados;
+  evento(G, "escolha-pendente", { id: dados.id, tipo: dados.tipo,
+    jogador: dados.jogador, fonteNome: dados.fonteNome,
+    cartas: (dados.cartas || dados.opcoes || []).map(c => c.nome) });
+  log(G, `👁 ${dados.titulo}: escolhe antes de continuar.`);
+  mudou(G);
+  return true;
+}
+function embaralharGrimorio(G, jogador) {
+  for (let i = jogador.deck.length - 1; i > 0; i--) {
+    const k = Math.floor(G.rng() * (i + 1));
+    [jogador.deck[i], jogador.deck[k]] = [jogador.deck[k], jogador.deck[i]];
+  }
+  evento(G, "embaralhar-grimorio", { jogador: jogador.id });
+}
+function pressagio(G, jogador, n, fonteNome) {
+  if (adiarSePendente(G, () => pressagio(G, jogador, n, fonteNome))) return true;
   const topo = [];
   for (let i = 0; i < n && jogador.deck.length; i++) topo.push(jogador.deck.pop());
-  evento(G, "pressagio", { jogador: jogador.id, cartas: topo.map(c => c.nome) });
+  evento(G, "pressagio", { jogador: jogador.id, fonteNome,
+    cartas: topo.map(c => c.nome) });
+  if (!topo.length) return false;
+  if (escolhaManual(G, jogador)) {
+    return criarEscolha(G, { tipo: "pressagio", jogador: jogador.id,
+      fonteNome: fonteNome || "Presságio", permitirFundo: true,
+      titulo: `Presságio ${topo.length}`,
+      instrucao: "Olha o topo do teu grimório. Toca numa carta pra mandar pro fundo ou manter no topo; usa as setas pra ordenar o que fica.",
+      cartas: topo });
+  }
+  /* IA/simulação: carta morta (custa mais que Fontes+2) vai pro fundo;
+     as demais ficam no topo, mais barata primeiro */
   const valor = c => custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo));
   const limite = jogador.fontes.length + 2;
   const fundo = topo.filter(c => valor(c) > limite);
   const ficam = topo.filter(c => valor(c) <= limite).sort((a, b) => valor(b) - valor(a));
   jogador.deck.unshift(...fundo);
   jogador.deck.push(...ficam);
+  return false;
+}
+function olharTopoOrdenar(G, jogador, n, fonteNome) {
+  if (adiarSePendente(G, () => olharTopoOrdenar(G, jogador, n, fonteNome))) return true;
+  const topo = jogador.deck.slice(-n).reverse(); /* [topo, próxima, ...] */
+  evento(G, "olhar-topo", { jogador: jogador.id, fonteNome,
+    cartas: topo.map(c => c.nome) });
+  if (!topo.length || !escolhaManual(G, jogador)) return false;
+  jogador.deck.splice(jogador.deck.length - topo.length, topo.length);
+  return criarEscolha(G, { tipo: "pressagio", jogador: jogador.id,
+    fonteNome: fonteNome || "Olhar o topo", permitirFundo: false,
+    titulo: fonteNome || "Olhar o topo",
+    instrucao: "Olha as cartas do topo e devolve na ordem que quiser: a primeira é a próxima que tu compras.",
+    cartas: topo });
+}
+function escavarTopo(G, jogador, fonteNome) {
+  if (adiarSePendente(G, () => escavarTopo(G, jogador, fonteNome))) return true;
+  const topo = jogador.deck[jogador.deck.length - 1];
+  evento(G, "olhar-topo", { jogador: jogador.id, fonteNome,
+    nome: topo && topo.nome, cartas: topo ? [topo.nome] : [] });
+  if (!topo) return false;
+  if (escolhaManual(G, jogador)) {
+    jogador.deck.pop();
+    return criarEscolha(G, { tipo: "escavacao", jogador: jogador.id,
+      fonteNome: fonteNome || "Escavação", titulo: fonteNome || "Escavação",
+      instrucao: "Olha a carta do topo: deixa ela lá ou pega pra tua mão descartando outra carta.",
+      cartas: [topo], mao: jogador.mao.map(c => ({ uid: c.uid, nome: c.nome })) });
+  }
+  jogador.mao.push(jogador.deck.pop());
+  descartarPior(G, jogador);
+  return false;
+}
+function buscarNoGrimorio(G, jogador, filtro, fonteNome, descricao) {
+  if (adiarSePendente(G, () =>
+    buscarNoGrimorio(G, jogador, filtro, fonteNome, descricao))) return true;
+  const opcoes = jogador.deck.filter(c => filtro(carta(c.nome)));
+  evento(G, "buscar", { jogador: jogador.id, fonteNome,
+    opcoes: opcoes.map(c => c.nome) });
+  if (escolhaManual(G, jogador)) {
+    return criarEscolha(G, { tipo: "buscar", jogador: jogador.id,
+      fonteNome: fonteNome || "Busca", titulo: fonteNome || "Buscar no grimório",
+      instrucao: descricao || "Escolhe uma carta do teu grimório pra tua mão. Depois o grimório é embaralhado.",
+      opcoes: opcoes.map(c => ({ uid: c.uid, nome: c.nome })) });
+  }
+  /* IA/simulação: pega a opção de maior custo (régua antiga) e embaralha */
+  const valor = c => custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo));
+  const escolhida = [...opcoes].sort((a, b) => valor(b) - valor(a))[0];
+  if (escolhida) {
+    jogador.deck.splice(jogador.deck.indexOf(escolhida), 1);
+    jogador.mao.push(escolhida);
+    evento(G, "buscar-resolvido", { jogador: jogador.id, nome: escolhida.nome });
+  }
+  embaralharGrimorio(G, jogador);
+  return false;
+}
+function revelarMao(G, jogador, opp, fonteNome, continuar) {
+  if (adiarSePendente(G, () => revelarMao(G, jogador, opp, fonteNome, continuar)))
+    return true;
+  evento(G, "revelar-mao", { jogador: opp.id, fonteNome,
+    cartas: opp.mao.map(c => c.nome) });
+  if (!escolhaManual(G, jogador)) { if (continuar) continuar(); return false; }
+  return criarEscolha(G, { tipo: "revelar-mao", jogador: jogador.id,
+    fonteNome: fonteNome || "Revelar mão",
+    titulo: `${fonteNome || "Revelar"} — mão de ${nomeJogador(opp)}`,
+    instrucao: opp.mao.length
+      ? "Estas são as cartas na mão da oponente agora. Olha com calma e continua."
+      : "A oponente está sem cartas na mão.",
+    cartas: opp.mao.map(c => ({ uid: c.uid, nome: c.nome })),
+    continuar });
 }
 /* Interpretador único: TODO efeito de carta vem de carta.efeito (dado).
    Ação desconhecida é erro de dado e aparece no QA, nunca silêncio. */
 function executarEfeito(G, jogador, cd, efeito, ctx) {
   ctx = ctx || {};
   const opp = oponente(G, jogador);
-  const alvo = ctx.alvoUid ? acharPerm(G, ctx.alvoUid) : null;
   const fonte = ctx.fonte || null;
+  /* Cancelamento explícito da escolha: o efeito inteiro não resolve
+     (nem a parte sem alvo, ex.: Memória do escudo). */
+  if (ctx.cancelado) {
+    evento(G, "alvo-cancelado", { jogador: jogador.id, nome: cd.nome });
+    log(G, `◎ ${cd.nome}: escolha de alvo cancelada, efeito não resolve.`);
+    return;
+  }
+  /* Efeito com alvo: sem escolha válida, NUNCA resolve sozinho na UI
+     humana — vira alvo pendente (a carta já entrou, então ela mesma
+     é opção quando o texto permite). IA e simulação (sem o hook
+     alvoPendente) escolhem pela heurística na hora. */
+  /* Já há escolha/alvo pendente do humano: este efeito espera na fila
+     de continuações pra resolver na ordem, sem sobrepor miras. */
+  if (jogador.id === "voce" && !ctx.resolvendoPendente &&
+      ((G.pendentes && G.pendentes.length) || G.escolhaPendente)) {
+    G.continuacoes.push(() => executarEfeito(G, jogador, cd, efeito, ctx));
+    return;
+  }
+  const spec = especificacaoAlvo(efeito);
+  if (spec && !ctx.resolvendoPendente) {
+    const opcoes = opcoesAlvo(G, jogador, efeito, fonte);
+    if (opcoes.length && !opcoes.includes(ctx.alvoUid)) {
+      if (jogador.id === "voce" && (G.hooks.alvoPendente || G.hooks.escolhaManual)) {
+        enfileirarPendente(G, jogador, cd, efeito, ctx, opcoes);
+        return;
+      }
+      ctx = { ...ctx, alvoUid: escolhaAutomaticaAlvo(G, jogador, efeito, fonte) };
+    }
+  }
+  const alvo = typeof ctx.alvoUid === "number" ? acharPerm(G, ctx.alvoUid) : null;
   const q = efeito.quantidade || 1;
   const alvoOponente = () => alvoLegal(G, jogador, alvo, opp.id) ? alvo :
     alvoAuto(G, jogador, p => p.dono === opp.id);
   const alvoProprio = () => alvoLegal(G, jogador, alvo, jogador.id) ? alvo :
     criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
   switch (efeito.acao) {
-    case "pressagio": pressagio(G, jogador, q); break;
+    case "pressagio": pressagio(G, jogador, q, cd.nome); break;
     case "proteger": { const t = alvoProprio();
       if (t) { proteger(G, t, q); if (efeito.tempR) t.tempR += efeito.tempR; }
       ganharMemoria(G, jogador, efeito.memoria || 0); break; }
@@ -506,13 +823,17 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
     case "comprar": comprar(G, jogador, q); break;
     case "revelar-mao": case "revelar-comprar": case "revelar-descartar":
     case "revelar-pressagio": {
-      evento(G, "revelar-mao", { jogador: opp.id, cartas: opp.mao.map(c => c.nome) });
-      if (efeito.acao === "revelar-comprar") comprar(G, jogador, q);
-      if (efeito.acao === "revelar-descartar") descartarPior(G, opp);
-      if (efeito.acao === "revelar-pressagio") pressagio(G, jogador, q);
+      /* humano vê a mão revelada e confirma; só então o resto resolve */
+      revelarMao(G, jogador, opp, cd.nome, () => {
+        if (efeito.acao === "revelar-comprar") comprar(G, jogador, q);
+        if (efeito.acao === "revelar-descartar") descartarPior(G, opp);
+        if (efeito.acao === "revelar-pressagio") pressagio(G, jogador, q, cd.nome);
+      });
       break; }
     case "desvirar-outro": {
-      const t = criaturas(jogador).find(p => p.virada && p !== fonte);
+      const t = alvo && alvo.dono === jogador.id && alvo.virada && alvo !== fonte ? alvo :
+        criaturas(jogador).filter(p => p.virada && p !== fonte)
+          .sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
       if (t) { t.virada = false; evento(G, "desvirar", { alvo: t.uid, nome: t.nome }); } break; }
     case "virar-congelar-oponente": {
       const t = alvoOponente();
@@ -529,7 +850,9 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
     case "dano-qualquer": {
       if (ctx.alvoUid === "memoria-" + opp.id) { causarDanoJogador(G, opp, q, fonte); break; }
       if (ctx.alvoUid === "memoria-" + jogador.id) { causarDanoJogador(G, jogador, q, fonte); break; }
-      const t = alvoLegal(G, jogador, alvo, opp.id) ? alvo :
+      /* "qualquer alvo": Personagem dos dois lados (respeitando
+         Intocável) ou a Memória da oponente. */
+      const t = alvo && alvoLegal(G, jogador, alvo) && ehCriatura(alvo) ? alvo :
         alvoAuto(G, jogador, p => p.dono === opp.id &&
           resistenciaDe(G, p) - p.dano <= q);
       if (t) causarDanoCriatura(G, t, q, fonte);
@@ -537,11 +860,22 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
       break; }
     case "dano-todos-oponente":
       for (const p of [...criaturas(opp)]) causarDanoCriatura(G, p, q, fonte); break;
-    case "buscar-reliquia": {
-      const idx = jogador.deck.findIndex(c => carta(c.nome).tipo_v2 === "Relíquia");
-      if (idx >= 0) { const c = jogador.deck.splice(idx, 1)[0];
-        jogador.mao.push(c);
-        evento(G, "buscar", { jogador: jogador.id, nome: c.nome }); } break; }
+    case "buscar-reliquia": case "buscar": case "buscar-carta":
+    case "buscar-personagem": case "buscar-tipo": {
+      const tipos = efeito.tipos || (efeito.tipo ? [efeito.tipo] :
+        efeito.acao === "buscar-reliquia" ? ["Relíquia"] :
+        efeito.acao === "buscar-personagem" ? ["Personagem"] : null);
+      const custoMax = efeito.custoMax ?? efeito.custo_max ?? null;
+      buscarNoGrimorio(G, jogador, c =>
+        (!tipos || tipos.includes(c.tipo_v2)) &&
+        (custoMax == null ||
+          custoTotal(parseCusto(c.custo_v2, c.tempo)) <= custoMax) &&
+        (!efeito.tempo || c.tempo === efeito.tempo) &&
+        (!efeito.subtipo || (c.subtipos || "").split(/\s+/).includes(efeito.subtipo)),
+        cd.nome,
+        `Busca ${tipos ? tipos.join(" ou ") : "uma carta"}` +
+        `${custoMax != null ? ` com custo total ${custoMax} ou menos` : ""} no teu grimório e põe na tua mão. Depois o grimório é embaralhado.`);
+      break; }
     case "devolver-arquivo-mao": {
       const tipos = efeito.tipos || [efeito.tipo];
       const idx = jogador.arquivo.map((c, i) => [c, i])
@@ -578,6 +912,36 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
           feitos++;
         }
       } break; }
+    case "canalizar-extra": canalizar(G, jogador, q); break;
+    case "desvirar-fontes": {
+      let n = 0;
+      for (const f of jogador.fontes) if (f.virada && n < q) { f.virada = false; n++; }
+      evento(G, "desvirar-fontes", { jogador: jogador.id, quantidade: n }); break; }
+    case "ficha": case "fichas": {
+      /* Ficha usa o corpo/arte de um Personagem pequeno do Tempo (sem
+         disparar o efeito dele) e some ao morrer, sem ir pro Arquivo. */
+      for (let i = 0; i < q; i++) {
+        const f = entrarEmCampo(G, jogador, efeito.fichaNome, { semEfeito: true });
+        f.ficha = true;
+        evento(G, "ficha", { jogador: jogador.id, alvo: f.uid, nome: f.nome });
+      }
+      ganharMemoria(G, jogador, efeito.memoria || 0); break; }
+    case "sacrificar-drenar": case "sacrificar-comprar": {
+      const candidatas = criaturas(jogador).filter(p => p !== fonte);
+      const vitima = candidatas.find(p => p.uid === ctx.alvoUid) ||
+        candidatas.sort((a, b) => poderDe(G, a) - poderDe(G, b))[0];
+      if (vitima) {
+        evento(G, "sacrificio", { alvo: vitima.uid, nome: vitima.nome });
+        destruir(G, vitima, "sacrificio");
+        if (efeito.acao === "sacrificar-drenar") {
+          causarDanoJogador(G, opp, q, null); ganharMemoria(G, jogador, q);
+        } else comprar(G, jogador, q);
+      } break; }
+    case "drenar":
+      causarDanoJogador(G, opp, q, null); ganharMemoria(G, jogador, q); break;
+    case "dano-todos":
+      for (const p of [...criaturas(jogador), ...criaturas(opp)])
+        causarDanoCriatura(G, p, q, fonte); break;
     case "buff-time":
       for (const p of criaturas(jogador)) { p.tempP += efeito.poder || 0;
         p.tempR += efeito.resistencia || 0; } break;
@@ -588,7 +952,7 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
 }
 function efeitoEntrada(G, jogador, perm, alvoUid) {
   const cd = carta(perm.nome), e = cd.efeito;
-  if (!e) return;
+  if (!e || e.quando !== "entrada") return;
   evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
     modo: e.quando === "entrada" ? "entrada" : "passiva", texto: cd.texto_v2 });
   if (e.quando === "entrada") executarEfeito(G, jogador, cd, e, { fonte: perm, alvoUid });
@@ -615,6 +979,8 @@ function criarJogo(minhaChave, hooks) {
   const G = {
     hooks, rng, turno: 0, fase: "mulligan", atual: null, primeiro: null,
     prioridade: null, atacantes: [], bloqueios: {}, combateExtra: false,
+    escolhaPendente: null, continuacoes: [], proximaEscolhaId: 1,
+    pendentes: [], pendente: null, retomarAposPendente: null,
     log: [], fim: null,
     jogadores: { voce: novoJogador("voce", minhaChave, rng, hooks.mito),
                  ia: novoJogador("ia", outra, rng, hooks.mitoOponente) }
@@ -726,8 +1092,141 @@ function criarJogo(minhaChave, hooks) {
       mudou(G); return true;
     },
 
+    /* Resolve a escolha de topo/busca/revelar do jogador humano e só
+       então roda o restante do efeito que estava pausado. Resposta
+       inválida é recusada sem mexer no estado. */
+    resolverEscolha(resposta) {
+      const esc = G.escolhaPendente;
+      if (!esc || !resposta || resposta.id !== esc.id) return false;
+      const jogador = G.jogadores[esc.jogador];
+      if (esc.tipo === "pressagio") {
+        const topo = resposta.topo || [], fundo = resposta.fundo || [];
+        const uids = esc.cartas.map(c => c.uid);
+        const todos = [...topo, ...fundo];
+        if (todos.length !== uids.length ||
+            new Set(todos).size !== todos.length ||
+            todos.some(uid => !uids.includes(uid)) ||
+            (!esc.permitirFundo && fundo.length)) return false;
+        const porUid = Object.fromEntries(esc.cartas.map(c => [c.uid, c]));
+        jogador.deck.unshift(...fundo.map(uid => porUid[uid]));
+        jogador.deck.push(...[...topo].reverse().map(uid => porUid[uid]));
+        evento(G, "pressagio-resolvido", { jogador: jogador.id,
+          topo: topo.map(uid => porUid[uid].nome),
+          fundo: fundo.map(uid => porUid[uid].nome) });
+        log(G, `👁 ${esc.fonteNome}: ${topo.length} no topo` +
+          `${fundo.length ? `, ${fundo.length} no fundo` : ""}.`);
+      } else if (esc.tipo === "escavacao") {
+        const cartaTopo = esc.cartas[0];
+        if (resposta.acao === "topo") {
+          jogador.deck.push(cartaTopo);
+          log(G, `👁 ${esc.fonteNome}: ${cartaTopo.nome} fica no topo.`);
+        } else if (resposta.acao === "mao") {
+          const idx = jogador.mao.findIndex(c => c.uid === resposta.descartarUid);
+          if (idx < 0) return false;
+          const [descartada] = jogador.mao.splice(idx, 1);
+          jogador.arquivo.push(descartada);
+          evento(G, "descartar", { jogador: jogador.id, nome: descartada.nome });
+          jogador.mao.push(cartaTopo);
+          evento(G, "comprar", { jogador: jogador.id, nome: cartaTopo.nome });
+          log(G, `👁 ${esc.fonteNome}: pega ${cartaTopo.nome} e descarta ${descartada.nome}.`);
+        } else return false;
+        evento(G, "olhar-topo-resolvido", { jogador: jogador.id,
+          nome: cartaTopo.nome, acao: resposta.acao });
+      } else if (esc.tipo === "buscar") {
+        let escolhida = null;
+        if (resposta.uid != null) {
+          if (!esc.opcoes.some(c => c.uid === resposta.uid)) return false;
+          const idx = jogador.deck.findIndex(c => c.uid === resposta.uid);
+          if (idx < 0) return false;
+          escolhida = jogador.deck.splice(idx, 1)[0];
+          jogador.mao.push(escolhida);
+        }
+        evento(G, "buscar-resolvido", { jogador: jogador.id,
+          nome: escolhida && escolhida.nome });
+        log(G, escolhida
+          ? `🔎 ${esc.fonteNome}: busca ${escolhida.nome} pra mão e embaralha o grimório.`
+          : `🔎 ${esc.fonteNome}: não busca nada e embaralha o grimório.`);
+        embaralharGrimorio(G, jogador);
+      } else if (esc.tipo === "revelar-mao") {
+        evento(G, "revelar-mao-resolvido", { jogador: jogador.id });
+      } else return false;
+      const continuar = esc.continuar;
+      G.escolhaPendente = null;
+      evento(G, "escolha-resolvida", { id: esc.id, tipo: esc.tipo,
+        jogador: esc.jogador });
+      if (continuar) continuar();
+      while (!G.escolhaPendente && !(G.pendentes && G.pendentes.length) &&
+             G.continuacoes.length)
+        G.continuacoes.shift()();
+      if (G.retomarAposPendente === "declarar-atacantes" &&
+          !G.escolhaPendente && !(G.pendentes && G.pendentes.length) &&
+          !G.continuacoes.length && !G.fim) {
+        G.retomarAposPendente = null;
+        if (!G.atacantes.length) {
+          G.fase = "principal2"; G.combateExtra = false;
+          evento(G, "fase", { fase: G.fase, jogador: atual().id });
+        } else {
+          G.fase = "bloqueadores"; G.bloqueios = {};
+          log(G, `⚔ ${nomeJogador(atual())} ataca com ${G.atacantes.length} criatura(s)!`);
+          evento(G, "fase", { fase: G.fase, jogador: defensor().id });
+        }
+      }
+      checarMortes(G);
+      mudou(G);
+      return true;
+    },
+
+    /* Alvo pendente: mesma especificação/opções que a UI usa na mira
+       e que a IA usa pra escolher. resolverPendente(uid) resolve no
+       alvo clicado; resolverPendente(null) cancela o efeito. Uid fora
+       das opções é recusado sem mexer no estado. */
+    especificacaoAlvo: efeito => especificacaoAlvo(efeito),
+    opcoesAlvo: (jogadorId, efeito, fonteUid) =>
+      opcoesAlvo(G, G.jogadores[jogadorId], efeito,
+        fonteUid != null ? acharPerm(G, fonteUid) : null),
+    escolhaAutomaticaAlvo: (jogadorId, efeito, fonteUid) =>
+      escolhaAutomaticaAlvo(G, G.jogadores[jogadorId], efeito,
+        fonteUid != null ? acharPerm(G, fonteUid) : null),
+    resolverPendente(alvoUid) {
+      const pendente = G.pendentes && G.pendentes[0];
+      if (!pendente) return false;
+      if (alvoUid !== null && !pendente.opcoes.includes(alvoUid)) return false;
+      const jogador = G.jogadores[pendente.jogador];
+      /* alvo saiu de campo/mudou de legalidade entre a mira e o clique:
+         o efeito falha (fizzle) em vez de travar a partida */
+      const aindaLegal = alvoUid === null ||
+        opcoesAlvo(G, jogador, pendente._efeito, pendente._fonte).includes(alvoUid);
+      G.pendentes.shift();
+      G.pendente = G.pendentes[0] || null;
+      evento(G, "alvo-resolvido", { jogador: pendente.jogador,
+        nome: pendente.nome, alvo: alvoUid, cancelado: alvoUid === null || !aindaLegal });
+      executarEfeito(G, jogador, pendente._carta, pendente._efeito, {
+        fonte: pendente._fonte, alvoUid,
+        cancelado: alvoUid === null || !aindaLegal, resolvendoPendente: true });
+      while (!G.escolhaPendente && !(G.pendentes && G.pendentes.length) &&
+             G.continuacoes.length)
+        G.continuacoes.shift()();
+      G.pendente = (G.pendentes && G.pendentes[0]) || null;
+      if (G.retomarAposPendente === "declarar-atacantes" &&
+          !G.pendente && !G.escolhaPendente && !G.continuacoes.length && !G.fim) {
+        G.retomarAposPendente = null;
+        if (!G.atacantes.length) {
+          G.fase = "principal2"; G.combateExtra = false;
+          evento(G, "fase", { fase: G.fase, jogador: atual().id });
+        } else {
+          G.fase = "bloqueadores"; G.bloqueios = {};
+          log(G, `⚔ ${nomeJogador(atual())} ataca com ${G.atacantes.length} criatura(s)!`);
+          evento(G, "fase", { fase: G.fase, jogador: defensor().id });
+        }
+      }
+      checarMortes(G); mudou(G);
+      return true;
+    },
+
     podeJogar(jogador, idx) {
-      const inst = jogador.mao[idx]; if (!inst || G.fim) return false;
+      const inst = jogador.mao[idx];
+      if (!inst || G.fim || G.escolhaPendente ||
+          (G.pendentes && G.pendentes.length)) return false;
       const cd = carta(inst.nome);
       const { custo } = custoCarta(jogador, cd);
       if (!podePagar(jogador, custo)) return false;
@@ -760,25 +1259,46 @@ function criarJogo(minhaChave, hooks) {
         entrarEmCampo(G, jogador, cd.nome, { uid: inst.uid, alvoUid });
       } else {
         efeitoDocumento(G, jogador, cd, alvoUid);
-        jogador.arquivo.push(inst);
       }
-      for (const perm of [...jogador.campo]) {
-        const e = carta(perm.nome).efeito;
-        if (!e) continue;
-        if (e.quando === "gatilho-documento" &&
-            ["Intervenção", "Episódio"].includes(cd.tipo_v2) &&
-            !(e.umaVezPorTurno && jogador.adaUsada)) {
-          if (e.umaVezPorTurno) jogador.adaUsada = true;
-          evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
-            modo: "gatilho", texto: carta(perm.nome).texto_v2 });
-          executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm });
-        }
-        if (e.quando === "gatilho-reliquia" && cd.tipo_v2 === "Relíquia") {
-          evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
-            modo: "gatilho", texto: carta(perm.nome).texto_v2 });
-          executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm, alvoUid });
-        }
-      }
+      /* Se o efeito pausou numa escolha (Presságio/busca/revelar), o
+         documento só vai pro Arquivo e os gatilhos só disparam depois
+         que o jogador escolher — nada resolve por baixo do modal. */
+      const depois = () => {
+        if (!["Personagem", "Relíquia", "Instituição"].includes(cd.tipo_v2) &&
+            !jogador.arquivo.some(c => c.uid === inst.uid))
+          jogador.arquivo.push(inst);
+        const perms = [...jogador.campo];
+        const processar = i => {
+          if (adiarSePendente(G, () => processar(i))) return;
+          if (i >= perms.length) { mudou(G); return; }
+          const perm = perms[i], e = carta(perm.nome).efeito;
+          if (e && e.quando === "gatilho-documento" &&
+              ["Intervenção", "Episódio"].includes(cd.tipo_v2) &&
+              !(e.umaVezPorTurno && jogador.adaUsada)) {
+            if (e.umaVezPorTurno) jogador.adaUsada = true;
+            evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+              modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+            executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm });
+          }
+          if (!G.escolhaPendente && e && e.quando === "gatilho-reliquia" &&
+              cd.tipo_v2 === "Relíquia") {
+            evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+              modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+            executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm, alvoUid });
+          } else if (G.escolhaPendente && e &&
+              e.quando === "gatilho-reliquia" && cd.tipo_v2 === "Relíquia") {
+            /* gatilho de Relíquia espera a escolha atual terminar */
+            G.continuacoes.push(() => {
+              evento(G, "habilidade-carta", { jogador: jogador.id, nome: perm.nome,
+                modo: "gatilho", texto: carta(perm.nome).texto_v2 });
+              executarEfeito(G, jogador, carta(perm.nome), e, { fonte: perm, alvoUid });
+            });
+          }
+          processar(i + 1);
+        };
+        processar(0);
+      };
+      if (!adiarSePendente(G, depois)) depois();
       mudou(G); return true;
     },
 
@@ -792,7 +1312,7 @@ function criarJogo(minhaChave, hooks) {
         evid: { [t[0]]: 1, [t[1]]: 1 }, evidQualquer: 0 };
     },
     podeAtivar(jogador, tipo) {
-      if (G.fim) return false;
+      if (G.fim || G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       const naJanela = (jogador === atual() && ["principal", "principal2"].includes(G.fase)) ||
         (G.fase === "resposta" && G.prioridade === jogador.id);
       if (!naJanela) return false;
@@ -812,11 +1332,7 @@ function criarJogo(minhaChave, hooks) {
       log(G, `✦ ${hist.nome}: ${hist.habilidade.split("—")[0].trim()}`);
       const alvo = alvoUid ? acharPerm(G, alvoUid) : null;
       switch (jogador.historiador) {
-        case "mira": {
-          const topo = jogador.deck[jogador.deck.length - 1];
-          evento(G, "olhar-topo", { jogador: jogador.id, nome: topo && topo.nome });
-          if (topo) { jogador.mao.push(jogador.deck.pop()); descartarPior(G, jogador); }
-          break; }
+        case "mira": escavarTopo(G, jogador, "Escavação"); break;
         case "bento": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
             criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
@@ -833,10 +1349,7 @@ function criarJogo(minhaChave, hooks) {
           break; }
         case "ravi": comprar(G, jogador, 2); break;
         case "helena": jogador.descontoReliquia = 2; break;
-        case "tomas": {
-          const topo = jogador.deck.slice(-2);
-          evento(G, "olhar-topo", { jogador: jogador.id, cartas: topo.map(c => c.nome) });
-          break; }
+        case "tomas": olharTopoOrdenar(G, jogador, 2, "Catálogo"); break;
         case "zara": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
             criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
@@ -882,14 +1395,12 @@ function criarJogo(minhaChave, hooks) {
         case "bento":
           jogador.indestrutivelAte = G.turno;
           comprar(G, jogador, 1); canalizar(G, jogador, 1); break;
-        case "cora": {
-          const idx = jogador.deck.map((c, i) => [c, i])
-            .filter(([c]) => carta(c.nome).tipo_v2 === "Personagem" &&
-              custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo)) <= 5)
-            .sort((a, b) => custoTotal(parseCusto(carta(b[0].nome).custo_v2, carta(b[0].nome).tempo)) -
-                            custoTotal(parseCusto(carta(a[0].nome).custo_v2, carta(a[0].nome).tempo)))[0];
-          if (idx) jogador.mao.push(jogador.deck.splice(idx[1], 1)[0]);
-          break; }
+        case "cora":
+          buscarNoGrimorio(G, jogador, c => c.tipo_v2 === "Personagem" &&
+            custoTotal(parseCusto(c.custo_v2, c.tempo)) <= 5,
+            "Terra à Vista",
+            "Busca um Personagem com custo total 5 ou menos no teu grimório e põe na tua mão. Depois o grimório é embaralhado.");
+          break;
         case "ravi": reanimar(2, false); break;
         case "helena": for (const p of criaturas(jogador)) { p.tempR += 3; proteger(G, p, 2); } break;
         case "tomas": comprar(G, jogador, 3); descartarPior(G, jogador); break;
@@ -953,7 +1464,7 @@ function criarJogo(minhaChave, hooks) {
     },
     podeTransformar(jogador, perm) {
       const info = jogo.infoTransformacao(perm);
-      if (!info || G.fim) return false;
+      if (!info || G.fim || G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       if (!(jogador === atual() && ["principal", "principal2"].includes(G.fase))) return false;
       if (perm.entrouTurno >= G.turno) return false;
       if (perm.transformacoes >= 1) return false; /* 1x na partida */
@@ -992,15 +1503,23 @@ function criarJogo(minhaChave, hooks) {
           modo: "transformacao", texto: cd.texto_v2 });
         executarEfeito(G, jogador, cd, cd.efeito, { fonte: perm });
       }
-      for (const outro of [...jogador.campo]) {
-        const e = carta(outro.nome).efeito;
-        if (e && e.quando === "gatilho-transformacao") {
-          evento(G, "habilidade-carta", { jogador: jogador.id, nome: outro.nome,
-            modo: "gatilho", texto: carta(outro.nome).texto_v2 });
-          executarEfeito(G, jogador, carta(outro.nome), e, { fonte: outro });
-        }
-      }
-      checarMortes(G); mudou(G); return true;
+      const depoisTransformacao = () => {
+        const outros = [...jogador.campo];
+        const processar = i => {
+          if (adiarSePendente(G, () => processar(i))) return;
+          if (i >= outros.length) { checarMortes(G); mudou(G); return; }
+          const outro = outros[i], e = carta(outro.nome).efeito;
+          if (e && e.quando === "gatilho-transformacao") {
+            evento(G, "habilidade-carta", { jogador: jogador.id, nome: outro.nome,
+              modo: "gatilho", texto: carta(outro.nome).texto_v2 });
+            executarEfeito(G, jogador, carta(outro.nome), e, { fonte: outro });
+          }
+          processar(i + 1);
+        };
+        processar(0);
+      };
+      if (!adiarSePendente(G, depoisTransformacao)) depoisTransformacao();
+      mudou(G); return true;
     },
 
     /* ---------- combate ---------- */
@@ -1009,6 +1528,7 @@ function criarJogo(minhaChave, hooks) {
         (perm.entrouTurno < G.turno || temKw(perm, "Ímpeto", G));
     },
     declararAtacantes(uids) {
+      if (G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       if (G.fase !== "principal" && !(G.fase === "principal2" && G.combateExtra)) return false;
       const jogador = atual();
       G.atacantes = [];
@@ -1032,6 +1552,13 @@ function criarJogo(minhaChave, hooks) {
         }
       }
       if (G.fim) { mudou(G); return true; }
+      /* Trigger de ataque com alvo (ex.: Mosqueteiro) pausa a declaração:
+         bloqueadores só depois que o humano escolher/cancelar. */
+      if ((G.pendentes && G.pendentes.length) || G.escolhaPendente ||
+          G.continuacoes.length) {
+        G.retomarAposPendente = "declarar-atacantes";
+        mudou(G); return true;
+      }
       if (!G.atacantes.length) {
         G.fase = G.fase === "principal" ? "principal2" : "principal2";
         G.combateExtra = false;
@@ -1050,6 +1577,7 @@ function criarJogo(minhaChave, hooks) {
         (!temKw(atk, "Elevado", G) || temKw(p, "Elevado", G) || temKw(p, "Alcance", G)));
     },
     declararBloqueadores(mapa) {
+      if (G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       if (G.fase !== "bloqueadores") return false;
       const usados = new Set();
       G.bloqueios = {};
@@ -1076,6 +1604,7 @@ function criarJogo(minhaChave, hooks) {
       mudou(G); return true;
     },
     passarPrioridade() {
+      if (G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       if (G.fase !== "resposta") return false;
       if (G.prioridade === defensor().id) {
         G.prioridade = atual().id;
@@ -1086,13 +1615,14 @@ function criarJogo(minhaChave, hooks) {
       return true;
     },
     avancarFase() {
-      if (G.fim) return false;
+      if (G.fim || G.escolhaPendente) return false;
       if (G.fase === "principal") return jogo.declararAtacantes([]);
       if (G.fase === "principal2" && G.combateExtra) return jogo.declararAtacantes([]);
       if (G.fase === "principal2") return jogo.encerrarTurno();
       return false;
     },
     encerrarTurno() {
+      if (G.escolhaPendente || (G.pendentes && G.pendentes.length)) return false;
       if (!["principal", "principal2"].includes(G.fase)) return false;
       limparFimDeTurno();
       G.atual = defensor().id;
@@ -1104,7 +1634,7 @@ function criarJogo(minhaChave, hooks) {
       const jogador = G.jogadores[jogadorId];
       return {
         cartasJogaveis: jogador.mao.map((c, i) => i).filter(i => jogo.podeJogar(jogador, i)),
-        atacantes: jogador === atual() && G.fase === "principal"
+        atacantes: !G.escolhaPendente && jogador === atual() && G.fase === "principal"
           ? criaturas(jogador).filter(p => jogo.podeAtacar(p)).map(p => p.uid) : [],
         habilidade: jogo.podeAtivar(jogador, "habilidade"),
         tese: jogo.podeAtivar(jogador, "tese"),
@@ -1175,7 +1705,7 @@ function criarJogo(minhaChave, hooks) {
   return jogo;
 }
 
-const api = { criarJogo, HISTORIADORES, TEMPOS, MITOS, montarDeck, definirCartas,
+const api = { criarJogo, HISTORIADORES, TEMPOS, MITOS, ARQUETIPOS, tagsCarta, montarDeck, definirCartas,
   parseCusto, LINHAS_MITO };
 global.AcervoMotorV2 = api;
 if (typeof module !== "undefined") module.exports = api;

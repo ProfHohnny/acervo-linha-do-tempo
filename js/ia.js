@@ -15,8 +15,38 @@ function valorCarta(jogo, nome) {
   if (c.tipo_v2 === "Personagem") v += 4;
   if (["Relíquia", "Instituição"].includes(c.tipo_v2)) v += 5;
   if (c.transforma_em) v += 6;
+  /* motores de arquétipo valem mais que o corpo: rampa, ficha,
+     pagador de morte, tron e compra são o plano, não enfeite */
+  const a = (c.efeito || {}).acao || "";
+  if (["canalizar-extra","ficha","fichas","comprar","loot","tron"].includes(a)) v += 5;
+  if ((c.efeito || {}).quando === "gatilho-morte") v += 6;
+  if (a === "dano-todos" || a === "virar-todos-oponente") v += 2;
   return v;
 }
+const danoDaCarta = c => c.efeito && c.efeito.acao === "dano-qualquer"
+  ? (c.efeito.quantidade || 0) : 0;
+/* Alvo da IA: mesma especificação/opções do motor que a mira humana
+   usa — proteger/marcador/desvirar/sacrificar miram o lado certo,
+   devolver mira permanente (não só Personagem), Intocável fora. */
+function escolherAlvo(jogo, jogador, efeito, fonteUid) {
+  if (!efeito || !jogo.especificacaoAlvo(efeito)) return null;
+  return jogo.escolhaAutomaticaAlvo(jogador.id, efeito, fonteUid ?? null);
+}
+function alvoPoder(jogo, jogador, tipo) {
+  const proprias = criaturas(jogo, jogador);
+  const forte = lista => [...lista].sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
+  if (tipo === "habilidade") {
+    if (["bento", "zara", "caio"].includes(jogador.historiador))
+      return (forte(proprias) || {}).uid ?? null;
+    if (jogador.historiador === "cora")
+      return (forte(proprias.filter(p => p.virada && jogo.poderDe(p) <= 3)) || {}).uid ?? null;
+  }
+  if (tipo === "tese" && jogador.historiador === "caio")
+    return (forte(proprias.filter(p => p.virada)) || {}).uid ?? null;
+  return null;
+}
+const aguardandoHumano = jogo =>
+  !!(jogo.estado.pendente || jogo.estado.escolhaPendente);
 
 function jogarCartas(jogo, jogador) {
   let jogou = true, guarda = 0;
@@ -25,24 +55,35 @@ function jogarCartas(jogo, jogador) {
     const legais = jogo.acoesLegais(jogador.id).cartasJogaveis;
     if (!legais.length) break;
     const opp = jogo.estado.jogadores[jogador.id === "voce" ? "ia" : "voce"];
-    /* dano direto letal primeiro */
+    /* dano direto letal primeiro (qualquer burn, pelo efeito) */
     let idx = legais.find(i => {
       const c = jogo.cartaDe(jogador.mao[i].nome);
-      return ["Pedra Lascada", "Bula Papal", "Canhão de Bordo"].includes(c.nome) &&
-        opp.vida <= (c.nome === "Pedra Lascada" ? 2 : 3);
+      return danoDaCarta(c) > 0 && opp.vida <= danoDaCarta(c);
     });
-    if (idx == null)
-      idx = legais.sort((a, b) =>
+    /* control não varre a própria mesa: wrath/greve só com mesa
+       oponente maior (ou pra não morrer) */
+    const mesaMinha = criaturas(jogo, jogador).length;
+    const mesaOpp = criaturas(jogo, opp).length;
+    const seguravel = i => {
+      const a = (jogo.cartaDe(jogador.mao[i].nome).efeito || {}).acao;
+      if (a === "dano-todos") return mesaOpp >= 3 && mesaOpp > mesaMinha;
+      if (a === "virar-todos-oponente") return mesaOpp >= 3;
+      return true;
+    };
+    if (idx == null) {
+      const candidatas = legais.filter(seguravel);
+      if (!candidatas.length) break;
+      idx = candidatas.sort((a, b) =>
         valorCarta(jogo, jogador.mao[b].nome) - valorCarta(jogo, jogador.mao[a].nome))[0];
-    const nome = jogador.mao[idx].nome;
-    let alvo = null;
-    if (["Pedra Lascada", "Bula Papal", "Canhão de Bordo", "Pirata do Caribe",
-         "Arqueiro de Muralha", "Rainha Nzinga", "Marie Curie"].includes(nome)) {
-      const alvos = criaturas(jogo, opp)
-        .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a));
-      if (alvos.length) alvo = alvos[0].uid;
     }
+    const nome = jogador.mao[idx].nome;
+    const efeito = jogo.cartaDe(nome).efeito;
+    /* Documento mira antes; ETB/trigger resolve no motor já com a
+       carta em campo (pode mirar ela mesma quando o texto permite). */
+    const alvo = efeito && efeito.quando === "conjurar"
+      ? escolherAlvo(jogo, jogador, efeito) : null;
     if (jogo.jogarCarta(idx, jogador.id, alvo)) jogou = true;
+    if (aguardandoHumano(jogo)) break; /* trigger teu pausou: UI espera */
   }
 }
 
@@ -105,36 +146,53 @@ function responder(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
   if (G.fase !== "resposta" || G.prioridade !== jogadorId) return false;
-  /* Intervenção de dano pra matar atacante/bloqueador grande */
+  if (aguardandoHumano(jogo)) return false;
+  const opp = G.jogadores[jogadorId === "voce" ? "ia" : "voce"];
   const legais = jogo.acoesLegais(jogadorId).cartasJogaveis;
   for (const i of legais) {
-    const c = jogo.cartaDe(jogador.mao[i].nome);
-    if (!["Pedra Lascada", "Bula Papal", "Canhão de Bordo"].includes(c.nome)) continue;
-    const dano = c.nome === "Pedra Lascada" ? 2 : 3;
-    const opp = G.jogadores[jogadorId === "voce" ? "ia" : "voce"];
-    const alvo = criaturas(jogo, opp)
-      .filter(p => (p.atacando || p.bloqueando) &&
-        jogo.resistenciaDe(p) - p.dano <= dano)
-      .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
-    if (alvo) { jogo.jogarCarta(i, jogadorId, alvo.uid); break; }
+    const c = jogo.cartaDe(jogador.mao[i].nome), e = c.efeito;
+    if (!e || e.quando !== "conjurar" || !jogo.especificacaoAlvo(e)) continue;
+    const q = e.quantidade || 1;
+    let alvo = null;
+    if (e.acao.startsWith("dano")) {
+      const t = criaturas(jogo, opp)
+        .filter(p => (p.atacando || p.bloqueando) &&
+          jogo.resistenciaDe(p) - p.dano <= q)
+        .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
+      if (t) alvo = t.uid;
+      else if (e.acao === "dano-qualquer" && opp.vida <= q) alvo = "memoria-" + opp.id;
+    } else if (e.acao === "proteger" || e.acao === "marcador") {
+      const t = criaturas(jogo, jogador)
+        .filter(p => p.atacando || p.bloqueando)
+        .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
+      if (t) alvo = t.uid;
+    } else if (["virar-congelar-oponente", "devolver-permanente-mao"].includes(e.acao)) {
+      const t = criaturas(jogo, opp).filter(p => p.atacando)
+        .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
+      if (t) alvo = t.uid;
+    }
+    if (alvo != null) { jogo.jogarCarta(i, jogadorId, alvo); break; }
   }
-  if (jogo.podeAtivar(jogador, "habilidade") &&
+  if (!aguardandoHumano(jogo) && jogo.podeAtivar(jogador, "habilidade") &&
       ["zara", "cora", "bento", "caio"].includes(jogador.historiador))
-    jogo.ativarHabilidade(jogadorId);
+    jogo.ativarHabilidade(jogadorId, alvoPoder(jogo, jogador, "habilidade"));
+  if (aguardandoHumano(jogo)) return false;
   return jogo.passarPrioridade();
 }
 
 function jogarTurno(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
-  if (G.atual !== jogadorId || G.fim) return false;
+  if (G.atual !== jogadorId || G.fim || aguardandoHumano(jogo)) return false;
   /* principal 1: transformar, habilidade barata, cartas */
   for (const uid of jogo.acoesLegais(jogadorId).transformar)
     jogo.transformar(uid, jogadorId);
   jogarCartas(jogo, jogador);
-  if (jogo.podeAtivar(jogador, "habilidade")) jogo.ativarHabilidade(jogadorId);
+  if (aguardandoHumano(jogo)) return false;
+  if (jogo.podeAtivar(jogador, "habilidade"))
+    jogo.ativarHabilidade(jogadorId, alvoPoder(jogo, jogador, "habilidade"));
   jogarCartas(jogo, jogador);
-  if (G.fim) return true;
+  if (G.fim || aguardandoHumano(jogo)) return !G.fim ? false : true;
   /* combate */
   jogo.declararAtacantes(decidirAtacantes(jogo, jogador));
   if (G.fase === "bloqueadores") {
@@ -147,11 +205,13 @@ function continuarPosCombate(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
   if (G.fim || G.atual !== jogadorId) return true;
+  if (aguardandoHumano(jogo)) return false;
   if (G.fase === "principal2") {
     jogarCartas(jogo, jogador);
+    if (aguardandoHumano(jogo)) return false;
     if (jogo.podeAtivar(jogador, "tese") &&
         (jogador.fontes.length >= 7 || jogador.mao.length <= 2))
-      jogo.ativarTese(jogadorId);
+      jogo.ativarTese(jogadorId, alvoPoder(jogo, jogador, "tese"));
     jogarCartas(jogo, jogador);
     if (!G.fim) jogo.encerrarTurno();
   }
@@ -185,7 +245,7 @@ function mulliganInicial(jogo) {
 }
 
 const api = { jogarTurno, continuarPosCombate, declararBloqueios, responder,
-  decidirAtacantes, maoInicialRuim, mulliganInicial };
+  decidirAtacantes, maoInicialRuim, mulliganInicial, escolherAlvo, alvoPoder };
 global.AcervoIAV2 = api;
 if (typeof module !== "undefined") module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);
