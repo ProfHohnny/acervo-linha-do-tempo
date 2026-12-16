@@ -1396,3 +1396,30 @@ html body #tela-jogo .hs-retrato[data-carta="Mira Talha"] img{
     transform:translateY(-16px)!important;
   }
 }
+
+/* Links para a página dos historiadores (título + menu/HUD) */
+.hud-controles .link-historiadores{
+  width:auto; min-width:48px; min-height:48px; padding:.55rem .85rem;
+  border-radius:999px; gap:.4rem; text-decoration:none; white-space:nowrap;
+  font-size:.92rem; font-weight:700; letter-spacing:.01em;
+}
+.hud-controles .link-historiadores:focus-visible,
+.link-historiadores-titulo:focus-visible{
+  outline:3px solid #f2cf72; outline-offset:3px;
+}
+.titulo-links{margin:.9rem auto 0; text-align:center}
+.link-historiadores-titulo{
+  display:inline-flex; align-items:center; justify-content:center; gap:.45rem;
+  min-height:48px; max-width:min(92vw,34rem); padding:.7rem 1.1rem;
+  border:2px solid var(--latao-2); border-radius:999px;
+  color:var(--papel); text-decoration:none; font-weight:700; line-height:1.2;
+  background:radial-gradient(circle at 36% 28%, #5a431c, #2c1e0a 72%);
+  box-shadow:0 4px 0 #120a02, 0 9px 16px rgba(0,0,0,.6),
+    inset 0 2px 4px rgba(255,226,150,.35);
+}
+.link-historiadores-titulo:hover{filter:brightness(1.2); color:var(--papel)}
+@media(max-width:640px){
+  .hud-controles .link-historiadores{padding:.55rem .65rem}
+  .hud-controles .link-historiadores span{display:none}
+  .link-historiadores-titulo{width:min(92vw,24rem); padding:.7rem .9rem}
+}

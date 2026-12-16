@@ -9,11 +9,17 @@ Não tem fraqueza entre Tempos. Personagem medieval não bate mais forte num
 antigo só por ser medieval. O que separa cada Tempo é o que as cartas dele
 fazem.
 
+**[▶ Jogar agora](https://profhohnny.github.io/acervo-linha-do-tempo/)** ·
+**[📜 Ver os historiadores, habilidades e Teses](historiadores.html)**
+
 ## Como jogar
 
-Abra o `index.html` no navegador ou jogue pela página do GitHub Pages do
-repositório, quando ela estiver publicada. Escolha um dos 10 historiadores;
-a IA pilota outro deck.
+Abra o `index.html` no navegador ou jogue pela
+[página do GitHub Pages](https://profhohnny.github.io/acervo-linha-do-tempo/).
+Escolha um dos 10 historiadores; a IA pilota outro deck. Antes de escolher,
+tu podes consultar a
+[página dos historiadores](historiadores.html), com Tempos, habilidade e
+Tese de cada um, dentro e fora da partida.
 
 No celular, o primeiro toque numa carta jogável lê a carta em tamanho
 grande e o segundo toque joga. No computador, passar o mouse amplia a
@@ -196,6 +202,10 @@ especial dentro da coleção.
 | Número sobre a pilha | Quantidade de cartas naquela pilha |
 
 ## Os 10 historiadores
+
+A ficha completa de cada historiador, com retrato, Tempos, habilidade e
+Tese, fica na **[página dos historiadores](historiadores.html)**. No jogo,
+o mesmo link aparece na tela de título e no menu superior.
 
 | Historiador | Tempos | Ideia do deck |
 |---|---|---|

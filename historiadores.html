@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Historiadores — § ACERVO: Linha do Tempo</title>
+<meta name="description" content="Conheça os 10 historiadores do Acervo: Tempos Históricos, habilidade e Tese de cada um.">
+<style>
+:root{--papel:#eadfc8;--papel2:#f6efdd;--tinta:#2b2118;--latão:#a67c2e;--couro:#241610;--vermelho:#8e2f24}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--tinta);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(900px 500px at 50% -80px,#6b4a2b55,transparent),linear-gradient(#17100b,#241610 45%,#17100b);min-height:100dvh}
+a{color:inherit}
+.topo{position:sticky;top:0;z-index:10;background:#1d130dE8;backdrop-filter:blur(8px);border-bottom:1px solid #a67c2e66;color:#f2e4c4}
+.topo-in{max-width:1180px;margin:auto;padding:.65rem 1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.marca{font-weight:700;letter-spacing:.04em;white-space:nowrap}.marca b{color:#d9ad55;font-size:1.35em}
+.voltar{display:inline-flex;align-items:center;min-height:44px;padding:.55rem 1rem;border:1px solid #d9ad55;border-radius:999px;text-decoration:none;background:linear-gradient(#7c2d22,#5c1f18);color:#fff3d6;font-weight:700;box-shadow:0 3px 12px #0008}
+.voltar:active{transform:translateY(1px)}
+main{max-width:1180px;margin:auto;padding:clamp(1rem,4vw,2.5rem) clamp(.75rem,3vw,1.5rem) 3rem}
+.hero{text-align:center;color:#f2e4c4;padding:clamp(.5rem,3vw,2rem) .5rem 1.4rem}
+.hero .selo{font-size:3rem;color:#d9ad55;text-shadow:0 4px 18px #000}
+.hero h1{margin:.1rem 0;font-size:clamp(2rem,7vw,4rem);line-height:1;text-wrap:balance}
+.hero p{max-width:720px;margin:.8rem auto 0;color:#e5d3ab;font-size:clamp(1rem,2.6vw,1.15rem);line-height:1.55}
+.filtros{display:flex;gap:.5rem;overflow-x:auto;padding:.35rem .1rem 1rem;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.filtro{flex:0 0 auto;min-height:44px;border:1px solid #a67c2e88;border-radius:999px;padding:.55rem .9rem;background:#2b1c12;color:#f2e4c4;font:inherit;font-weight:700;cursor:pointer}
+.filtro[aria-pressed="true"]{background:#d9ad55;color:#2b2118}
+.grade{display:grid;grid-template-columns:1fr;gap:1rem}
+@media(min-width:640px){.grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.cartao{overflow:hidden;border-radius:18px;background:linear-gradient(160deg,var(--papel2),var(--papel));border:1px solid #8a6a35;box-shadow:0 14px 34px #0009,inset 0 0 0 4px #fff8,inset 0 0 38px #8a6a3526;display:flex;flex-direction:column;min-width:0}
+.retrato{position:relative;aspect-ratio:4/3;background:#332216;overflow:hidden}
+.retrato img{width:100%;height:100%;object-fit:cover;object-position:center 18%;display:block}
+.retrato:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 52%,#140d08d9);pointer-events:none}
+.nome{position:absolute;z-index:1;left:1rem;right:1rem;bottom:.8rem;color:#fff3d6;text-shadow:0 2px 8px #000}
+.nome h2{margin:0;font-size:clamp(1.45rem,5vw,1.8rem);line-height:1.05}
+.nome p{margin:.2rem 0 0;color:#ecd9ac;font-style:italic}
+.corpo{padding:1rem;display:flex;flex-direction:column;gap:.85rem;flex:1}
+.tempos{display:flex;flex-wrap:wrap;gap:.45rem}
+.tempo{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .65rem;border-radius:999px;color:#fff;font-family:system-ui,sans-serif;font-size:.82rem;font-weight:800;box-shadow:inset 0 1px #fff6,0 2px 6px #0003}
+.resumo{margin:0;line-height:1.5;color:#4b3826}
+.poder{display:grid;grid-template-columns:52px minmax(0,1fr);gap:.75rem;align-items:start;padding:.8rem;border-radius:13px;background:#fff8;border:1px solid #8a6a3540}
+.poder.tese{background:#8e2f2412;border-color:#8e2f2455}
+.poder img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--latão);box-shadow:0 3px 9px #0005}
+.poder h3{margin:.05rem 0 .3rem;font-family:system-ui,sans-serif;font-size:.78rem;letter-spacing:.12em;text-transform:uppercase;color:#72551f}
+.poder.tese h3{color:var(--vermelho)}
+.poder p{margin:0;line-height:1.5;overflow-wrap:anywhere}
+.rodape{text-align:center;color:#cdbb93;padding:2rem 1rem 0;line-height:1.6}
+[hidden]{display:none!important}
+@media(max-width:420px){.marca{font-size:.9rem}.voltar{padding-inline:.75rem}.corpo{padding:.85rem}.poder{grid-template-columns:46px minmax(0,1fr);padding:.7rem}.poder img{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="topo"><div class="topo-in">
+  <div class="marca"><b>§</b> ACERVO</div>
+  <a class="voltar" href="index.html">← Voltar ao jogo</a>
+</div></header>
+<main>
+  <section class="hero">
+    <div class="selo" aria-hidden="true">§</div>
+    <h1>Os Historiadores</h1>
+    <p>Cada historiador comanda dois Tempos Históricos. A habilidade pode ser usada uma vez por turno; a Tese, uma única vez por partida. Escolha quem vai guiar sua Linha do Tempo.</p>
+  </section>
+  <nav class="filtros" id="filtros" aria-label="Filtrar por Tempo Histórico"></nav>
+  <section class="grade" id="grade" aria-live="polite"></section>
+  <noscript><p style="color:#f2e4c4;text-align:center">Ative o JavaScript para ver os historiadores, ou volte ao jogo.</p></noscript>
+  <footer class="rodape">Textos de habilidade e Tese lidos direto do motor do jogo.<br><a href="index.html">Jogar § ACERVO: Linha do Tempo</a></footer>
+</main>
+<script src="js/motor.js"></script>
+<script>
+(function(){
+  "use strict";
+  var slugs={mira:"mira-talha",bento:"bento-fagulha",cora:"cora-ventania",ravi:"ravi-cinzas",helena:"helena-muralha",tomas:"tomas-horizonte",zara:"zara-coluna",ines:"ines-travessia",caio:"caio-vitral",valentina:"valentina-mare-alta"};
+  var grade=document.getElementById("grade"), filtros=document.getElementById("filtros");
+  var historiadores=window.AcervoMotor.HISTORIADORES, tempos=window.AcervoMotor.TEMPOS;
+  function el(tag,classe,texto){var n=document.createElement(tag);if(classe)n.className=classe;if(texto!=null)n.textContent=texto;return n;}
+  Object.keys(historiadores).forEach(function(chave){
+    var h=historiadores[chave], slug=slugs[chave];
+    var card=el("article","cartao"); card.dataset.tempos=h.tempos.join("|");
+    var retrato=el("div","retrato"), img=el("img");
+    img.src="img/historiadores/"+slug+".jpg"; img.alt="Retrato de "+h.nome; img.loading="lazy";
+    var nome=el("div","nome"); nome.append(el("h2",null,h.nome),el("p",null,h.epiteto));
+    retrato.append(img,nome);
+    var corpo=el("div","corpo"), lista=el("div","tempos");
+    h.tempos.forEach(function(t){
+      var chip=el("span","tempo",tempos[t].simbolo+" "+t);
+      chip.style.background=tempos[t].cor; lista.append(chip);
+    });
+    corpo.append(lista,el("p","resumo",h.resumo));
+    [["Habilidade","habilidade",h.habilidade],["Tese · uma vez por partida","tese",h.tese]].forEach(function(p){
+      var box=el("section","poder "+p[1]), icone=el("img"), texto=el("div");
+      icone.src="img/icones/"+slug+"-"+p[1]+".jpg"; icone.alt=""; icone.loading="lazy";
+      texto.append(el("h3",null,p[0]),el("p",null,p[2]));
+      box.append(icone,texto); corpo.append(box);
+    });
+    card.append(retrato,corpo); grade.append(card);
+  });
+  ["Todos"].concat(Object.keys(tempos).filter(function(t){return t!=="Neutra";})).forEach(function(t,i){
+    var b=el("button","filtro",t==="Todos"?"Todos os historiadores":tempos[t].simbolo+" "+t);
+    b.type="button"; b.setAttribute("aria-pressed",i===0?"true":"false");
+    b.addEventListener("click",function(){
+      filtros.querySelectorAll("button").forEach(function(x){x.setAttribute("aria-pressed","false");});
+      b.setAttribute("aria-pressed","true");
+      grade.querySelectorAll(".cartao").forEach(function(card){
+        card.hidden=t!=="Todos"&&card.dataset.tempos.split("|").indexOf(t)<0;
+      });
+    });
+    filtros.append(b);
+  });
+})();
+</script>
+</body>
+</html>

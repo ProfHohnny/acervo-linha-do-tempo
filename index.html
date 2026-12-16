@@ -53,6 +53,9 @@
 <!-- HUD de jogo: marca no canto esquerdo, controles no direito, sem barra de site -->
 <div class="hud hud-marca" aria-hidden="true"><span class="hud-selo">§</span><span class="hud-nome">ACERVO</span></div>
 <nav class="hud hud-controles" aria-label="Controles do jogo">
+  <a class="btn-hud link-historiadores" href="historiadores.html"
+     aria-label="Ver habilidades e Teses dos historiadores"
+     title="Historiadores: habilidades e Teses">📜<span>Historiadores</span></a>
   <button type="button" class="btn-hud" id="btn-som" aria-label="Ligar ou desligar o som" aria-pressed="false" title="Som">🔊</button>
   <button type="button" class="btn-hud" id="btn-regras" data-bs-toggle="modal" data-bs-target="#modal-regras" aria-label="Abrir as regras do jogo" title="Regras">?</button>
   <button type="button" class="btn-hud" id="btn-copiar-log" aria-label="Copiar o registro da partida" title="Copiar log" hidden>⧉</button>
@@ -72,6 +75,11 @@
         Você pilota um deck; a inteligência artificial pilota o outro.
         Registre <strong>6 Marcos</strong> na sua Linha do Tempo antes dela —
         mas cada Marco precisa sobreviver ao turno do oponente depois de se expor.
+      </p>
+      <p class="titulo-links">
+        <a class="link-historiadores-titulo" href="historiadores.html">
+          📜 Ver habilidades e Teses dos historiadores
+        </a>
       </p>
     </div>
     <div id="escolha" class="escolha" role="group" aria-label="Decks disponíveis"></div>

@@ -702,6 +702,74 @@
       .replace(/^-+|-+$/g, "");
   }
 
+
+  /* ---------- painel historiadores: habilidade + Tese, escolha e partida ---------- */
+  function injetarEstiloHistoriadores(){
+    if(document.getElementById('acervo-hist-painel-estilo'))return;
+    var st=document.createElement('style');st.id='acervo-hist-painel-estilo';
+    st.textContent=
+    '#btn-historiadores{min-width:44px;min-height:44px;position:relative;z-index:500}.hud-controles{z-index:500!important}'+
+    '#painel-historiadores{position:fixed;inset:0;z-index:400;display:none;background:rgba(8,5,2,.72);padding:max(10px,env(safe-area-inset-top)) 10px max(10px,env(safe-area-inset-bottom))}'+
+    '#painel-historiadores.aberto{display:flex;align-items:flex-end;justify-content:center}'+
+    '.hist-painel-caixa{background:#f7ecd2;color:#241a0c;width:min(980px,100%);max-height:92dvh;overflow:auto;border:3px solid #8a6d2f;border-radius:18px 18px 12px 12px;box-shadow:0 24px 60px #000;padding:16px}'+
+    '.hist-painel-topo{position:sticky;top:-16px;background:#f7ecd2;display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0 10px;z-index:2;border-bottom:1px solid #c9a86a}'+
+    '.hist-painel-topo h2{font-size:clamp(1.25rem,5vw,1.8rem);margin:0}.hist-painel-fechar{min-width:48px;min-height:48px;border-radius:999px;border:2px solid #8a6d2f;background:#2e2110;color:#ffe9a8;font-size:1.2rem}'+
+    '.hist-painel-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}'+
+    '.hist-ficha{background:#fff8e6;border:1px solid #c9a86a;border-radius:14px;padding:14px;box-shadow:0 6px 18px rgba(60,40,10,.18)}'+
+    '.hist-ficha.destaque{outline:3px solid #b8862b}.hist-ficha-topo{display:flex;gap:12px;align-items:center}.hist-ficha img{width:76px;height:96px;object-fit:cover;object-position:50% 18%;border-radius:44px 44px 10px 10px;border:3px solid #b8862b;flex:none}'+
+    '.hist-ficha h3{margin:0;font-size:1.18rem;line-height:1.2}.hist-ficha .epiteto{font-style:italic;color:#6b5322}.hist-tempos{font-weight:700;margin-top:4px}'+
+    '.hist-poder-texto{margin-top:12px;padding:11px;border-radius:10px;background:#f1dfb8;line-height:1.45;font-size:1rem}.hist-poder-texto b{display:block;margin-bottom:3px}.hist-estado{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#355e3b;color:#fff;font-size:.78rem;font-weight:800}.hist-estado.usada{background:#777}'+
+    '.btn-ver-hist{min-height:48px;width:100%;margin:.55rem 0;border:2px solid #8a6d2f;border-radius:10px;background:#2e2110;color:#ffe9a8;font-weight:800}'+
+    '@media(min-width:760px){#painel-historiadores.aberto{align-items:center}.hist-painel-caixa{border-radius:18px}}'+
+    '@media(max-width:520px){.hist-painel-caixa{padding:12px}.hist-ficha img{width:64px;height:82px}.hist-poder-texto{font-size:1.02rem}}';
+    document.head.appendChild(st);
+  }
+  function fichaHistoriador(h,rotulo,estado,destaque){
+    var T=tempos(),slug=slugHistoriador(h.nome);
+    var habEstado=estado?(estado.histVirada?'<span class="hist-estado usada">usada neste turno</span>':'<span class="hist-estado">pronta</span>'):'';
+    var teseEstado=estado?(estado.teseUsada?'<span class="hist-estado usada">já usada</span>':'<span class="hist-estado">pronta</span>'):'';
+    return '<article class="hist-ficha'+(destaque?' destaque':'')+'" data-hist-ficha="'+esc(h.nome)+'">'+
+      '<div class="hist-ficha-topo"><img src="img/retratos/'+slug+'.jpg" alt="Retrato de '+esc(h.nome)+'" onerror="this.onerror=null;this.src=\'img/historiadores/'+slug+'.jpg\'"><div>'+
+      (rotulo?'<div><b>'+esc(rotulo)+'</b></div>':'')+'<h3>'+esc(h.nome)+'</h3><div class="epiteto">'+esc(h.epiteto||'')+'</div>'+
+      '<div class="hist-tempos">'+h.tempos.map(function(t){return (T[t]?T[t].simbolo+' ':'')+esc(t)}).join(' + ')+'</div></div></div>'+
+      '<div class="hist-poder-texto"><b>✦ Habilidade'+habEstado+'</b>'+esc(h.habilidade)+'</div>'+
+      '<div class="hist-poder-texto"><b>🔴 Tese — 1 vez por partida'+teseEstado+'</b>'+esc(h.tese)+'</div></article>';
+  }
+  function garantirPainelHistoriadores(){
+    injetarEstiloHistoriadores();
+    var painel=document.getElementById('painel-historiadores');
+    if(painel)return painel;
+    painel=document.createElement('div');painel.id='painel-historiadores';painel.setAttribute('role','dialog');painel.setAttribute('aria-modal','true');painel.setAttribute('aria-labelledby','painel-hist-titulo');
+    painel.innerHTML='<div class="hist-painel-caixa"><div class="hist-painel-topo"><h2 id="painel-hist-titulo">Historiadores: habilidade e Tese</h2><button type="button" class="hist-painel-fechar" data-fechar-hist aria-label="Fechar painel dos historiadores">✕</button></div><div class="hist-painel-grade"></div></div>';
+    document.body.appendChild(painel);
+    painel.addEventListener('click',function(ev){if(ev.target===painel||ev.target.closest('[data-fechar-hist]'))fecharPainelHistoriadores();});
+    return painel;
+  }
+  var focoAntesHist=null;
+  function abrirPainelHistoriadores(nomeDestaque){
+    var painel=garantirPainelHistoriadores(),grade=painel.querySelector('.hist-painel-grade');
+    if(G&&G.voce&&G.ia){
+      grade.innerHTML=fichaHistoriador(G.voce.hist,'Você',G.voce,nomeDestaque===G.voce.hist.nome)+fichaHistoriador(G.ia.hist,'IA',G.ia,nomeDestaque===G.ia.hist.nome);
+    }else{
+      grade.innerHTML=Object.values(historiadores()).map(function(h){return fichaHistoriador(h,'',null,nomeDestaque===h.nome)}).join('');
+    }
+    focoAntesHist=document.activeElement;painel.classList.add('aberto');document.body.style.overflow='hidden';
+    var fechar=painel.querySelector('[data-fechar-hist]');if(fechar)fechar.focus();
+    if(nomeDestaque){var alvo=grade.querySelector('[data-hist-ficha="'+CSS.escape(nomeDestaque)+'"]');if(alvo)alvo.scrollIntoView({block:'nearest'});}
+  }
+  function fecharPainelHistoriadores(){
+    var painel=document.getElementById('painel-historiadores');if(!painel||!painel.classList.contains('aberto'))return;
+    painel.classList.remove('aberto');document.body.style.overflow='';
+    if(focoAntesHist&&focoAntesHist.focus)focoAntesHist.focus();
+  }
+  function garantirBotaoHistoriadores(){
+    garantirPainelHistoriadores();
+    if(document.getElementById('btn-historiadores'))return;
+    var b=document.createElement('button');b.id='btn-historiadores';b.type='button';b.className='btn-hud';b.textContent='✦';b.title='Habilidades e Teses dos historiadores';b.setAttribute('aria-label','Ver habilidades e Teses dos historiadores');
+    b.addEventListener('click',function(){som('clique');abrirPainelHistoriadores();});
+    var ref=$('#btn-regras');if(ref&&ref.parentNode)ref.parentNode.insertBefore(b,ref);else document.body.appendChild(b);
+  }
+
   function telaInicial() {
     var T = tempos();
     var alvo = $("#escolha");
@@ -719,6 +787,7 @@
         '<div class="tempos">' + t0.simbolo + " " + esc(h.tempos[0]) + " + " +
         t1.simbolo + " " + esc(h.tempos[1]) + "</div>" +
         "<p>" + esc(h.resumo || "") + "</p>" +
+        '<button type="button" class="btn-ver-hist" data-ver-hist="' + esc(h.nome) + '">✦ Ver habilidade e Tese</button>' +
         '<button type="button" class="btn btn-danger primario w-100" data-deck="' + esc(chave) +
         '" style="min-height:48px">Jogar de ' + esc(h.nome) + "</button></div>";
     }).join("");
@@ -803,6 +872,10 @@
       }
       var fechar = ev.target.closest('[data-acao="fechar-detalhe"]');
       if (fechar) { detalheFixado = false; $("#detalhe").classList.remove("aberto"); $("#detalhe").classList.add("inspetor-oculto"); return; }
+      var verHist = ev.target.closest("[data-ver-hist]");
+      if (verHist) { som("clique"); abrirPainelHistoriadores(verHist.getAttribute("data-ver-hist")); return; }
+      var retrato = ev.target.closest(".hs-retrato[data-carta]");
+      if (retrato) { som("clique"); abrirPainelHistoriadores(retrato.getAttribute("data-carta")); return; }
       var deck = ev.target.closest("[data-deck]");
       if (deck) { som("clique"); comecar(deck.getAttribute("data-deck")); return; }
       var cartaEl = ev.target.closest("[data-carta]");
@@ -847,7 +920,7 @@
       if (cartaEl) mostrarDetalhe(cartaEl.getAttribute("data-carta"));
     });
     document.addEventListener("keydown", function (ev) {
-      if (ev.key === "Escape") { fecharDescarte(); return; }
+      if (ev.key === "Escape") { fecharPainelHistoriadores(); fecharDescarte(); return; }
       if (ev.key !== "Enter" && ev.key !== " ") return;
       var cartaEl = ev.target.closest && ev.target.closest("[data-carta]");
       if (cartaEl) { ev.preventDefault(); cartaEl.click(); }
@@ -887,6 +960,7 @@
     injetarEstiloJogo();
     garantirEstrutura();
     garantirModalDescarte();
+    garantirBotaoHistoriadores();
     prepararGavetaLog();
     var detalhe = $("#detalhe");
     if (detalhe && !detalhe.innerHTML.trim()) {
@@ -896,5 +970,5 @@
     ligarInteracoes();
   }
 
-  window.AcervoUI = { iniciar: iniciar, render: render, mostrarDetalhe: mostrarDetalhe };
+  window.AcervoUI = { iniciar: iniciar, render: render, mostrarDetalhe: mostrarDetalhe, abrirHistoriadores: abrirPainelHistoriadores };
 })();
