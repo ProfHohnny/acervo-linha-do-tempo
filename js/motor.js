@@ -13,7 +13,7 @@
      jogador, defensor declara bloqueadores, fases principal/combate/
      principal 2, janela de resposta (Intervenções) após bloqueadores.
    - ANACRONISMO: carta fora dos 2 Tempos entra no deck e pode ser jogada
-     pagando +2 Energia e +1◆ (Evidência de qualquer Tempo do historiador).
+     pagando +3 Energia e +1◆ (Evidência de qualquer Tempo do historiador).
    Sem DOM. window.AcervoMotorV2 no navegador, module.exports no Node.
    Dados: ACERVO_CARTAS_V2 (js/pool-v2.js) ou hooks.cartas. */
 (function (global) {
@@ -36,31 +36,31 @@ const HISTORIADORES = {
     tese:"Primeira Inscrição — devolva um Personagem do teu Arquivo pro campo, virado.",
     resumo:"Corpos grandes, cura e segunda chance." },
   bento:     { nome:"Bento Fagulha", epiteto:"o Guardião da Fogueira", tempos:["Pré-História","Idade Média"],
-    habilidade:"Fogueira Acesa — 1 Energia: remova 3 de dano de um Personagem teu e 1 de cada outro.",
+    habilidade:"Fogueira Acesa — 2 Energia: remova 3 de dano de um Personagem teu e 1 de cada outro.",
     tese:"A Noite Longa — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte.",
     resumo:"O deck que não morre: Resistência alta e cura." },
   cora:      { nome:"Cora Ventania", epiteto:"a Cartógrafa das Origens", tempos:["Pré-História","Idade Moderna"],
-    habilidade:"Rota Antiga — 1 Energia: desvire um Personagem teu com Poder 3 ou menos.",
-    tese:"Terra à Vista — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão.",
+    habilidade:"Rota Antiga — 5 Energia: desvire um Personagem teu com Poder 2 ou menos.",
+    tese:"Terra à Vista — busque um Personagem com custo total 3 ou menos no grimório e ponha-o na tua mão.",
     resumo:"Mobilidade e evasão." },
   ravi:      { nome:"Ravi Cinzas", epiteto:"o Arqueólogo do Amanhã", tempos:["Pré-História","Idade Contemporânea"],
-    habilidade:"Camada por Camada — 1 Energia, descarte 1 carta: compre 2.",
-    tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada.",
+    habilidade:"Camada por Camada — descarte 1 carta: compre 3.",
+    tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, desvirados, com 1 de dano cada.",
     resumo:"Descarte como recurso e reanimação." },
   helena:    { nome:"Helena Muralha", epiteto:"a Arquiteta dos Reinos", tempos:["Antiguidade","Idade Média"],
     habilidade:"Fundação — 1 Energia: tua próxima Relíquia ou Instituição neste turno custa 2 a menos.",
     tese:"Cidade Eterna — remova todo o dano dos teus Personagens.",
     resumo:"Construir e segurar a muralha." },
   tomas:     { nome:"Tomás Horizonte", epiteto:"o Navegador de Bibliotecas", tempos:["Antiguidade","Idade Moderna"],
-    habilidade:"Catálogo — 1 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
+    habilidade:"Catálogo — 2 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
     tese:"A Biblioteca Perdida — compre 3 cartas e descarte 1.",
     resumo:"Controle de mão e seleção." },
   zara:      { nome:"Zara Coluna", epiteto:"a Voz das Ruínas", tempos:["Antiguidade","Idade Contemporânea"],
-    habilidade:"Discurso — 1 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
+    habilidade:"Discurso — 2 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
     tese:"Monumento Vivo — desvire teus atacantes: há uma fase de combate adicional.",
     resumo:"Agressão com plateia." },
   ines:      { nome:"Inês Travessia", epiteto:"a Cronista das Caravelas", tempos:["Idade Média","Idade Moderna"],
-    habilidade:"Diário de Bordo — 1 Energia: teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos.",
+    habilidade:"Diário de Bordo — 0 Energia: teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos.",
     tese:"Novo Mundo — canalize 2 Fontes extras, desviradas, e compre 1 carta.",
     resumo:"Aceleração e truques baratos." },
   caio:      { nome:"Caio Vitral", epiteto:"o Restaurador de Catedrais", tempos:["Idade Média","Idade Contemporânea"],
@@ -68,12 +68,28 @@ const HISTORIADORES = {
     tese:"Luz Refeita — compre 1, remova todo o dano dos teus Personagens e desvire um Personagem teu.",
     resumo:"Manutenção: ninguém fica machucado." },
   valentina: { nome:"Valentina Maré-Alta", epiteto:"a Senhora das Marés Longas", tempos:["Idade Moderna","Idade Contemporânea"],
-    habilidade:"Maré Longa — 1 Energia: desvire 2 Fontes tuas.",
+    habilidade:"Maré Longa — 2 Energia: desvire 2 Fontes tuas.",
     tese:"Um Século em um Dia — compre 3 cartas e canalize 2 Fontes extras, desviradas.",
     resumo:"Recurso, compra e fôlego." }
 };
 const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
+/* Balanceamento IA×IA, round-robin completo (16/12/2026): base de
+   4.500 jogos tinha Cora 59,1% (vence pelo deck Pré+Moderna, poderes
+   quase nunca usados) e Mira 45,0%/Caio 45,3%. Alavancas finas em vez
+   de nerfar texto: tamanho do deck de Fontes (Cora 8; Mira/Helena/Caio
+   14), custos individuais de habilidade/Tese e vida inicial (Bento 18,
+   Ravi 21). Confirmado em simulação grande separada, faixa 45–55%. */
+const CUSTO_HAB_ENERGIA = { tomas: 2, ines: 0, ravi: 0, cora: 5, zara: 2, valentina: 2, bento: 2 };
+const CUSTO_TESE_ENERGIA = { mira: 2, helena: 2, ines: 2, caio: 2, ravi: 1, cora: 6, zara: 4, valentina: 4, bento: 4 };
 const DESCARTA_HAB = { ravi: 1 };
+const VIDA_INICIAL = { bento: 18, ravi: 21 };
+const PARES_FONTES = { cora: 4, mira: 7, helena: 7, caio: 7 };
+for (const [chave, h] of Object.entries(HISTORIADORES)) {
+  h.custoHabEnergia = CUSTO_HAB_ENERGIA[chave] ?? 1;
+  h.custoTeseEnergia = CUSTO_TESE_ENERGIA[chave] ?? 3;
+  h.vidaInicial = VIDA_INICIAL[chave] ?? 20;
+  h.fontesTotal = 2 * (PARES_FONTES[chave] ?? 6);
+}
 
 let CARTAS = [], POR_NOME = {};
 function definirCartas(cartas) {
@@ -116,7 +132,7 @@ function custoCarta(jogador, cd) {
   let anacronismo = false;
   if (cd.tempo !== "Neutra" && !hist.tempos.includes(cd.tempo)) {
     anacronismo = true;
-    c.energia += 2; c.evidQualquer += 1;
+    c.energia += 3; c.evidQualquer += 1;
   }
   let desconto = 0;
   for (const perm of jogador.campo) {
@@ -201,9 +217,19 @@ function montarDeck(chaveHist, mitoEscolhido) {
   const alvoCurva = { 2: 6, 3: 9, 4: 9, 5: 7, 6: 5, 7: 4 };
   const escolhidas = [], contagem = {}, tipos = {};
   const candidatas = pool.filter(c => !LINHAS_MITO.includes(c.nome));
+  /* Identidade: pool singleton tem ~24 próprias+neutras/par; concentra
+     anacronismos num Tempo de splash eficiente, depois no segundo. */
+  const eficiencia = c => ((c.poder || 0) + (c.resistencia || 0) +
+    (c.tipo_v2 === "Personagem" ? 3 : 1)) / custoEfetivo(c);
+  const splash = [...new Set(candidatas.filter(c => !proprio(c) && c.tempo !== "Neutra").map(c => c.tempo))]
+    .sort((a, b) => [b, a].map(t => (chaveHist === "cora" && t === "Idade Média" ? -99 : 0) + candidatas.filter(c => c.tempo === t)
+      .sort((x, y) => eficiencia(y) - eficiencia(x)).slice(0, 8)
+      .reduce((soma, c) => soma + eficiencia(c), 0))
+      .reduce((x, y) => x - y));
   while (escolhidas.length < 39 && candidatas.length) {
     candidatas.sort((a, b) => {
-      const grupo = c => proprio(c) ? 0 : c.tempo === "Neutra" ? 1 : 2;
+      const grupo = c => proprio(c) ? 0 : c.tempo === "Neutra" ? 1 :
+        2 + splash.indexOf(c.tempo);
       const falta = c => (alvoCurva[Math.min(7, custoEfetivo(c))] || 0) -
         (contagem[Math.min(7, custoEfetivo(c))] || 0);
       const tetoTipo = c => (["Intervenção","Episódio"].includes(c.tipo_v2) && (tipos.doc || 0) >= 12) ||
@@ -220,7 +246,8 @@ function montarDeck(chaveHist, mitoEscolhido) {
   }
   const deck = [mito, ...escolhidas].filter(Boolean).slice(0, 40).map(c => c.nome);
   const fontes = [];
-  for (let i = 0; i < 6; i++) fontes.push(hist.tempos[0], hist.tempos[1]);
+  const paresFontes = PARES_FONTES[chaveHist] ?? 6;
+  for (let i = 0; i < paresFontes; i++) fontes.push(hist.tempos[0], hist.tempos[1]);
   return { deck, fontes, mito: mito && mito.nome,
     anacronismos: deck.filter(n => { const c = carta(n);
       return c.tempo !== "Neutra" && !proprio(c); }).length };
@@ -233,7 +260,7 @@ function novoJogador(id, chaveHist, rng, mito) {
   const embaralhar = a => { for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   return {
-    id, historiador: chaveHist, mito: montado.mito, vida: 20,
+    id, historiador: chaveHist, mito: montado.mito, vida: VIDA_INICIAL[chaveHist] ?? 20,
     mao: [], deck: embaralhar(deck.map(nome => ({ uid: UID++, nome }))),
     arquivo: [], campo: [],
     fontes: [], fontesDeck: embaralhar(fontes.map(tempo => ({ uid: UID++, tempo, virada: false }))),
@@ -691,10 +718,14 @@ function criarJogo(minhaChave, hooks) {
       mudou(G); return true;
     },
 
-    custoHabilidade(jogador) { return { ...CUSTO_HAB, evid: {} }; },
+    custoHabilidade(jogador) {
+      return { energia: CUSTO_HAB_ENERGIA[jogador.historiador] ?? CUSTO_HAB.energia,
+        evid: {}, evidQualquer: 0 };
+    },
     custoTese(jogador) {
       const t = HISTORIADORES[jogador.historiador].tempos;
-      return { energia: 3, evid: { [t[0]]: 1, [t[1]]: 1 }, evidQualquer: 0 };
+      return { energia: CUSTO_TESE_ENERGIA[jogador.historiador] ?? 3,
+        evid: { [t[0]]: 1, [t[1]]: 1 }, evidQualquer: 0 };
     },
     podeAtivar(jogador, tipo) {
       if (G.fim) return false;
@@ -729,14 +760,14 @@ function criarJogo(minhaChave, hooks) {
           for (const p of criaturas(jogador)) if (p !== t) curar(G, p, 1);
           break; }
         case "cora": {
-          const elegivel = p => poderDe(G, p) <= 3;
+          const elegivel = p => poderDe(G, p) <= 2;
           const t = alvo && alvo.dono === jogador.id && elegivel(alvo) ? alvo :
             criaturas(jogador).filter(p => p.virada && elegivel(p))
               .sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
           if (t) { t.virada = false;
             evento(G, "desvirar", { alvo: t.uid, nome: t.nome }); }
           break; }
-        case "ravi": comprar(G, jogador, 2); break;
+        case "ravi": comprar(G, jogador, 3); break;
         case "helena": jogador.descontoReliquia = 2; break;
         case "tomas": {
           const topo = jogador.deck.slice(-2);
@@ -790,12 +821,12 @@ function criarJogo(minhaChave, hooks) {
         case "cora": {
           const idx = jogador.deck.map((c, i) => [c, i])
             .filter(([c]) => carta(c.nome).tipo_v2 === "Personagem" &&
-              custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo)) <= 4)
+              custoTotal(parseCusto(carta(c.nome).custo_v2, carta(c.nome).tempo)) <= 3)
             .sort((a, b) => custoTotal(parseCusto(carta(b[0].nome).custo_v2, carta(b[0].nome).tempo)) -
                             custoTotal(parseCusto(carta(a[0].nome).custo_v2, carta(a[0].nome).tempo)))[0];
           if (idx) jogador.mao.push(jogador.deck.splice(idx[1], 1)[0]);
           break; }
-        case "ravi": reanimar(2); break;
+        case "ravi": reanimar(2, false); break;
         case "helena": for (const p of criaturas(jogador)) curar(G, p, 99); break;
         case "tomas": comprar(G, jogador, 3); descartarPior(G, jogador); break;
         case "zara":

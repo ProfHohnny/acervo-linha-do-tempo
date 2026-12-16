@@ -17,12 +17,14 @@ estilo Pokémon e saiu a vitória por 6 Marcos.
   não bloqueia e não pode ser alvo: ele define os **2 Tempos Históricos**
   (as "cores") do teu deck e te dá uma **habilidade** e uma **Tese**
   ativadas pagando Fontes.
-- Cada jogador começa com **20 de Memória** (a vida). **Vence por
+- Cada jogador começa com **20 de Memória** (a vida; exceções de
+  balanceamento: Bento 18, Ravi 21). **Vence por
   nocaute**: zerar a Memória do oponente com dano de combate não
   bloqueado e efeitos. Ficar sem cartas pra comprar também perde.
 - Deck principal de **40 cartas singleton** (1 cópia de cada), com
   **1 Mito transformável** por deck.
-- **Fontes** são o recurso, estilo Riftbound: deck separado de 12,
+- **Fontes** são o recurso, estilo Riftbound: deck separado de 12
+  (Cora 8; Mira, Helena e Caio 14, por balanceamento),
   canaliza **2 por turno**.
 
 Não tem fraqueza entre Tempos. O que separa cada Tempo é o que as cartas
@@ -53,9 +55,12 @@ Tu jogas de Mira Talha contra a Valentina pilotada pela IA.
 O historiador **nunca entra em campo**. Ele fica no Gabinete a partida
 inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 
-- **Habilidade** — custa **1 Energia**, **1× por turno**.
-- **Tese** — custa **3 Energia + 1◆ de Evidência de cada um dos 2
-  Tempos**, **1× por turno**. A Tese **não** é mais 1× por partida: é a
+- **Habilidade** — custa **1 Energia** na maioria (Inês e Ravi 0;
+  Tomás, Zara, Valentina e Bento 2; Cora 5), **1× por turno**.
+- **Tese** — custa **3 Energia + 1◆ de Evidência de cada um dos 2**
+  Tempos na maioria (Mira, Helena, Inês e Caio 2; Ravi 1; Zara,
+  Valentina e Bento 4; Cora 6), **1× por turno**. A Tese **não** é mais
+  1× por partida: é a
   habilidade-assinatura cara do historiador, repetível todo turno se tu
   tiveres Fontes pra pagar.
 - Habilidade e Tese podem ser ativadas na tua fase principal e na
@@ -63,7 +68,8 @@ inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 
 ### Fontes: canalizar, virar, reciclar
 
-- Deck separado de **12 Fontes** (6 de cada Tempo do historiador).
+- Deck separado de **12 Fontes** (6 de cada Tempo; Cora 8, Mira/
+  Helena/Caio 14).
 - No início do teu turno, **canaliza 2 Fontes** desviradas. Sem terrenos
   no deck principal: sem mana screw, sem flood.
 - **Virar** uma Fonte = **1 Energia** (genérica, paga qualquer custo).
@@ -78,7 +84,7 @@ inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 - **40 cartas, 1 cópia de cada** (singleton, espírito Commander/Brawl).
 - Cartas dos teus 2 Tempos e neutras (§) custam o preço impresso.
 - **Anacronismo**: carta fora dos teus Tempos pode entrar no deck, mas
-  custa **+2 Energia e +1◆** (Evidência de qualquer um dos teus Tempos)
+  custa **+3 Energia e +1◆** (Evidência de qualquer um dos teus Tempos)
   pra jogar. A carta marca o Anacronismo no detalhe antes de confirmar.
 - **1 Mito transformável por deck**, de um dos teus 2 Tempos.
   Anacronismo não libera Mito fora da identidade.
@@ -157,7 +163,7 @@ A face **Mito é full art**.
 | **Assalto N** | +N/+0 enquanto ataca. |
 | **Sustento** | Dano que ela causa cura tua Memória na mesma quantidade. |
 | **Perene** | Indestrutível. |
-| **Anacronismo** | Carta fora dos teus Tempos: +2 Energia e +1◆ pra jogar. |
+| **Anacronismo** | Carta fora dos teus Tempos: +3 Energia e +1◆ pra jogar. |
 
 ### Símbolos
 
@@ -177,10 +183,11 @@ A face **Mito é full art**.
 
 ## Os 10 historiadores
 
-Todos ficam no Gabinete, fora de campo. Habilidade custa 1 Energia e
-Tese custa 3 Energia + 1◆ de cada Tempo, **cada uma 1× por turno**.
+Todos ficam no Gabinete, fora de campo. Custos padrão: habilidade
+1 Energia, Tese 3 Energia + 1◆ de cada Tempo, **cada uma 1× por
+turno**; exceções individuais de balanceamento nas Regras acima.
 
-| Historiador | Tempos | Habilidade (1 Energia) | Tese (3 + ◆◆) |
+| Historiador | Tempos | Habilidade | Tese |
 |---|---|---|---|
 | **Mira Talha**, a Cronista da Pedra | ✋ + 🏛 | **Escavação** — olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo. |
 | **Bento Fagulha**, o Guardião da Fogueira | ✋ + 🛡 | **Fogueira Acesa** — remova 3 de dano de um Personagem teu e 1 de cada outro. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |

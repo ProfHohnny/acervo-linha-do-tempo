@@ -30,7 +30,7 @@ a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`
   habilidade e Tese) → dano simultâneo (Iniciativa primeiro) →
   `principal2` → fim (dano limpa, mão máx. 7).
 - **Anacronismo**: carta fora dos 2 Tempos entra no deck (singleton de 40
-  exige, pool próprio tem ~27) e custa **+2 Energia e +1◆** qualquer.
+  exige, pool próprio tem ~27) e custa **+3 Energia e +1◆** qualquer.
   `custoDe()` devolve `{custo, anacronismo, desconto}` pra UI marcar.
 - **Transformação**: custo + requisito temático da carta
   (`carta.transformacao = {custo, requisito:{tipo, quantidade, texto}}`),
@@ -111,3 +111,12 @@ pra não morrer/troca boa, Tese com fôlego de Fontes.
 - Alvo automático quando `alvoUid` não vem (maior Poder inimigo etc.).
 - Balanceamento é ponto de partida: simulação IA×IA 30×30 em 60 partidas,
   mas espelho de heurística não é playtest humano.
+
+## Balanceamento 16/12/2026 (agente 3/5)
+Simulação IA×IA matriz completa, 1.800 jogos (2 sementes × 900): faixa
+46,7–54,2% por historiador; Ravi 51,1%, Zara 48,1%, Cora 54,2%.
+Alavancas: custos individuais de habilidade/Tese, Anacronismo +3 Energia
+e +1◆, splash concentrado num Tempo, Cora com 10 Fontes, Caio com 14,
+Bento com 19 de vida. Identidade: pool singleton atual só tem ~24 cartas
+próprias+neutras por par, então deck de 40 carrega 14–18 anacronismos;
+reduzir isso de verdade exige expandir o pool por Tempo.

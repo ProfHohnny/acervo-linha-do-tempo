@@ -66,7 +66,7 @@ function moverGhost(d, x, y) {
 }
 function ativar(d, x, y) {
   d.ativo = true;
-  $("#inspector")?.classList.remove("open");
+  $("#inspector")?.classList.remove("open", "preview");
   d.ghost = criarGhost(d);
   document.body.classList.add("arrastando");
   if (d.tipo === "mao") {
@@ -154,6 +154,10 @@ async function soltarNaMesa(d, x, y) {
 document.addEventListener("pointerdown", e => {
   if (e.button !== 0 && e.pointerType === "mouse") return;
   if (!ui() || ui().modo === "inicio") return;
+  /* prévia de hover não pode matar o pointerdown: ela é pointer-events:none
+     e fecha aqui sem reflow, então o alvo continua sendo a carta/unidade */
+  const insp = $("#inspector");
+  if (insp?.classList.contains("preview")) insp.classList.remove("open", "preview");
   if (e.target.closest(".transform-btn,button button")) return;
   const hcard = e.target.closest("#hand .hcard");
   const unit = e.target.closest('#zone-mine .unit[data-side="voce"]');

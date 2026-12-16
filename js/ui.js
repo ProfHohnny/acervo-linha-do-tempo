@@ -140,7 +140,8 @@ function unitEl(p, side) {
     b.appendChild(t);
   }
   b.onclick = () => cliquePerm(p, side);
-  b.onmouseenter = () => inspecionar(p.nome);
+  b.onmouseenter = () => inspecionar(p.nome, null, true);
+  b.onmouseleave = fecharPreview;
   return b;
 }
 /* ---------- transformação Mito: custo em pips + requisito ---------- */
@@ -212,8 +213,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 });
-function inspecionar(nome, idxMao) {
+/* Hover = prévia flutuante (sem reflow, sem capturar o ponteiro: não mata
+   o pointerdown do drag nem encolhe a mão). Clique = inspetor fixado,
+   com coluna reservada e botões clicáveis. */
+function fecharPreview() {
+  const el = $("#inspector");
+  if (el.classList.contains("preview")) el.classList.remove("open", "preview");
+}
+function inspecionar(nome, idxMao, preview) {
   const c = jogo.cartaDe(nome), el = $("#inspector");
+  if (preview && (document.body.classList.contains("arrastando") ||
+      (el.classList.contains("open") && !el.classList.contains("preview")))) return;
   const legal = idxMao != null && jogo.acoesLegais("voce").cartasJogaveis.includes(idxMao);
   const info = idxMao != null ? jogo.custoDe(jogo.estado.jogadores.voce, nome) : null;
   el.innerHTML = `<img src="${imgCarta(nome)}" alt="${nome}"><h4>${nome}</h4>
@@ -225,7 +235,8 @@ function inspecionar(nome, idxMao) {
    <div class="row">${idxMao != null ? `<button class="play" id="insp-play" ${legal && !ocupado ? "" : "disabled"}>Jogar carta</button>` : ""}
    <button class="close" id="insp-close">Fechar</button></div>`;
   el.classList.add("open");
-  $("#insp-close").onclick = () => el.classList.remove("open");
+  el.classList.toggle("preview", !!preview);
+  $("#insp-close").onclick = () => el.classList.remove("open", "preview");
   const play = $("#insp-play");
   if (play) play.onclick = () => {
     el.classList.remove("open"); eventos = [];
@@ -265,19 +276,22 @@ function render() {
     const info = jogo.custoDe(me, inst.nome);
     b.className = "hcard" + (legais.has(i) && !ocupado ? " playable" : "");
     b.innerHTML = `<img src="${imgCarta(inst.nome)}" alt="${inst.nome}">
-      <span class="cost${info.anacronismo ? " anac" : ""}">${jogo.cartaDe(inst.nome).custo_v2 || "0"}${info.anacronismo ? " +2◆" : ""}</span>`;
+      <span class="cost${info.anacronismo ? " anac" : ""}">${jogo.cartaDe(inst.nome).custo_v2 || "0"}${info.anacronismo ? " +3◆" : ""}</span>`;
     b.onclick = () => inspecionar(inst.nome, i);
-    b.onmouseenter = () => inspecionar(inst.nome, i);
+    b.onmouseenter = () => inspecionar(inst.nome, i, true);
+    b.onmouseleave = fecharPreview;
     return b;
   }));
+  const fonteCurta = { "Pré-História": "Pré-Hist.", "Antiguidade": "Antig.",
+    "Idade Média": "Média", "Idade Moderna": "Moderna", "Idade Contemporânea": "Contemp." };
   $("#fontes").innerHTML = me.fontes.map(f =>
-    `<figure><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}"><span>${f.tempo.replace("Idade ", "")}</span></figure>`).join("");
+    `<figure><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span>${fonteCurta[f.tempo] || f.tempo}</span></figure>`).join("");
   $("#fontes-label").textContent =
     `Fontes ${me.fontes.filter(f => !f.virada).length}/${me.fontes.length} prontas · virar = Energia · reciclar = Evidência ◆ · deck ${me.fontesDeck.length}`;
   const hab = $("#btn-hab"), tese = $("#btn-tese");
   const nomePoder = t => t.split(" — ")[0];
-  hab.innerHTML = `<img src="img/icones/${slug(eu.nome)}-habilidade.jpg" alt="">✦ ${nomePoder(eu.habilidade)}<span class="once">HABILIDADE · 1×/TURNO</span><span class="cost">1 Energia</span>`;
-  tese.innerHTML = `<img src="img/icones/${slug(eu.nome)}-tese.jpg" alt="">🔴 ${nomePoder(eu.tese)}<span class="once">TESE · 1×/TURNO</span><span class="cost">3 + ◆◆</span>`;
+  hab.innerHTML = `<img src="img/icones/${slug(eu.nome)}-habilidade.jpg" alt="">✦ ${nomePoder(eu.habilidade)}<span class="once">HABILIDADE · 1×/TURNO</span><span class="cost">${jogo.custoHabilidade(me).energia} Energia</span>`;
+  tese.innerHTML = `<img src="img/icones/${slug(eu.nome)}-tese.jpg" alt="">🔴 ${nomePoder(eu.tese)}<span class="once">TESE · 1×/TURNO</span><span class="cost">${jogo.custoTese(me).energia} + ◆◆</span>`;
   hab.title = eu.habilidade; tese.title = eu.tese;
   hab.disabled = ocupado || modo === "inicio" || !jogo.podeAtivar(me, "habilidade");
   tese.disabled = ocupado || modo === "inicio" || !jogo.podeAtivar(me, "tese");
@@ -287,6 +301,8 @@ function render() {
      <div><img src="img/verso.jpg" alt=""><br>IA ${foe.deck.length}</div>`;
   $("#log").innerHTML = G.log.slice(-24).map(l => `<div>${l}</div>`).join("");
   $("#log").scrollTop = 1e6;
+  if (modo === "atacar" || modo === "bloquear" ||
+      G.fase === "bloqueadores" || G.fase === "resposta") fecharPreview();
   pintarCombate(); botaoPrincipal();
   requestAnimationFrame(desenharSetas);
   if (G.fim && modo !== "dano") overlayFim();
@@ -307,7 +323,9 @@ function pintarCombate() {
   else if (modo === "inicio") prompt.textContent = "Mão inicial de 7 cartas.";
   else if (modo === "atacar") prompt.innerHTML = selAtk.size
     ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da oponente. Clique de novo pra tirar, ou confirme.`
-    : "Clique nas tuas criaturas prontas (contorno dourado) pra declarar <b>atacantes</b>.";
+    : atacantesLegais().length
+      ? "Clique nas tuas criaturas prontas (contorno dourado) pra declarar <b>atacantes</b>."
+      : "Sem criaturas prontas pra atacar — <b>pula o combate</b> no botão abaixo.";
   else if (modo === "bloquear") prompt.innerHTML = selBlk
     ? "🛡 Agora clique no <b>atacante</b> que ela vai bloquear."
     : `🛡 ${HIST[jogo.estado.jogadores.ia.historiador].nome} atacou! Clique numa criatura tua, depois no atacante. Sem bloqueio, o dano vai <b>direto na tua Memória</b>.`;
@@ -349,14 +367,20 @@ function pintarCombate() {
     G.atual === "ia" && (G.atacantes || []).some(uid => !ps.some(([a]) => a === uid)));
 }
 function desenharSetas() {
+  if (!jogo) return;
   const layer = $("#arrow-layer"), fr = $("#field").getBoundingClientRect();
   layer.replaceChildren();
   const NS = "http://www.w3.org/2000/svg";
   const centro = el => { const r = el.getBoundingClientRect();
     return { x: r.left - fr.left + r.width / 2, y: r.top - fr.top + r.height / 2 }; };
+  let nSeta = 0;
   const seta = (a, b, cor, rotulo) => {
     if (!a || !b) return;
-    const p1 = centro(a), p2 = centro(b);
+    const p1 = centro(a), p2 = centro(b), idx = nSeta++;
+    /* alvo fora do campo (Memória no trilho): para na borda do campo,
+       nunca atravessa inspetor/trilho; rótulo escalonado e contido */
+    p2.x = Math.max(56, Math.min(fr.width - 56, p2.x));
+    p2.y = Math.max(28, Math.min(fr.height - 28, p2.y));
     const path = document.createElementNS(NS, "path");
     path.setAttribute("d", `M${p1.x} ${p1.y} Q${(p1.x + p2.x) / 2} ${(p1.y + p2.y) / 2 - 42} ${p2.x} ${p2.y}`);
     path.setAttribute("fill", "none"); path.setAttribute("stroke", cor);
@@ -365,7 +389,9 @@ function desenharSetas() {
     path.setAttribute("marker-end", `url(#ah-${cor === "#38b6d3" ? "blk" : "atk"})`);
     layer.appendChild(path);
     const t = document.createElementNS(NS, "text");
-    t.setAttribute("x", (p1.x + p2.x) / 2); t.setAttribute("y", (p1.y + p2.y) / 2 - 20);
+    t.setAttribute("x", Math.max(62, Math.min(fr.width - 62, p1.x + (p2.x - p1.x) * .68)));
+    t.setAttribute("y", Math.max(20, Math.min(fr.height - 14,
+      p1.y + (p2.y - p1.y) * .68 - 16 - (idx % 3) * 24)));
     t.setAttribute("fill", cor); t.setAttribute("font-size", "13");
     t.setAttribute("font-weight", "bold"); t.setAttribute("text-anchor", "middle");
     t.setAttribute("style", "paint-order:stroke;stroke:#0d1517;stroke-width:4");
@@ -384,8 +410,8 @@ function desenharSetas() {
 function botaoPrincipal() {
   const b = $("#btn-main"), G = jogo.estado;
   if (G.fim) { b.textContent = "↺ JOGAR DE NOVO"; b.disabled = false; b.onclick = novoJogo; return; }
-  if (modo === "inicio") { b.textContent = "…"; b.disabled = true; return; }
-  if (ocupado) { b.textContent = "…"; b.disabled = true; return; }
+  if (modo === "inicio") { b.textContent = "ESCOLHE A MÃO INICIAL"; b.disabled = true; return; }
+  if (ocupado) { b.textContent = "RESOLVENDO…"; b.disabled = true; return; }
   b.disabled = false;
   if (modo === "atacar") {
     b.textContent = selAtk.size ? `⚔ ATACAR COM ${selAtk.size}` : "PULAR COMBATE →";
@@ -560,8 +586,8 @@ async function continuarIA() {
   ocupado = false; render();
   if (!jogo.estado.fim && jogo.estado.atual === "ia") await turnoIA();
 }
-$("#btn-hab").onclick = () => { if (!ocupado) { eventos = []; jogo.ativarHabilidade("voce"); render(); } };
-$("#btn-tese").onclick = () => { if (!ocupado) { eventos = []; jogo.ativarTese("voce"); render(); } };
+$("#btn-hab").onclick = () => { if (jogo && !ocupado) { eventos = []; jogo.ativarHabilidade("voce"); render(); } };
+$("#btn-tese").onclick = () => { if (jogo && !ocupado) { eventos = []; jogo.ativarTese("voce"); render(); } };
 $("#btn-start-match").onclick = iniciarPartida;
 $("#btn-restart").onclick = () => { $("#overlay").classList.remove("open"); novoJogo(); };
 addEventListener("resize", () => requestAnimationFrame(desenharSetas));

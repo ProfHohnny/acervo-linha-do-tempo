@@ -254,6 +254,376 @@ border-radius:13px;padding:16px 28px;font-size:17px;font-weight:bold;box-shadow:
 @media(max-width:520px){.select-screen{padding:12px}.hist-card{min-height:205px}.hist-card img{height:112px}
 .myth-options{grid-template-columns:1fr}.hist-card b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+
+/* ===== correção defeitos board: inspetor/mão/Fontes/centro (Arena×Riftbound) ===== */
+:root{--card-h:min(21dvh,196px);--hand-h:min(16.5dvh,148px)}
+.board{background:
+ radial-gradient(90% 62% at 50% 42%,rgba(255,217,104,.10),transparent 62%),
+ radial-gradient(130% 95% at 50% -10%,#31565b 0%,var(--felt) 46%,#070d0e 100%)}
+.field{padding:10px 16px 10px;background:
+ repeating-linear-gradient(115deg,rgba(255,255,255,.014) 0 2px,transparent 2px 7px),
+ radial-gradient(72% 54% at 50% 48%,rgba(216,178,92,.09),transparent 68%),
+ linear-gradient(180deg,rgba(56,182,211,.07),transparent 30%,transparent 70%,rgba(216,178,92,.08))}
+.strip{background:linear-gradient(180deg,rgba(20,36,39,.88),rgba(10,20,22,.72));
+ border:1px solid rgba(216,178,92,.28);border-radius:14px;padding:5px 12px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 20px rgba(0,0,0,.35)}
+.zone{position:relative;margin:8px 2px 2px;border:1.5px solid rgba(216,178,92,.30);border-radius:18px;
+ background:
+  radial-gradient(46% 72% at 50% 50%,rgba(216,178,92,.10),transparent 72%),
+  repeating-linear-gradient(90deg,transparent 0 118px,rgba(216,178,92,.055) 118px 120px),
+  linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.20));
+ box-shadow:inset 0 0 0 1px rgba(0,0,0,.45),inset 0 18px 34px rgba(0,0,0,.28),0 10px 24px rgba(0,0,0,.28)}
+.zone::before{content:"§";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+ font-size:min(17dvh,150px);line-height:1;color:rgba(216,178,92,.10);pointer-events:none;
+ text-shadow:0 0 42px rgba(216,178,92,.16)}
+.zone.foe{margin-top:8px;padding:14px 18px 30px}
+.zone.mine{padding:34px 18px 16px}
+.zone:empty::after{position:relative;z-index:1;background:rgba(8,16,18,.72);border:1px dashed rgba(216,178,92,.45);
+ border-radius:999px;padding:8px 18px;opacity:1;color:#e6d9b8}
+.centerline{margin:2px 0}
+.prompt{margin-bottom:2px}
+/* Fontes: painel próprio, carta grande, virada cabe na caixa */
+.bottom{grid-template-columns:auto minmax(0,1fr);gap:10px;padding-bottom:2px}
+.fontes-wrap{background:linear-gradient(180deg,rgba(24,42,45,.94),rgba(10,20,22,.94));
+ border:1.5px solid rgba(216,178,92,.42);border-radius:14px;padding:8px 10px 7px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 22px rgba(0,0,0,.42);max-width:392px}
+.fontes{flex-wrap:wrap;gap:6px;min-height:82px;align-items:center}
+.fontes figure{width:52px;display:grid;justify-items:center;gap:3px;font-size:10px;color:#f0e2c4}
+.fontes figure span{background:rgba(0,0,0,.48);border:1px solid rgba(216,178,92,.35);
+ border-radius:999px;padding:1px 7px;white-space:nowrap}
+.fontes img{height:66px;border:1.5px solid rgba(216,178,92,.55)}
+.fontes img.used{transform:rotate(90deg) scale(.86);opacity:.62}
+.fontes-label{font-size:12.5px;font-weight:bold;color:#ffe9b0;line-height:1.35;max-width:372px}
+.foe-fontes{background:rgba(8,16,18,.66);border:1px solid rgba(216,178,92,.32);
+ border-radius:11px;padding:4px 8px;min-height:52px}
+.foe-fontes img{height:42px;border:1px solid rgba(216,178,92,.45)}
+.foe-fontes img.used{transform:rotate(90deg) scale(.84);opacity:.6}
+/* mão inteira: respiro embaixo, custo dentro da carta, hover sem vazar */
+.hand{padding:38px 20px 18px;align-items:flex-end}
+.hand .hcard{margin:0 -11px}
+.hand .hcard:hover,.hand .hcard.sel{transform:translateY(-30px) scale(1.17)}
+.hand .cost{bottom:7px;background:rgba(10,18,20,.94);padding:2px 10px;font-size:12.5px;
+ box-shadow:0 4px 10px rgba(0,0,0,.65)}
+/* inspetor reserva coluna própria: mesa encolhe, nada fica coberto */
+body:has(.inspector.open) .board{grid-template-columns:minmax(0,1fr) 292px 252px}
+.inspector{left:auto;right:260px;top:12px;bottom:12px;transform:none;width:280px;
+ max-height:none;overflow-y:auto;scrollbar-width:thin}
+.inspector img{max-height:44dvh;object-fit:contain;background:#0b1113}
+@media(max-width:1180px){
+ body:has(.inspector.open) .board{grid-template-columns:minmax(0,1fr) 252px 218px}
+ .inspector{right:226px;width:242px}
+ .rail{padding:9px}
+}
+@media(max-width:820px){
+ :root{--card-h:min(16.5dvh,132px);--hand-h:min(15.5dvh,126px)}
+ .field{padding:6px 8px 6px}
+ .zone{margin:6px 0 0;border-radius:14px}
+ .zone.foe{padding:10px 12px 24px}.zone.mine{padding:28px 12px 12px}
+ .zone::before{font-size:96px}
+ .bottom{gap:2px;padding-bottom:0}
+ .hand{order:1;padding:30px 16px 14px}
+ .hand .hcard{margin:0 -16px}
+ .hand .hcard:hover,.hand .hcard.sel{transform:translateY(-20px) scale(1.13)}
+ .fontes-wrap{order:2;max-width:none;width:100%;padding:5px 8px;gap:8px}
+ .fontes{min-height:52px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+ .fontes figure{width:38px;font-size:8.5px}
+ .fontes figure span{display:block;padding:0 5px}
+ .fontes img{height:44px}
+ .fontes-label{font-size:11px;max-width:150px}
+ .foe-fontes{min-height:40px;padding:3px 6px}
+ .foe-fontes img{height:32px}
+ /* inspetor vira folha compacta e a mesa ganha o espaço dela */
+ body:has(.inspector.open) .board{grid-template-columns:1fr;padding-bottom:252px}
+ .inspector{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:244px;
+  display:none;grid-template-columns:118px minmax(0,1fr);column-gap:12px;align-content:start}
+ .inspector.open{display:grid}
+ .inspector img{grid-row:1/6;width:118px;height:165px;max-height:none;object-fit:cover}
+ .inspector h4{margin-top:0}
+ .inspector .row{grid-column:1/3}
+}
+
+/* ===== board final: mesa física Arena×Riftbound, sem corte ===== */
+:root{--card-h:min(20dvh,188px);--hand-h:min(17.5dvh,158px)}
+.strip>div:nth-child(2){min-width:0}.strip .name,.strip .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opp-hand{flex:none}.foe-fontes{flex:none}
+body{background:#070b0c}
+.board{grid-template-columns:minmax(0,1fr) 264px;
+background:linear-gradient(rgba(20,12,5,.55),rgba(20,12,5,.55)),url(img/texturas/madeira.jpg) center/cover}
+.field{margin:10px 0 10px 10px;border-radius:18px;border:2px solid rgba(216,178,92,.55);
+box-shadow:inset 0 0 0 6px rgba(0,0,0,.35),inset 0 0 90px rgba(0,0,0,.75),0 18px 44px rgba(0,0,0,.7);
+background:
+ radial-gradient(90% 62% at 50% 46%,rgba(255,217,104,.10),transparent 60%),
+ radial-gradient(120% 90% at 50% -12%,#33565c 0%,#1a3236 48%,#0b1719 100%)}
+.field::before{background:
+ radial-gradient(78% 60% at 50% 48%,transparent 52%,rgba(0,0,0,.5)),
+ linear-gradient(180deg,rgba(56,182,211,.10),transparent 30%,transparent 70%,rgba(216,178,92,.12))}
+.zone{margin:2px 10px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.16));
+box-shadow:inset 0 1px 0 rgba(255,255,255,.06),inset 0 0 34px rgba(0,0,0,.45)}
+.zone.foe{padding-bottom:26px}.zone.mine{padding-top:30px}
+.centerline{margin:4px 10px;padding:7px 0 3px}
+.centerline::before,.centerline::after{width:31%;height:3px;border-radius:2px;
+background:linear-gradient(90deg,transparent,#d8b25c);box-shadow:0 1px 6px rgba(216,178,92,.55)}
+.steps{background:linear-gradient(#2b2113,#171006);border:1.5px solid var(--gold);border-radius:999px;
+padding:4px;box-shadow:0 8px 20px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)}
+.steps span{border-color:transparent;background:transparent;font-weight:bold}
+.steps span.on{background:linear-gradient(#ffe9a8,#d8a83c);box-shadow:0 0 16px rgba(255,217,104,.65)}
+.prompt{font-size:15px;background:linear-gradient(rgba(24,17,7,.94),rgba(13,9,3,.94));
+border:1.5px solid rgba(216,178,92,.7);box-shadow:0 8px 20px rgba(0,0,0,.6);padding:6px 20px}
+.strip{padding:2px 10px}
+.avatar{border-color:var(--gold2);box-shadow:0 0 0 3px rgba(0,0,0,.55),0 8px 18px #000}
+.life{background:radial-gradient(circle at 35% 28%,#d64545,#7d1616 62%,#4d0b0b);
+box-shadow:inset 0 2px 5px rgba(255,255,255,.35),0 8px 18px rgba(0,0,0,.65)}
+.unit img.card{border-radius:10px;box-shadow:0 16px 30px rgba(0,0,0,.72),0 3px 0 rgba(0,0,0,.6)}
+.unit:hover img.card{transform:translateY(-4px)}
+.bottom{padding:0 12px 10px;align-items:flex-end}
+.fontes-wrap{background:rgba(8,14,15,.72);border:1.5px solid rgba(216,178,92,.5);border-radius:13px;
+padding:8px 10px 7px;box-shadow:inset 0 0 22px rgba(0,0,0,.55),0 10px 22px rgba(0,0,0,.5)}
+.fontes{min-height:74px}.fontes img{height:72px;border:1.5px solid rgba(216,178,92,.65)}
+.fontes-label{font-size:11.5px;max-width:230px;line-height:1.35}
+.foe-fontes{background:rgba(8,14,15,.6);border:1px solid rgba(216,178,92,.4);border-radius:10px;padding:4px 8px}
+.foe-fontes img{height:44px}
+.hand{overflow:visible;padding:34px 8px 14px}
+.hand .hcard{margin:0 -11px}
+.hand img{box-shadow:0 16px 30px rgba(0,0,0,.75)}
+.hand .hcard:hover,.hand .hcard.sel{transform:translateY(-52px) scale(1.3)}
+.hand .playable img{box-shadow:0 0 0 2px var(--gold2),0 0 22px rgba(255,217,104,.55),0 16px 30px rgba(0,0,0,.75)}
+.rail{margin:10px;border-radius:18px;border:2px solid rgba(216,178,92,.55);
+background:linear-gradient(rgba(16,10,4,.82),rgba(10,7,2,.92)),url(img/texturas/madeira.jpg) center/cover;
+box-shadow:inset 0 0 60px rgba(0,0,0,.7),0 18px 44px rgba(0,0,0,.7)}
+.legend img.art{border-radius:13px;box-shadow:0 16px 34px #000,inset 0 0 0 1px #000}
+.legend .plate{background:linear-gradient(rgba(26,18,7,.95),rgba(13,9,3,.95))}
+.powers button{background:linear-gradient(#3a2c14,#1d1507);min-height:74px}
+.powers button:not(:disabled){box-shadow:0 8px 18px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16)}
+.cta .main{padding:17px 8px;font-size:17.5px;box-shadow:0 12px 26px rgba(0,0,0,.7),inset 0 2px 0 rgba(255,255,255,.45)}
+.piles img{width:56px;border:1.5px solid rgba(216,178,92,.55)}
+.inspector{width:min(264px,86vw);left:18px;background:linear-gradient(rgba(30,22,10,.97),rgba(14,10,4,.97));
+border-color:var(--gold2)}
+.inspector img{max-height:46dvh;object-fit:cover;object-position:top}
+@media(max-width:1100px){.board{grid-template-columns:minmax(0,1fr) 228px}.fontes img{height:60px}.fontes{min-height:62px}}
+@media(max-width:820px){
+ :root{--card-h:min(16dvh,132px);--hand-h:min(17dvh,140px)}
+ .board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .field{margin:6px 6px 0;border-radius:14px;padding:5px 4px 2px}
+ .rail{margin:6px;border-radius:14px;padding:7px 8px}
+ .zone{margin:1px 4px;justify-content:flex-start;padding-left:14px;padding-right:14px}
+ .centerline{margin:2px 4px}.centerline::before,.centerline::after{display:none}
+ .steps{padding:3px}.steps span{font-size:8.5px;padding:3px 6px;letter-spacing:.04em}
+ .prompt{font-size:12.5px;padding:5px 12px}
+ .bottom{padding:0 4px 6px;gap:2px}
+ .hand{overflow-x:auto;padding:26px 16px 10px;justify-content:flex-start}
+ .hand .hcard{margin:0 -16px}
+ .hand .hcard:hover,.hand .hcard.sel{transform:translateY(-30px) scale(1.16)}
+ .fontes-wrap{padding:5px 8px}.fontes{min-height:44px}.fontes img{height:42px}
+ .fontes-label{max-width:none;font-size:10.5px}
+ .foe-fontes img{height:30px}
+ .inspector{left:50%;width:min(320px,94vw);bottom:92px;max-height:58dvh;overflow-x:hidden}
+ .inspector img{width:42%;max-height:26dvh;margin:0 auto}
+ .inspector h4{font-size:15px}.inspector p{font-size:12.5px}
+ .board{height:100dvh;min-height:100dvh}
+ .powers button{min-height:54px}
+}
+/* reafirma correção sobre o board final: inspetor com coluna reservada */
+body:has(.inspector.open) .board{grid-template-columns:minmax(0,1fr) 292px 264px}
+body:has(.inspector.open) .rail{grid-column:3}
+.inspector{left:auto;right:274px;top:10px;bottom:10px;transform:none;width:280px;max-height:none}
+.zone{background:
+ radial-gradient(46% 72% at 50% 50%,rgba(216,178,92,.11),transparent 72%),
+ repeating-linear-gradient(90deg,transparent 0 118px,rgba(216,178,92,.06) 118px 120px),
+ linear-gradient(180deg,rgba(255,255,255,.04),rgba(0,0,0,.18))}
+.fontes-label{font-size:12.5px;max-width:340px}
+.bottom{grid-template-columns:minmax(300px,392px) minmax(0,1fr)}
+.hand{padding:38px 14px 16px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.hand .hcard:hover,.hand .hcard.sel{transform:translateY(-34px) scale(1.2)}
+@media(max-width:1100px){
+ body:has(.inspector.open) .board{grid-template-columns:minmax(0,1fr) 252px 228px}
+ .inspector{right:238px;width:242px}
+}
+@media(max-width:820px){
+ body:has(.inspector.open) .board{grid-template-columns:1fr;padding-bottom:252px}
+ body:has(.inspector.open) .rail{grid-column:auto}
+ .inspector{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:244px;max-height:none;
+  grid-template-columns:118px minmax(0,1fr);column-gap:12px;align-content:start;overflow-y:auto}
+ .inspector.open{display:grid}
+ .inspector img{grid-row:1/6;width:118px;height:165px;max-height:none;margin:0;object-fit:cover}
+ .inspector .row{grid-column:1/3}
+ .hand{padding:30px 16px 14px}
+ .fontes img{height:44px}.fontes-label{font-size:11px;max-width:150px}
+}
+/* ===== correção 1/5 mobile 360/390: zero corte, rótulos >=11px ===== */
+@media(max-width:820px){
+ .life small{font-size:11px;letter-spacing:.08em}
+ .steps{max-width:100%;flex-wrap:wrap}
+ .steps span{font-size:11px;padding:3px 8px;letter-spacing:.03em}
+ .tempo-chip,.powers .once,.feito,.mito-seal,.pr .pip small{font-size:11px}
+ .fontes figure{font-size:11px;width:44px}
+ .fontes figure span{font-size:11px;padding:1px 6px}
+ .fontes-label{font-size:11.5px}
+ /* rail: grade que cabe — poderes e CTA dividem a largura, nada vaza */
+ .rail{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:8px;align-items:stretch;overflow:visible}
+ .powers{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;min-width:0}
+ .powers button{min-width:0;min-height:58px;font-size:11.5px;padding:6px 3px;overflow-wrap:anywhere;line-height:1.2}
+ .powers button img{width:22px;height:22px;vertical-align:-6px;margin-right:3px}
+ .powers .cost{font-size:11px;padding:0 6px}
+ .cta{min-width:0;margin:0}
+ .cta .main{width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;
+  padding:10px 6px;font-size:14px;line-height:1.2;min-height:58px}
+ /* mão inteira dentro da tela: escala por quantidade, sem rolagem lateral */
+ .hand{overflow-x:hidden;overflow-y:visible;justify-content:center;padding:30px 2px 14px;width:100%}
+ .hand .hcard{margin:0 -14px}
+ .hand:has(.hcard:nth-child(6)) .hcard{margin:0 -18px}
+ .hand:has(.hcard:nth-child(7)) img{height:min(15dvh,112px)}
+ .hand:has(.hcard:nth-child(7)) .hcard{margin:0 -24px}
+ .hand:has(.hcard:nth-child(8)) img{height:min(13.5dvh,100px)}
+ .hand:has(.hcard:nth-child(8)) .hcard{margin:0 -24px}
+ .hand:has(.hcard:nth-child(9)) img{height:min(12.5dvh,92px)}
+ .hand:has(.hcard:nth-child(9)) .hcard{margin:0 -23px}
+ .hand:has(.hcard:nth-child(10)) img{height:min(11.5dvh,84px)}
+ .hand:has(.hcard:nth-child(10)) .hcard{margin:0 -22px}
+ .hand .hcard:first-child{transform-origin:left bottom}
+ .hand .hcard:last-child{transform-origin:right bottom}
+ .hand .cost{font-size:11.5px}
+ /* inspetor: folha inferior com espaço reservado, controles acima dele */
+ body:has(.inspector.open) .board{padding-bottom:236px}
+ .inspector{height:228px;z-index:95}
+ .inspector .row button{min-height:48px}
+ .inspector{grid-template-columns:100px minmax(0,1fr);padding:10px}
+ .inspector img{width:100px;height:140px}
+ .inspector h4{font-size:15px}.inspector p{font-size:12.5px;line-height:1.35}
+ .inspector .row{margin-top:8px}.inspector .row button{padding:9px 6px}
+}
+
+/* correção 2/5 desktop/notebook: sem truncamento, sem pílula vazia, alvo >=44px */
+@media(min-width:821px){
+ .strip{min-width:0;overflow:hidden}
+ .strip>div:nth-child(2){flex:1 1 auto;min-width:120px}
+ .strip .name,.strip .sub{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.2;overflow-wrap:anywhere}
+ .life{flex:none}
+ .foe-fontes{flex:0 1 auto;min-width:0;max-width:330px;overflow:hidden}
+ .foe-fontes img{flex:none}
+ .foe-fontes img+img{margin-left:-17px}
+ .opp-hand{flex:none;min-width:max-content;background:rgba(8,16,18,.72);border:1px solid rgba(216,178,92,.45);
+  border-radius:999px;padding:4px 10px 4px 12px}
+ #opp-hand-n{white-space:nowrap;flex:none;font-weight:bold;color:#ffe9b0}
+ .opp-hand .backs{flex:none}
+ .opp-hand img{width:26px;margin-left:-16px}
+ .opp-hand img:first-child{margin-left:0}
+ .prompt:empty{display:none}
+ .prompt{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+ .steps{max-width:100%}
+ .steps span{white-space:nowrap}
+ .fontes-label,.legend .plate b,.legend .plate span,.piles,.powers button{overflow-wrap:anywhere}
+ .legend .plate span{white-space:normal;line-height:1.25}
+ .piles div{white-space:nowrap}
+ .hand .cost{min-width:34px;text-align:center;white-space:nowrap}
+ .cta .ghost,.transform-btn,.inspector .row button,.overlay button,.select-actions button{min-height:44px}
+ .transform-btn{padding:10px 14px}
+ .cta .ghost{padding:11px 9px}
+}
+/* ===== correção drag/inspetor + mão escondida pelas Fontes (1280) =====
+   Prévia de hover flutua sobre o trilho, sem coluna reservada e sem
+   capturar ponteiro: a mesa não encolhe, a unidade não pula debaixo do
+   cursor e o pointerdown do drag reorganizar acerta a carta. Só o
+   inspetor fixado por clique reserva coluna. */
+body:has(.inspector.open.preview) .board{grid-template-columns:minmax(0,1fr) 264px;padding-bottom:0}
+body:has(.inspector.open.preview) .rail{grid-column:2}
+.inspector.preview{pointer-events:none;left:auto;right:10px;top:10px;bottom:10px;
+ width:264px;max-height:none;transform:none}
+.inspector.preview .row{display:none}
+@media(max-width:1100px){
+ body:has(.inspector.open.preview) .board{grid-template-columns:minmax(0,1fr) 228px}
+ .inspector.preview{width:228px}
+}
+@media(max-width:820px){
+ body:has(.inspector.open.preview) .board{grid-template-columns:1fr;padding-bottom:0}
+ body:has(.inspector.open.preview) .rail{grid-column:auto}
+ .inspector.preview{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:228px}
+}
+/* mão nunca some atrás das Fontes: safe center (overflow rola a partir da
+   esquerda, sem carta inalcançável) + cartas menores com inspetor fixado */
+.hand{justify-content:safe center}
+body:has(.inspector.open:not(.preview)) .hand img{height:min(14dvh,132px)}
+body:has(.inspector.open:not(.preview)) .hand .hcard{margin:0 -16px}
+@media(max-width:1400px) and (min-width:821px){
+ .bottom{grid-template-columns:minmax(240px,300px) minmax(0,1fr)}
+ .fontes-wrap{max-width:300px}
+ .fontes{gap:4px;min-height:0}
+ .fontes figure{width:40px}
+ .fontes figure span{font-size:10px;padding:0 5px}
+ .fontes img{height:46px}
+ .fontes-label{max-width:262px;font-size:11px}
+ .hand img{height:min(15.5dvh,132px)}
+ .hand .hcard{margin:0 -15px}
+}
+/* ===== correção final medida: 360/390/768/1024/1280/1366/1600/1920 ===== */
+/* escolha nunca invisível: sem animação de entrada segurando opacidade */
+.hist-card{animation:none!important;opacity:1!important}
+@media(prefers-reduced-motion:reduce){.hist-card{animation:none!important}}
+/* setas contidas no campo: nunca atravessam inspetor/trilho */
+#arrows{overflow:hidden}
+/* campo: respiro pra tag/atacante não cortar no topo/base da zona */
+.zone.foe{padding-top:24px}.zone.mine{padding-bottom:24px}
+.prompt{flex:none;line-height:1.35}
+.foe-fontes:empty{display:none}
+.fontes{overflow:visible;flex-wrap:wrap}
+.fontes figure{width:auto;min-width:52px}
+.fontes figure span{white-space:nowrap}
+@media(max-width:820px){
+ .unit.atk{transform:translateY(-8px)}.foe .unit.atk{transform:translateY(8px)}
+ .unit.blk{transform:translateY(8px)}.mine .unit.blk{transform:translateY(-8px)}
+ .zone.foe{padding:22px 12px 26px}.zone.mine{padding:28px 12px 22px}
+ .prompt{max-width:100%;border-radius:14px}
+ .fontes{flex-wrap:wrap;overflow:visible;justify-content:center}
+ .fontes figure{min-width:50px}
+ .fontes-label{text-align:center}
+ /* inspetor aberto: mesa compacta, mão inteira, rail sem sobreposição */
+ body:has(.inspector.open:not(.preview)) .board{padding-bottom:236px}
+ body:has(.inspector.open:not(.preview)) .strip{min-height:38px}
+ body:has(.inspector.open:not(.preview)) .avatar{width:34px;height:34px}
+ body:has(.inspector.open:not(.preview)) .steps span{font-size:10px;padding:2px 6px}
+ body:has(.inspector.open:not(.preview)) .prompt{font-size:11.5px;padding:4px 10px}
+ body:has(.inspector.open:not(.preview)) .zone{min-height:0}
+ body:has(.inspector.open:not(.preview)) .unit img.card{height:min(11dvh,92px)}
+ body:has(.inspector.open:not(.preview)) .hand{padding:16px 2px 10px;overflow:hidden}
+ body:has(.inspector.open:not(.preview)) .hand img{height:min(12.5dvh,102px)}
+ body:has(.inspector.open:not(.preview)) .hand .hcard{margin:0 -20px}
+ body:has(.inspector.open:not(.preview)) .hand .hcard:hover,
+ body:has(.inspector.open:not(.preview)) .hand .hcard.sel{transform:translateY(-12px) scale(1.08)}
+ body:has(.inspector.open:not(.preview)) .fontes{min-height:36px}
+ body:has(.inspector.open:not(.preview)) .fontes img{height:34px}
+ body:has(.inspector.open:not(.preview)) .fontes figure{min-width:46px}
+ body:has(.inspector.open:not(.preview)) .fontes-label{font-size:10.5px}
+ body:has(.inspector.open:not(.preview)) .powers button{min-height:48px}
+ body:has(.inspector.open:not(.preview)) .cta .main{min-height:48px}
+ body:has(.inspector.open:not(.preview)) .zone{flex:0 1 52px;padding-top:16px;padding-bottom:16px}
+ body:has(.inspector.open:not(.preview)) .centerline{padding:2px 0}
+ body:has(.inspector.open:not(.preview)) .bottom{gap:0}
+ body:has(.inspector.open:not(.preview)) .fontes-wrap{padding:3px 8px}
+}
+/* tablet retrato: inspetor lateral reservado, mão não encolhe pra folha */
+@media(min-width:641px) and (max-width:820px){
+ body:has(.inspector.open:not(.preview)) .board{grid-template-columns:minmax(0,1fr) 300px;padding-bottom:0}
+ body:has(.inspector.open:not(.preview)) .rail{grid-column:1/3}
+ .inspector:not(.preview){left:auto;right:8px;top:8px;bottom:122px;width:284px;height:auto;
+  display:none;grid-template-columns:1fr;overflow-y:auto}
+ .inspector.open:not(.preview){display:block}
+ .inspector:not(.preview) img{width:100%;height:auto;max-height:42dvh;object-fit:cover}
+ .inspector:not(.preview) .row{grid-column:auto}
+ body:has(.inspector.open:not(.preview)) .hand img{height:min(14dvh,118px)}
+ body:has(.inspector.open:not(.preview)) .hand .hcard{margin:0 -18px}
+ body:has(.inspector.open:not(.preview)) .zone{flex:1 1 0;padding-top:24px;padding-bottom:26px}
+ body:has(.inspector.open:not(.preview)) .unit img.card{height:min(16dvh,132px)}
+}
+@media(max-width:480px){
+ body:has(.inspector.open:not(.preview)) .steps{flex-wrap:wrap;max-width:100%}
+ body:has(.inspector.open:not(.preview)) .steps span{font-size:9px;padding:2px 5px;white-space:nowrap}
+ body:has(.inspector.open:not(.preview)) .zone:empty::after{font-size:11px;padding:4px 10px;white-space:nowrap}
+ body:has(.inspector.open:not(.preview)) .prompt{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body:has(.inspector.open:not(.preview)) .zone{flex:0 1 40px;padding-top:4px;padding-bottom:4px;align-items:center}
+ body:has(.inspector.open:not(.preview)) .hand{padding:12px 2px 8px}
+ body:has(.inspector.open:not(.preview)) .hand img{height:86px}
+ body:has(.inspector.open:not(.preview)) .fontes img{height:28px}
+ body:has(.inspector.open:not(.preview)) .fontes-label{font-size:10px}
+}
 </style></head><body>
 <div class="board">
  <main class="field" id="field">
@@ -302,7 +672,7 @@ border-radius:13px;padding:16px 28px;font-size:17px;font-weight:bold;box-shadow:
   <div class="piles" id="piles"></div>
   <div class="log" id="log" aria-label="Registro da partida"></div>
   <div class="cta">
-   <button class="main" id="btn-main">…</button>
+   <button class="main" id="btn-main">ESCOLHE A MÃO INICIAL</button>
    <button class="ghost" id="btn-restart">↺ nova partida</button>
   </div>
  </aside>
