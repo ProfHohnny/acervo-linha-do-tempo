@@ -65,7 +65,8 @@ const jogo = AcervoMotorV2.criarJogo("mira", {
   aoMudar: () => render(),
   aoEvento: (tipo, dados) => animar(tipo, dados)
 });
-jogo.manterMao();            // ou jogo.mulligan() antes
+jogo.mulligan();             // Londres: embaralha e compra 7 de novo (máx. 6)
+jogo.manterMao([0, 3]);      // índices escolhidos p/ fundo do grimório (= nº de mulligans)
 jogo.jogarCarta(idx, "voce", alvoUid?);
 jogo.ativarHabilidade("voce", alvoUid?);
 jogo.ativarTese("voce", alvoUid?);

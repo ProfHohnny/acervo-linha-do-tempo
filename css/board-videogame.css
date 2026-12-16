@@ -1,0 +1,119 @@
+/* § ACERVO v2 — board videogame (Arena × Riftbound)
+   Estrutura, não reskin: oponente encolhe pra HUD no topo, campo vira
+   cena contínua de batalha com lanes em perspectiva, historiador vira
+   dock de herói à direita com poderes-orbe, mão é dock inferior sobre
+   a cena, Fontes são bandeja de recurso, CTA gigante fixo.
+   Camada final: carrega depois do CSS do index, sem apagar regras. */
+:root{--vg-cyan:#46e0ff;--vg-red:#ff4655;--vg-gold:#ffd968}
+body{background:#04070a}
+.board{grid-template-columns:minmax(0,1fr) 248px;background:#04070a}
+.field{margin:0;border:0;border-radius:0;
+ background:
+  radial-gradient(58% 40% at 50% 47%,rgba(255,217,104,.13),transparent 62%),
+  radial-gradient(90% 55% at 50% -8%,rgba(70,224,255,.16),transparent 58%),
+  radial-gradient(90% 55% at 50% 108%,rgba(255,70,85,.10),transparent 58%),
+  linear-gradient(180deg,#0a1a22 0%,#10262b 34%,#0d2018 62%,#07130f 100%)}
+.field::before{background:
+ linear-gradient(180deg,rgba(0,0,0,.55),transparent 18%,transparent 78%,rgba(0,0,0,.62)),
+ radial-gradient(80% 62% at 50% 48%,transparent 54%,rgba(0,0,0,.55))}
+/* HUD oponente: faixa fina de videogame, não painel */
+.strip{background:linear-gradient(90deg,rgba(4,10,14,.92),rgba(4,10,14,.55) 70%,transparent);
+ border:0;border-bottom:1px solid rgba(70,224,255,.35);border-radius:0;
+ padding:4px 12px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.strip .avatar{border-color:var(--vg-cyan);box-shadow:0 0 0 2px #000,0 0 18px rgba(70,224,255,.55)}
+/* lanes de batalha em perspectiva, cena contínua */
+.zone{border:0;border-radius:0;margin:0 6px;
+ background:
+  radial-gradient(52% 88% at 50% 50%,rgba(255,217,104,.07),transparent 70%),
+  repeating-linear-gradient(90deg,transparent 0 132px,rgba(255,255,255,.028) 132px 134px);
+ box-shadow:none;transform:perspective(900px) rotateX(4deg)}
+.zone.foe{transform:perspective(900px) rotateX(-4deg)}
+.zone::before{font-size:min(20dvh,180px);color:rgba(255,217,104,.055)}
+.unit img.card{border-radius:11px;box-shadow:0 18px 34px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.7)}
+.unit.pickable img.card{box-shadow:0 0 0 2px var(--vg-gold),0 0 26px rgba(255,217,104,.75),0 18px 34px rgba(0,0,0,.8)}
+/* divisor VS + fases como pips de HUD */
+.centerline{margin:0 6px;padding:5px 0 2px}
+.centerline::before,.centerline::after{height:2px;width:36%;
+ background:linear-gradient(90deg,transparent,var(--vg-cyan));box-shadow:0 0 12px rgba(70,224,255,.7)}
+.steps{background:rgba(4,10,14,.88);border:1px solid rgba(70,224,255,.45);
+ box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.12)}
+.steps span{color:#9fd8e8}
+.steps span.on{background:linear-gradient(#ffe9a8,#e0aa2e);color:#241a0e;box-shadow:0 0 18px rgba(255,217,104,.8)}
+.prompt{background:rgba(4,10,14,.9);border:1px solid rgba(255,217,104,.55);
+ box-shadow:0 8px 22px rgba(0,0,0,.65)}
+/* dock inferior: Fontes = bandeja de recurso, mão sobre a cena */
+.bottom{padding:0 10px 8px}
+.fontes-wrap{background:linear-gradient(180deg,rgba(6,14,18,.92),rgba(4,8,10,.94));
+ border:1px solid rgba(70,224,255,.4);border-radius:14px 14px 4px 4px}
+.hand .playable img{box-shadow:0 0 0 2px var(--vg-gold),0 0 28px rgba(255,217,104,.7),0 18px 34px rgba(0,0,0,.8)}
+/* dock do herói: arte cheia, poderes-orbe, CTA gigante */
+.rail{margin:0;border:0;border-left:1px solid rgba(255,217,104,.4);border-radius:0;
+ background:linear-gradient(180deg,rgba(10,16,20,.96),rgba(6,8,10,.98))}
+.legend img.art{aspect-ratio:5/4.6;border-color:var(--vg-gold);
+ box-shadow:0 18px 38px #000,0 0 26px rgba(255,217,104,.25)}
+.powers button{border-radius:16px;background:radial-gradient(120% 130% at 50% 0,#3d2f14,#171006 70%);
+ border:1.5px solid rgba(255,217,104,.65)}
+.powers button:not(:disabled){box-shadow:0 10px 22px rgba(0,0,0,.65),0 0 16px rgba(255,217,104,.28)}
+.cta .main{border-radius:14px;text-transform:uppercase;letter-spacing:.06em;
+ background:linear-gradient(#ffe9a8,#e0aa2e 55%,#b8860b);
+ box-shadow:0 14px 30px rgba(0,0,0,.7),0 0 24px rgba(255,217,104,.35),inset 0 2px 0 rgba(255,255,255,.5)}
+.life{box-shadow:inset 0 2px 5px rgba(255,255,255,.35),0 10px 22px rgba(0,0,0,.7),0 0 18px rgba(255,70,85,.35)}
+/* ===== escolher alvo: seta segue o ponteiro, válidos acendem ===== */
+#vg-arrow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:96;overflow:visible}
+body.vg-alvo .unit{transition:opacity .18s,transform .18s}
+body.vg-alvo .inspector{display:none!important}
+body.vg-alvo .unit:not(.alvo-valido){opacity:.38;filter:saturate(.5)}
+.unit.alvo-valido{cursor:crosshair;z-index:6}
+.unit.alvo-valido img.card{border-color:var(--vg-cyan);
+ box-shadow:0 0 0 3px var(--vg-cyan),0 0 34px rgba(70,224,255,.9),0 18px 34px rgba(0,0,0,.8);
+ animation:vg-alvo-pulso .85s ease-in-out infinite alternate}
+.unit.alvo-valido:hover img.card{transform:translateY(-8px) scale(1.06)}
+@keyframes vg-alvo-pulso{from{box-shadow:0 0 0 3px var(--vg-cyan),0 0 16px rgba(70,224,255,.55),0 18px 34px rgba(0,0,0,.8)}
+ to{box-shadow:0 0 0 4px #bffbff,0 0 44px rgba(70,224,255,1),0 18px 34px rgba(0,0,0,.8)}}
+#vg-alvo-banner{position:fixed;left:50%;top:12px;transform:translateX(-50%) translateY(-70px);z-index:97;
+ background:linear-gradient(90deg,transparent,rgba(4,16,22,.96) 18%,rgba(4,16,22,.96) 82%,transparent);
+ border-top:2px solid var(--vg-cyan);border-bottom:2px solid var(--vg-cyan);
+ color:#dff8ff;font-size:16px;font-weight:bold;letter-spacing:.04em;padding:10px 44px;
+ opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.25,1.2),opacity .25s;
+ text-shadow:0 2px 8px #000;white-space:nowrap;max-width:96vw;overflow:hidden;text-overflow:ellipsis}
+body.vg-alvo #vg-alvo-banner{transform:translateX(-50%);opacity:1}
+/* ===== banner de turno: quem começa, varredura de videogame ===== */
+#vg-turno{position:fixed;inset:0;z-index:98;display:grid;place-items:center;pointer-events:none;overflow:hidden}
+#vg-turno .faixa{width:100%;padding:22px 12px;text-align:center;position:relative;
+ background:linear-gradient(90deg,transparent,rgba(4,10,14,.94) 16%,rgba(4,10,14,.94) 84%,transparent);
+ border-top:3px solid var(--vg-gold);border-bottom:3px solid var(--vg-gold);
+ transform:translateX(-105%);opacity:0}
+#vg-turno.ia .faixa{border-color:var(--vg-cyan)}
+#vg-turno.mostra .faixa{animation:vg-turno-varre 1.9s cubic-bezier(.2,.85,.25,1) both}
+@keyframes vg-turno-varre{0%{transform:translateX(-105%);opacity:0}
+ 16%{transform:none;opacity:1}82%{transform:none;opacity:1}
+ 100%{transform:translateX(105%);opacity:0}}
+#vg-turno img{width:74px;height:74px;border-radius:50%;object-fit:cover;
+ border:3px solid var(--vg-gold);box-shadow:0 0 30px rgba(255,217,104,.6);vertical-align:middle}
+#vg-turno.ia img{border-color:var(--vg-cyan);box-shadow:0 0 30px rgba(70,224,255,.6)}
+#vg-turno .quem{display:inline-block;vertical-align:middle;margin-left:16px;text-align:left}
+#vg-turno .quem small{display:block;font-size:12px;letter-spacing:.34em;color:#9fd8e8}
+#vg-turno .quem b{font-size:clamp(30px,5.4vw,54px);letter-spacing:.05em;color:#fff;
+ text-shadow:0 3px 0 rgba(0,0,0,.55),0 10px 30px #000;line-height:1.05}
+#vg-turno .quem span{display:block;font-size:14px;color:#ffe9b0}
+@media(max-width:820px){
+ .board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .field{min-height:0;overflow:hidden}
+ .bottom{flex:none;min-height:0}
+ .fontes-wrap{max-height:86px;overflow:hidden}
+ .fontes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}
+ .fontes figure{flex:none;min-width:42px}
+ .fontes img{height:38px}
+ .hand{flex:none}
+ .field{border-radius:0}
+ .rail{border-left:0;border-top:1px solid rgba(255,217,104,.4)}
+ .zone{transform:none}.zone.foe{transform:none}
+ #vg-alvo-banner{font-size:13.5px;padding:8px 18px;top:6px}
+ #vg-turno .faixa{padding:14px 8px}
+ #vg-turno img{width:52px;height:52px}
+ #vg-turno .quem{margin-left:10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .unit.alvo-valido img.card{animation:none}
+ #vg-turno.mostra .faixa{animation-duration:.01s}
+}

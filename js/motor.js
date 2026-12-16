@@ -34,11 +34,11 @@ const HISTORIADORES = {
   mira:      { nome:"Mira Talha", epiteto:"a Cronista da Pedra", tempos:["Pré-História","Antiguidade"],
     habilidade:"Escavação — 1 Energia: olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta.",
     tese:"Primeira Inscrição — devolva um Personagem do teu Arquivo pro campo, virado.",
-    resumo:"Corpos grandes, cura e segunda chance." },
+    resumo:"Corpos grandes, proteção e segunda chance." },
   bento:     { nome:"Bento Fagulha", epiteto:"o Guardião da Fogueira", tempos:["Pré-História","Idade Média"],
-    habilidade:"Fogueira Acesa — 2 Energia: remova 3 de dano de um Personagem teu e 1 de cada outro.",
+    habilidade:"Fogueira Acesa — 2 Energia: um Personagem teu ganha um escudo que previne os próximos 3 de dano; cada outro Personagem teu previne 1.",
     tese:"A Noite Longa — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte.",
-    resumo:"O deck que não morre: Resistência alta e cura." },
+    resumo:"O deck que não morre: Resistência alta e escudos." },
   cora:      { nome:"Cora Ventania", epiteto:"a Cartógrafa das Origens", tempos:["Pré-História","Idade Moderna"],
     habilidade:"Rota Antiga — 5 Energia: desvire um Personagem teu com Poder 2 ou menos.",
     tese:"Terra à Vista — busque um Personagem com custo total 3 ou menos no grimório e ponha-o na tua mão.",
@@ -49,7 +49,7 @@ const HISTORIADORES = {
     resumo:"Descarte como recurso e reanimação." },
   helena:    { nome:"Helena Muralha", epiteto:"a Arquiteta dos Reinos", tempos:["Antiguidade","Idade Média"],
     habilidade:"Fundação — 1 Energia: tua próxima Relíquia ou Instituição neste turno custa 2 a menos.",
-    tese:"Cidade Eterna — remova todo o dano dos teus Personagens.",
+    tese:"Cidade Eterna — teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
     resumo:"Construir e segurar a muralha." },
   tomas:     { nome:"Tomás Horizonte", epiteto:"o Navegador de Bibliotecas", tempos:["Antiguidade","Idade Moderna"],
     habilidade:"Catálogo — 2 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
@@ -64,9 +64,9 @@ const HISTORIADORES = {
     tese:"Novo Mundo — canalize 2 Fontes extras, desviradas, e compre 1 carta.",
     resumo:"Aceleração e truques baratos." },
   caio:      { nome:"Caio Vitral", epiteto:"o Restaurador de Catedrais", tempos:["Idade Média","Idade Contemporânea"],
-    habilidade:"Restauração — 1 Energia: remova 5 de dano de um Personagem teu.",
-    tese:"Luz Refeita — compre 1, remova todo o dano dos teus Personagens e desvire um Personagem teu.",
-    resumo:"Manutenção: ninguém fica machucado." },
+    habilidade:"Restauração — 1 Energia: um Personagem teu ganha um marcador +0/+1 e um escudo que previne os próximos 2 de dano.",
+    tese:"Luz Refeita — compre 1 carta, teus Personagens ganham +0/+2 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria, e desvire um Personagem teu.",
+    resumo:"Manutenção: escudos e marcadores, ninguém cai." },
   valentina: { nome:"Valentina Maré-Alta", epiteto:"a Senhora das Marés Longas", tempos:["Idade Moderna","Idade Contemporânea"],
     habilidade:"Maré Longa — 2 Energia: desvire 2 Fontes tuas.",
     tese:"Um Século em um Dia — compre 3 cartas e canalize 2 Fontes extras, desviradas.",
@@ -317,7 +317,7 @@ function poderDe(G, perm) {
     (perm.atacando && assalto ? +(assalto.split(" ")[1] || 1) : 0);
 }
 function resistenciaDe(G, perm) {
-  return (carta(perm.nome).resistencia || 0) + perm.tempR + bonusEstatico(G, perm).r;
+  return (carta(perm.nome).resistencia || 0) + perm.tempR + (perm.marcR || 0) + bonusEstatico(G, perm).r;
 }
 const ehCriatura = perm => carta(perm.nome).tipo_v2 === "Personagem";
 const criaturas = j => j.campo.filter(ehCriatura);
@@ -355,10 +355,24 @@ function descartarPior(G, jogador) {
   evento(G, "descartar", { jogador: jogador.id, nome: c.nome });
   return c;
 }
-function curar(G, perm, qtd) {
-  const antes = perm.dano;
-  perm.dano = Math.max(0, perm.dano - qtd);
-  if (antes !== perm.dano) evento(G, "cura", { alvo: perm.uid, nome: perm.nome, quantidade: antes - perm.dano });
+/* Dano marcado limpa no fim de TODO turno (como Magic), então "remover
+   dano" é efeito morto fora da janela de resposta. Cura vira prevenção:
+   escudo previne os próximos N de dano e dura até o fim do turno
+   seguinte (protege no combate do oponente); marcador +0/+X é permanente;
+   ganhar Memória é a cura do jogador. */
+function proteger(G, perm, qtd) {
+  perm.escudo = (perm.escudo || 0) + qtd;
+  perm.escudoAte = G.turno + 1;
+  evento(G, "proteger", { alvo: perm.uid, nome: perm.nome, quantidade: qtd, escudo: perm.escudo });
+}
+function marcador(G, perm, r) {
+  perm.marcR = (perm.marcR || 0) + r;
+  evento(G, "marcador", { alvo: perm.uid, nome: perm.nome, resistencia: r });
+}
+function ganharMemoria(G, jogador, qtd) {
+  if (!qtd) return;
+  jogador.vida += qtd;
+  evento(G, "cura-jogador", { jogador: jogador.id, quantidade: qtd, vida: jogador.vida });
 }
 function destruir(G, perm, motivo) {
   const dono = G.jogadores[perm.dono];
@@ -379,6 +393,12 @@ function checarMortes(G) {
 function causarDanoCriatura(G, perm, qtd, fontePerm) {
   if (qtd <= 0) return 0;
   let dano = qtd;
+  if (perm.escudo > 0) {
+    const prevenido = Math.min(perm.escudo, dano);
+    perm.escudo -= prevenido; dano -= prevenido;
+    evento(G, "prevenido", { alvo: perm.uid, nome: perm.nome, quantidade: prevenido, escudo: perm.escudo });
+    if (dano <= 0) return 0;
+  }
   if (temKw(perm, "Baluarte", G)) dano = Math.max(0, dano - 1);
   perm.dano += dano;
   if (fontePerm && temKw(fontePerm, "Letal", G) && dano > 0) perm.letal = true;
@@ -476,11 +496,18 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
   const alvoOponente = () => alvoLegal(G, jogador, alvo, opp.id) ? alvo :
     alvoAuto(G, jogador, p => p.dono === opp.id);
   const alvoProprio = () => alvoLegal(G, jogador, alvo, jogador.id) ? alvo :
-    criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
+    criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
   switch (efeito.acao) {
     case "pressagio": pressagio(G, jogador, q); break;
-    case "curar": { const t = alvoProprio(); if (t) curar(G, t, q); break; }
-    case "curar-todos": for (const p of criaturas(jogador)) curar(G, p, 99); break;
+    case "proteger": { const t = alvoProprio();
+      if (t) { proteger(G, t, q); if (efeito.tempR) t.tempR += efeito.tempR; }
+      ganharMemoria(G, jogador, efeito.memoria || 0); break; }
+    case "marcador": { const t = alvoProprio();
+      if (t) marcador(G, t, efeito.resistencia || 1);
+      ganharMemoria(G, jogador, efeito.memoria || 0); break; }
+    case "proteger-todos":
+      for (const p of criaturas(jogador)) { proteger(G, p, q); if (efeito.tempR) p.tempR += efeito.tempR; }
+      ganharMemoria(G, jogador, efeito.memoria || 0); break;
     case "loot": comprar(G, jogador, efeito.comprar || 1);
       for (let i = 0; i < (efeito.descartar || 0); i++) descartarPior(G, jogador); break;
     case "comprar": comprar(G, jogador, q); break;
@@ -629,6 +656,7 @@ function criarJogo(minhaChave, hooks) {
     for (const j of Object.values(G.jogadores)) {
       for (const perm of j.campo) {
         perm.dano = 0; perm.letal = false; perm.tempP = 0; perm.tempR = 0;
+        if (perm.escudoAte !== undefined && G.turno >= perm.escudoAte) perm.escudo = 0;
         perm.keywordsTemp = []; perm.atacando = false; perm.bloqueando = null;
       }
       while (j.mao.length > 7) descartarPior(G, j);
@@ -644,8 +672,22 @@ function criarJogo(minhaChave, hooks) {
     keywordsDe: perm => keywordsDe(perm, G), custoDe: (jogador, nome) => custoCarta(jogador, carta(nome)),
     podePagar: (jogador, custo) => podePagar(jogador, custo),
 
-    manterMao() {
+    /* Mulligan de Londres: cada mulligan embaralha a mão e compra 7 de
+       novo; ao manter, o jogador escolhe exatamente `mulligans` cartas
+       para colocar no fundo do grimório (índices da mão atual).
+       Teto de 6 mulligans para sempre sobrar ao menos 1 carta. */
+    manterMao(descartar) {
       if (G.fase !== "mulligan") return false;
+      const j = G.jogadores.voce;
+      const idx = [...new Set(descartar || [])];
+      if (idx.length !== j.mulligans ||
+          idx.some(i => !Number.isInteger(i) || i < 0 || i >= j.mao.length))
+        return false;
+      const fundo = idx.map(i => j.mao[i]);
+      j.mao = j.mao.filter((_, i) => !idx.includes(i));
+      j.deck.unshift(...fundo); /* topo é o fim do array (pop) */
+      if (fundo.length)
+        log(G, `Mulligan de Londres: ${fundo.length} carta(s) no fundo do grimório, mão de ${j.mao.length}.`);
       G.atual = G.primeiro;
       iniciarTurno();
       return true;
@@ -653,12 +695,13 @@ function criarJogo(minhaChave, hooks) {
     mulligan() {
       if (G.fase !== "mulligan") return false;
       const j = G.jogadores.voce;
+      if (j.mulligans >= 6) return false;
       j.mulligans++;
       j.deck.push(...j.mao); j.mao = [];
       for (let i = j.deck.length - 1; i > 0; i--) {
         const k = Math.floor(rng() * (i + 1)); [j.deck[i], j.deck[k]] = [j.deck[k], j.deck[i]];
       }
-      comprar(G, j, Math.max(4, 7 - j.mulligans));
+      comprar(G, j, 7);
       mudou(G); return true;
     },
 
@@ -755,9 +798,9 @@ function criarJogo(minhaChave, hooks) {
           break; }
         case "bento": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
-            criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
-          if (t) curar(G, t, 3);
-          for (const p of criaturas(jogador)) if (p !== t) curar(G, p, 1);
+            criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
+          if (t) proteger(G, t, 3);
+          for (const p of criaturas(jogador)) if (p !== t) proteger(G, p, 1);
           break; }
         case "cora": {
           const elegivel = p => poderDe(G, p) <= 2;
@@ -782,8 +825,8 @@ function criarJogo(minhaChave, hooks) {
         case "ines": jogador.descontoDocumento = 2; break;
         case "caio": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
-            criaturas(jogador).sort((a, b) => b.dano - a.dano)[0];
-          if (t) curar(G, t, 5);
+            criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
+          if (t) { marcador(G, t, 1); proteger(G, t, 2); }
           break; }
         case "valentina": {
           let n = 0;
@@ -827,7 +870,7 @@ function criarJogo(minhaChave, hooks) {
           if (idx) jogador.mao.push(jogador.deck.splice(idx[1], 1)[0]);
           break; }
         case "ravi": reanimar(2, false); break;
-        case "helena": for (const p of criaturas(jogador)) curar(G, p, 99); break;
+        case "helena": for (const p of criaturas(jogador)) { p.tempR += 3; proteger(G, p, 2); } break;
         case "tomas": comprar(G, jogador, 3); descartarPior(G, jogador); break;
         case "zara":
           for (const p of criaturas(jogador)) if (p.atacando) p.virada = false;
@@ -835,7 +878,7 @@ function criarJogo(minhaChave, hooks) {
         case "ines": canalizar(G, jogador, 2); comprar(G, jogador, 1); break;
         case "caio": {
           comprar(G, jogador, 1);
-          for (const p of criaturas(jogador)) curar(G, p, 99);
+          for (const p of criaturas(jogador)) { p.tempR += 2; proteger(G, p, 2); }
           const t = alvoUid ? acharPerm(G, alvoUid) :
             criaturas(jogador).find(p => p.virada);
           if (t && t.dono === jogador.id) { t.virada = false;

@@ -84,30 +84,130 @@ function iniciarPartida() {
     ? params.get("oponente") : undefined;
   jogo = AcervoMotorV2.criarJogo(escolhaHist, { oponente: opp, mito: escolhaMito,
     seed: seed != null ? +seed : undefined,
-    aoEvento: (t, d) => eventos.push({ t, d }), aoMudar: () => {} });
+    aoEvento: (t, d) => { eventos.push({ t, d });
+      if (window.AcervoSom) AcervoSom.evento(t, d); }, aoMudar: () => {} });
   render(); overlayInicio();
 }
+/* ---------- mulligan de Londres: mão grande e nítida ---------- */
+function estiloMulligan() {
+  if (document.getElementById("mulligan-style")) return;
+  const s = document.createElement("style"); s.id = "mulligan-style";
+  s.textContent = `
+  .overlay .box.mull-box{max-width:min(1500px,97vw);width:97vw;max-height:97dvh;
+    overflow-y:auto;padding:18px 20px 0;text-align:center}
+  .mull-head h1{font-size:clamp(22px,3vw,34px);margin:0}
+  .mull-head h2{font-size:clamp(15px,2vw,19px);margin:4px 0}
+  .mull-head p{margin:5px auto;max-width:980px}
+  .mull-curve{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:9px 0 3px}
+  .mull-curve span{background:#0d181acc;border:1px solid var(--line);border-radius:999px;
+    padding:4px 11px;font-size:13px;font-weight:bold;color:var(--gold2)}
+  .mull-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:12px;
+    margin:14px auto 6px;max-width:1460px}
+  .mull-card{position:relative;background:#0d181a;border:3px solid rgba(216,178,92,.45);
+    border-radius:13px;padding:0;overflow:hidden;cursor:pointer;color:#f2e7c9;
+    transition:transform .18s,border-color .18s,box-shadow .18s;text-align:left}
+  .mull-card:hover,.mull-card:focus-visible{transform:translateY(-6px) scale(1.045);
+    border-color:var(--gold2);box-shadow:0 18px 38px #000;z-index:2;outline:none}
+  .mull-card img{width:100%;aspect-ratio:5/7;object-fit:cover;display:block}
+  .mull-cap{display:block;padding:8px 9px 9px;line-height:1.3}
+  .mull-cap b{display:block;font-size:15.5px;line-height:1.2}
+  .mull-cap small{display:block;font-size:12.5px;color:#cdbd93;margin-top:2px}
+  .mull-cap .kw2{display:block;font-size:12.5px;color:#aee9f7;font-weight:bold;margin-top:2px}
+  .mull-card .mull-badge{position:absolute;top:8px;left:8px;right:8px;z-index:3;
+    background:#8f1d22;border:2px solid #ffb3ab;color:#fff;font-weight:bold;
+    font-size:13px;letter-spacing:.04em;text-align:center;border-radius:8px;
+    padding:6px 4px;display:none;box-shadow:0 6px 16px #000a}
+  .mull-card.sel{border-color:#e5484d;box-shadow:0 0 0 3px #e5484d66,0 14px 30px #000}
+  .mull-card.sel img{filter:grayscale(.75) brightness(.62)}
+  .mull-card.sel .mull-badge{display:block}
+  .mull-foot{position:sticky;bottom:0;background:#101d20;
+    border-top:2px solid rgba(216,178,92,.45);border-radius:12px 12px 0 0;
+    padding:12px 6px 16px;margin-top:8px;box-shadow:0 -14px 28px #000a}
+  .mull-foot .row{margin-top:8px}
+  .mull-status{font-size:16px;font-weight:bold;color:var(--gold2)}
+  .overlay .box.mull-box button:disabled{opacity:.45;cursor:not-allowed}
+  @media(max-width:1100px){.mull-grid{grid-template-columns:repeat(4,1fr)}}
+  @media(max-width:640px){
+    .overlay{padding:6px}.overlay .box.mull-box{width:99vw;max-height:99dvh;padding:12px 10px 0}
+    .mull-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+    .mull-cap b{font-size:14.5px}.mull-cap small,.mull-cap .kw2{font-size:12px}
+    .mull-foot{padding-bottom:84px}
+    .mull-foot .row button{flex:1 1 100%;min-height:52px;font-size:16px}
+    .mull-status{font-size:15px}
+  }`;
+  document.head.appendChild(s);
+}
 function overlayInicio() {
+  estiloMulligan();
   const ov = $("#overlay"), box = $("#overlay-box");
-  const mao = jogo.estado.jogadores.voce.mao.map(c => c.nome).join(" · ");
-  const eu=HIST[jogo.estado.jogadores.voce.historiador], ela=HIST[jogo.estado.jogadores.ia.historiador];
-  box.innerHTML = `<h1>§ ACERVO v2</h1><h2>${eu.nome} × ${ela.nome}</h2>
-   <p>Historiador fora de campo, no Gabinete. Vitória por <b>nocaute</b>:
-   Memória 20. Deck singleton de 40, Fontes canalizam 2/turno estilo Riftbound.
-   Habilidade e Tese pagando custo, 1× por turno cada.</p>
-   <p><b>Tua mão (${jogo.estado.jogadores.voce.mao.length}):</b> ${mao}</p>
-   <p>${jogo.estado.primeiro === "voce" ? "Você começa." : ela.nome + " começa."} Teu Mito: <b>${jogo.estado.jogadores.voce.mito}</b>.</p>
-   <div class="row"><button class="main" id="ov-start">▶ Manter mão e jogar</button>
-   <button class="ghost" id="ov-mull">Mulligan (−1 carta)</button></div>`;
+  const me = jogo.estado.jogadores.voce;
+  const eu = HIST[me.historiador], ela = HIST[jogo.estado.jogadores.ia.historiador];
+  const need = me.mulligans; /* Londres: descartar p/ fundo ao manter */
+  const sel = new Set();
+  const custoNum = n => { const m = String(jogo.cartaDe(n).custo_v2 || "0").match(/\d+/);
+    return m ? +m[0] : 0; };
+  const curva = {}; let criaturas = 0;
+  for (const c of me.mao) { const k = custoNum(c.nome); curva[k] = (curva[k] || 0) + 1;
+    if (jogo.cartaDe(c.nome).tipo_v2 === "Personagem") criaturas++; }
+  const curvaHTML = Object.keys(curva).sort((a, b) => a - b)
+    .map(k => `<span>custo ${k}: ${curva[k]}</span>`).join("") +
+    `<span>Personagens: ${criaturas}/${me.mao.length}</span>`;
+  box.classList.add("mull-box");
+  box.innerHTML = `<div class="mull-head"><h1>§ ACERVO v2 — Mão inicial</h1>
+   <h2>${eu.nome} × ${ela.nome} · ${jogo.estado.primeiro === "voce" ? "Você começa" : ela.nome + " começa"} · Teu Mito: ${me.mito}</h2>
+   <p><b>Mulligan de Londres:</b> mulligar embaralha e compra <b>7 cartas de novo</b>.
+   Ao manter, tu escolhes <b>${need} carta(s)</b> para o <b>fundo do grimório</b> e joga com ${7 - need}.
+   ${need ? "Toca nas cartas marcadas para escolher." : "Olha a mão com calma — dá pra ler tudo."}</p>
+   <div class="mull-curve">${curvaHTML}</div></div>
+   <div class="mull-grid">${me.mao.map((inst, i) => { const c = jogo.cartaDe(inst.nome); return `
+    <button class="mull-card" data-mull="${i}" aria-pressed="false"
+      aria-label="${inst.nome}${need ? ". Tocar para mandar ao fundo do grimório" : ""}">
+     <span class="mull-badge">⬇ FUNDO DO GRIMÓRIO</span>
+     <img src="${imgCarta(inst.nome)}" alt="${inst.nome}">
+     <span class="mull-cap"><b>${inst.nome}</b>
+      <small>${c.tempo} · ${c.tipo_v2} · custo ${c.custo_v2 || "0"}</small>
+      <small>${c.subtipos || ""}${c.tipo_v2 === "Personagem" ? `${c.subtipos ? " · " : ""}⚔ ${c.poder} / 🛡 ${c.resistencia}` : ""}</small>
+      ${c.keywords ? `<span class="kw2">${c.keywords}</span>` : ""}</span>
+    </button>`; }).join("")}</div>
+   <div class="mull-foot"><div class="mull-status" id="mull-status"></div>
+   <div class="row"><button class="main" id="ov-start"></button>
+   <button class="ghost" id="ov-mull" ${need >= 6 ? "disabled" : ""}>↺ Mulligan de Londres — comprar 7 de novo (manter ${6 - need})</button></div></div>`;
   ov.classList.add("open");
+  const pintar = () => {
+    document.querySelectorAll("[data-mull]").forEach(b => {
+      const on = sel.has(+b.dataset.mull);
+      b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on);
+    });
+    $("#mull-status").textContent = need === 0
+      ? "Mão de 7 — manter joga com as 7."
+      : `Escolhe ${need} carta(s) pro fundo: ${sel.size}/${need} selecionada(s) · mão final de ${7 - need}.`;
+    const start = $("#ov-start");
+    start.disabled = sel.size !== need;
+    start.textContent = sel.size === need
+      ? `▶ Manter ${7 - need} carta(s) e jogar`
+      : `Escolhe ${need - sel.size} carta(s) pro fundo`;
+  };
+  document.querySelectorAll("[data-mull]").forEach(b => b.onclick = () => {
+    if (!need) return;
+    const i = +b.dataset.mull;
+    if (sel.has(i)) sel.delete(i);
+    else if (sel.size < need) sel.add(i);
+    pintar();
+  });
+  pintar();
   $("#ov-start").onclick = async () => {
-    ov.classList.remove("open"); modo = "jogo"; jogo.manterMao(); render();
+    if (!jogo.manterMao([...sel])) return;
+    box.classList.remove("mull-box");
+    ov.classList.remove("open"); modo = "jogo"; render();
     if (jogo.estado.atual === "ia") await turnoIA();
   };
-  $("#ov-mull").onclick = () => { jogo.mulligan(); render(); overlayInicio(); };
+  $("#ov-mull").onclick = () => { if (jogo.mulligan()) {
+    if (window.AcervoSom) AcervoSom.tocar("embaralhar");
+    render(); overlayInicio(); } };
 }
 function overlayFim() {
   const G = jogo.estado, ov = $("#overlay");
+  $("#overlay-box").classList.remove("mull-box");
   $("#inspector").classList.remove("open");
   $("#overlay-box").innerHTML = `<h1>${G.fim.vencedor === "voce" ? "🏆 NOCAUTE!" : "💀 Nocaute"}</h1>
    <p>${G.fim.vencedor === "voce" ? `A Memória de ${HIST[G.jogadores.ia.historiador].nome} zerou. A história ficou de pé do teu lado.`
@@ -320,7 +420,7 @@ function pintarCombate() {
   });
   const prompt = $("#prompt");
   if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>NOCAUTE!</b>" : "💀 Nocaute.";
-  else if (modo === "inicio") prompt.textContent = "Mão inicial de 7 cartas.";
+  else if (modo === "inicio") prompt.textContent = "Mulligan de Londres: mão de 7, escolhe o que vai pro fundo ao manter.";
   else if (modo === "atacar") prompt.innerHTML = selAtk.size
     ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da oponente. Clique de novo pra tirar, ou confirme.`
     : atacantesLegais().length
@@ -552,7 +652,7 @@ async function voar(de, para, qtd, direto) {
   document.body.appendChild(num);
   num.animate([{ transform: "translateY(0)", opacity: 1 },
     { transform: "translateY(-58px)", opacity: 0 }], { duration: 880 });
-  thump();
+  if (window.AcervoSom) AcervoSom.impacto(qtd, direto); else thump();
   await anim.finished.catch(() => {});
   img.remove(); setTimeout(() => { ring.remove(); num.remove(); }, 520);
 }

@@ -36,7 +36,7 @@ Abra o `index.html` no navegador ou jogue pelo
 [GitHub Pages](https://profhohnny.github.io/acervo-linha-do-tempo/).
 Tu jogas de Mira Talha contra a Valentina pilotada pela IA.
 
-- Mão inicial de 7, com **mulligan** (−1 carta por mulligan).
+- Mão inicial de 7, com **mulligan de Londres**: mulligar embaralha e compra 7 de novo; ao manter, escolhes 1 carta por mulligan para o fundo do grimório (mão final 7 − mulligans).
 - Carta jogável acende com contorno dourado; clique/toque abre o detalhe
   com custo e efeito antes de confirmar.
 - No combate, **atacante é vermelho** (tag ⚔ ATACANTE, ou ⚔ DIRETO com
@@ -190,14 +190,14 @@ turno**; exceções individuais de balanceamento nas Regras acima.
 | Historiador | Tempos | Habilidade | Tese |
 |---|---|---|---|
 | **Mira Talha**, a Cronista da Pedra | ✋ + 🏛 | **Escavação** — olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo. |
-| **Bento Fagulha**, o Guardião da Fogueira | ✋ + 🛡 | **Fogueira Acesa** — remova 3 de dano de um Personagem teu e 1 de cada outro. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |
+| **Bento Fagulha**, o Guardião da Fogueira | ✋ + 🛡 | **Fogueira Acesa** — um Personagem teu ganha escudo que previne os próximos 3 de dano; cada outro previne 1. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |
 | **Cora Ventania**, a Cartógrafa das Origens | ✋ + 🧭 | **Rota Antiga** — desvire um Personagem teu com Poder 3 ou menos. | **Terra à Vista** — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão. |
 | **Ravi Cinzas**, o Arqueólogo do Amanhã | ✋ + ⚙ | **Camada por Camada** — descarte 1 carta: compre 2. | **Extinção Reversa** — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada. |
-| **Helena Muralha**, a Arquiteta dos Reinos | 🏛 + 🛡 | **Fundação** — tua próxima Relíquia ou Instituição neste turno custa 2 a menos. | **Cidade Eterna** — remova todo o dano dos teus Personagens. |
+| **Helena Muralha**, a Arquiteta dos Reinos | 🏛 + 🛡 | **Fundação** — tua próxima Relíquia ou Instituição neste turno custa 2 a menos. | **Cidade Eterna** — teus Personagens ganham +0/+3 até o fim do turno e escudo que previne os próximos 2 de dano de cada um. |
 | **Tomás Horizonte**, o Navegador de Bibliotecas | 🏛 + 🧭 | **Catálogo** — olhe as 2 cartas do topo do grimório e devolva na ordem que quiser. | **A Biblioteca Perdida** — compre 3 cartas e descarte 1. |
 | **Zara Coluna**, a Voz das Ruínas | 🏛 + ⚙ | **Discurso** — Personagem teu ganha +1/+0 até o fim do turno. | **Monumento Vivo** — desvire teus atacantes: há uma fase de combate adicional. |
 | **Inês Travessia**, a Cronista das Caravelas | 🛡 + 🧭 | **Diário de Bordo** — teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos. | **Novo Mundo** — canalize 2 Fontes extras, desviradas, e compre 1 carta. |
-| **Caio Vitral**, o Restaurador de Catedrais | 🛡 + ⚙ | **Restauração** — remova 5 de dano de um Personagem teu. | **Luz Refeita** — compre 1, remova todo o dano dos teus Personagens e desvire um Personagem teu. |
+| **Caio Vitral**, o Restaurador de Catedrais | 🛡 + ⚙ | **Restauração** — um Personagem teu ganha marcador +0/+1 e escudo que previne os próximos 2 de dano. | **Luz Refeita** — compre 1, teus Personagens ganham +0/+2 até o fim do turno e escudo que previne os próximos 2 de dano de cada um, e desvire um Personagem teu. |
 | **Valentina Maré-Alta**, a Senhora das Marés Longas | 🧭 + ⚙ | **Maré Longa** — desvire 2 Fontes tuas. | **Um Século em um Dia** — compre 3 cartas e canalize 2 Fontes extras, desviradas. |
 
 ## Desenvolvimento
