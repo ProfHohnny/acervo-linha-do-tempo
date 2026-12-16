@@ -57,25 +57,32 @@
     rodando = !document.hidden;
   });
 
+  /* PERF: nada de variável CSS no :root por quadro — isso invalidava
+     gradiente + drop-shadow/box-shadow da mesa inteira a 60fps
+     (repaint fullscreen = flicker). Agora a tremulação é só
+     opacity/transform da camada da vela (compositor), a 20fps e
+     quantizada; sombras projetadas ficam estáticas no CSS. */
+  var camadaVela = camada("luz-vela"), ultimo = 0, opAnt = -1, txAnt = 99, tyAnt = 99;
   function aplicar(t) {
-    /* chama: três senos desencontrados + mergulho ocasional
-       (corrente de ar), limitado pra nunca apagar a mesa */
     var tremor = Math.sin(t * 9.7) * .045 + Math.sin(t * 23.3) * .03 +
                  Math.sin(t * 4.1) * .035;
     if (Math.random() < .004) mergulho = 1;
-    mergulho = Math.max(0, mergulho - .016);
+    mergulho = Math.max(0, mergulho - .05);
     var vela = .88 + tremor - Math.sin(mergulho * Math.PI) * .16;
     vela = Math.max(.7, Math.min(1, vela));
-
-    atual.x += (alvo.x - atual.x) * .08;
-    atual.y += (alvo.y - atual.y) * .08;
-
-    raiz.style.setProperty("--vela", vela.toFixed(3));
-    raiz.style.setProperty("--luz-par-x", atual.x.toFixed(2) + "px");
-    raiz.style.setProperty("--luz-par-y", atual.y.toFixed(2) + "px");
-    /* sombra projeta pra longe da vela e desliza com o parallax */
-    raiz.style.setProperty("--sombra-x", (18 - atual.x * 1.4).toFixed(2) + "px");
-    raiz.style.setProperty("--sombra-y", (22 - atual.y * 1.2).toFixed(2) + "px");
+    atual.x += (alvo.x - atual.x) * .16;
+    atual.y += (alvo.y - atual.y) * .16;
+    var tela = document.getElementById("tela-jogo");
+    var fator = qualidade() === "baixa" ? .62
+      : innerWidth < 768 ? .8
+      : (tela && tela.hidden) ? .6 : 1;
+    var op = Math.round((.55 + vela * .45) * fator * 50) / 50;
+    var tx = Math.round(atual.x * 2) / 2, ty = Math.round(atual.y * 2) / 2;
+    if (op !== opAnt) { camadaVela.style.opacity = op; opAnt = op; }
+    if (tx !== txAnt || ty !== tyAnt) {
+      camadaVela.style.transform = "translate3d(" + tx + "px," + ty + "px,0)";
+      txAnt = tx; tyAnt = ty;
+    }
   }
 
   if (reduzido) {
@@ -86,8 +93,8 @@
       if (!rodando) return;
       var q = qualidade();
       if (q === "minima") return;            /* estático, sem custo */
-      quadro++;
-      if (q === "baixa" && quadro % 2) return; /* metade dos quadros */
+      if (agora - ultimo < (q === "baixa" ? 100 : 50)) return; /* 20/10fps */
+      ultimo = agora;
       aplicar(agora / 1000);
     })(performance.now());
   }

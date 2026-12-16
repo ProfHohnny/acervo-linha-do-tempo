@@ -87,7 +87,7 @@
     var renderer;
     try {
       renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true,
-        antialias: true, powerPreference: "low-power" });
+        antialias: false, powerPreference: "low-power" });
     } catch (e) { canvas.remove(); credito.remove(); return; }
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -166,7 +166,7 @@
     function posicionar() {
       var aspecto = innerWidth / innerHeight;
       cam.aspect = aspecto; cam.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
+      renderer.setPixelRatio(window.AcervoPerf ? AcervoPerf.dpr() : Math.min(devicePixelRatio || 1, 1.35));
       renderer.setSize(innerWidth, innerHeight);
       /* frustum em z=0: altura visível ~10.1, largura proporcional */
       var altVis = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * 16.5;
@@ -194,7 +194,10 @@
       });
     }
     posicionar();
-    window.addEventListener("resize", posicionar);
+    var tPos = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(tPos); tPos = setTimeout(posicionar, 160);
+    }, { passive: true });
 
     var mouseX = 0, mouseY = 0;
     window.addEventListener("pointermove", function (e) {
@@ -212,6 +215,7 @@
       var relogio = new THREE.Clock();
       (function loop() {
         requestAnimationFrame(loop);
+        if (window.AcervoPerf && !AcervoPerf.podeDecorar("props3d")) return;
         if (!visivel()) {
           if (canvas.style.opacity !== "0" && window.AcervoModelos3D.pronto)
             canvas.style.opacity = "0";

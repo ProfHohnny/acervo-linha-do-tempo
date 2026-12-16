@@ -18,10 +18,13 @@
   document.body.appendChild(canvas);
 
   var renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "low-power" }); }
   catch (e) { canvas.remove(); return; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(window.AcervoPerf ? AcervoPerf.dpr() : Math.min(devicePixelRatio || 1, 1.35));
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  /* objetos quase estáticos: shadowmap não precisa re-renderizar
+     todo quadro (era um passe fullscreen extra por frame) */
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   renderer.outputEncoding = THREE.sRGBEncoding;
 
   var cena = new THREE.Scene();
@@ -254,7 +257,12 @@
       globo.position.set(borda * .62, baseY, 2.2);
     }
   }
-  arrumar(); window.addEventListener("resize", arrumar);
+  var tArrumar = null;
+  arrumar();
+  window.addEventListener("resize", function () {
+    clearTimeout(tArrumar);
+    tArrumar = setTimeout(function () { arrumar(); renderer.shadowMap.needsUpdate = true; }, 160);
+  }, { passive: true });
 
   var mouse = { x: 0, y: 0 };
   window.addEventListener("pointermove", function (e) {
@@ -273,7 +281,8 @@
   (function loop() {
     requestAnimationFrame(loop);
     if (!rodando) return;
-    var dt = Math.min(relogio.getDelta(), .05), t = relogio.elapsedTime;
+    if (window.AcervoPerf && !AcervoPerf.podeDecorar("mesa3d")) { relogio.getDelta(); return; }
+    var dt = Math.min(relogio.getDelta(), .09), t = relogio.elapsedTime;
     var tremor = Math.sin(t * 11) * .05 + Math.sin(t * 23.7) * .035 + Math.sin(t * 5.3) * .04;
     chamaFora.scale.set(.34 + tremor * .5, .95 + tremor, .34);
     chamaMeio.scale.set(.22 + tremor * .3, .68 + tremor * .7, .22);
@@ -281,6 +290,7 @@
     luzVela.intensity = 1.5 + tremor * 3.2;
     esfera.rotation.y += dt * .22; /* globo girando devagar */
     if (carimbando > 0) {
+      renderer.shadowMap.needsUpdate = true; /* só o carimbo move sombra */
       carimbando = Math.max(0, carimbando - dt * 1.4);
       var k = Math.sin((1 - carimbando) * Math.PI);
       carimbo.position.y = BASE_Y + k * .55;

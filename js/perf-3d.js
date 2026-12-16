@@ -62,11 +62,15 @@
   }
 
   /* orçamento por nível: quem cria 3D lê daqui em vez de chutar */
+  /* fpsDecorativo: poeira/vela/props são ambiente, não gameplay.
+     30fps neles é indistinguível e corta metade dos quadros de
+     3 canvases fullscreen disputando com a mesa (flicker/jank).
+     Animação de carta/evento continua no rAF cheio. */
   var ORCAMENTO = {
-    alta:   { dprMax: 1.6, particulas: 620, sombras: true,  antialias: false, fpsAlvo: 60 },
-    media:  { dprMax: 1.25, particulas: 300, sombras: true,  antialias: false, fpsAlvo: 60 },
-    baixa:  { dprMax: 1,   particulas: 120, sombras: false, antialias: false, fpsAlvo: 30 },
-    minima: { dprMax: 1,   particulas: 0,   sombras: false, antialias: false, fpsAlvo: 0 }
+    alta:   { dprMax: 1.35, particulas: 620, sombras: true,  antialias: false, fpsAlvo: 60, fpsDecorativo: 30 },
+    media:  { dprMax: 1.15, particulas: 300, sombras: true,  antialias: false, fpsAlvo: 60, fpsDecorativo: 24 },
+    baixa:  { dprMax: 1,   particulas: 120, sombras: false, antialias: false, fpsAlvo: 30, fpsDecorativo: 15 },
+    minima: { dprMax: 1,   particulas: 0,   sombras: false, antialias: false, fpsAlvo: 0, fpsDecorativo: 0 }
   };
 
   var nivel = detectar();
@@ -114,6 +118,23 @@
     return nivel;
   }
 
+  /* porteiro de quadro decorativo: cada loop ambiente pergunta
+     antes de pintar; minima/aba oculta = não pinta (antes os loops
+     seguiam renderizando mesmo com display:none). */
+  var ultimoQuadro = {};
+  function podeDecorar(nome, agora) {
+    if (document.hidden) return false;
+    var fps = ORCAMENTO[nivel].fpsDecorativo;
+    if (!fps) return false;
+    var t = agora || performance.now();
+    if (t - (ultimoQuadro[nome] || 0) < 1000 / fps - 1) return false;
+    ultimoQuadro[nome] = t;
+    return true;
+  }
+  function dpr(teto) {
+    return Math.min(window.devicePixelRatio || 1, teto || ORCAMENTO[nivel].dprMax);
+  }
+
   function rebaixar(motivo) {
     var i = NIVEIS.indexOf(nivel);
     if (i <= 0) return nivel;
@@ -138,7 +159,11 @@
       if (t - inicio < 1600) { requestAnimationFrame(passo); return; }
       medindo = false;
       var medio = (t - inicio) / Math.max(1, frames);
-      if (medio > 33 || pior > 160) {
+      /* <20fps rebaixa na hora; 24-33ms (flicker perceptível em
+         canvas fullscreen) precisa de 2 amostras pra não punir
+         um soluço de GC/entrada de carta. */
+      if (medio > 50 || pior > 250) { amostrasRuins = 0; rebaixar("fps-" + medio.toFixed(1) + "ms"); }
+      else if (medio > 24 || pior > 120) {
         amostrasRuins++;
         if (amostrasRuins >= 2) { amostrasRuins = 0; rebaixar("fps-" + medio.toFixed(1) + "ms"); }
         else setTimeout(medir, 2500);
@@ -151,6 +176,10 @@
     aplicar(nivel, "inicial");
     /* mede depois da entrada (GSAP/título) e de novo ao entrar na mesa */
     setTimeout(medir, 2600);
+    /* qualidade adaptativa de verdade: reavalia ao longo da partida
+       (aparelho esquenta, outra aba pesa), não só na entrada.
+       rAF de amostra é barato e para sozinho no nível mínimo. */
+    setInterval(medir, 14000);
     var tela = document.getElementById("tela-jogo");
     if (tela && window.MutationObserver) {
       new MutationObserver(function () {
@@ -167,8 +196,11 @@
     window.addEventListener("resize", function () {
       clearTimeout(t);
       t = setTimeout(function () {
+        var antes = movel;
         try { movel = toque || innerWidth < 820; } catch (e) {}
-        aplicar(nivel, "resize");
+        /* resize sem mudança de classe não reaplica estilo/display:
+           era churn de repaint (barra de URL do celular = flicker) */
+        if (movel !== antes) aplicar(nivel, "resize");
       }, 180);
     }, { passive: true });
   }
@@ -184,6 +216,8 @@
     get orcamento() { return ORCAMENTO[nivel]; },
     aplicar: aplicar,
     rebaixar: rebaixar,
-    medir: medir
+    medir: medir,
+    podeDecorar: podeDecorar,
+    dpr: dpr
   };
 })();

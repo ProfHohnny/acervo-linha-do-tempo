@@ -621,3 +621,12 @@
 @media (prefers-reduced-motion: reduce){
  .hab-badge.pronta,.anim-habilidade-carta,.anim-habilidade-carta::before{animation-duration:.01s!important;animation-iteration-count:1!important}
 }
+
+/* ===== anti-flicker: nada de filter animado infinito =====
+   acervo-respira animava filter:brightness em toda carta jogável:
+   repaint da carta inteira a 60fps, somado aos canvases e ao
+   render repetido = tela piscando. Jogável agora é contorno
+   dourado estático + foil (transform, compositor) mais lento. */
+.carta.jogavel{animation:none;outline:3px solid rgba(255,217,104,.9);outline-offset:2px}
+.carta.jogavel::after{animation-duration:4.5s;will-change:transform}
+.hab-badge.pronta{animation-duration:2.2s}

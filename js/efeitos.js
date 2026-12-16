@@ -109,18 +109,26 @@
     };
     var brilho = 0;
     pulsoFn = function (k) { brilho = Math.min(1.4, brilho + (k || .6)); };
+    var largAnt = 0, altAnt = 0, tDim = null;
     function dimensionar() {
-      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.6));
+      if (innerWidth === largAnt && innerHeight === altAnt) return;
+      largAnt = innerWidth; altAnt = innerHeight;
+      renderer.setPixelRatio(window.AcervoPerf ? AcervoPerf.dpr() : Math.min(devicePixelRatio || 1, 1.35));
       renderer.setSize(innerWidth, innerHeight);
       cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix();
     }
-    dimensionar(); window.addEventListener("resize", dimensionar);
+    dimensionar();
+    window.addEventListener("resize", function () {
+      clearTimeout(tDim); tDim = setTimeout(dimensionar, 160);
+    }, { passive: true });
     var relogio = new THREE.Clock(), rodando = true;
     document.addEventListener("visibilitychange", function () { rodando = !document.hidden; relogio.getDelta(); });
     (function loop() {
       requestAnimationFrame(loop);
       if (!rodando) return;
-      var dt = Math.min(relogio.getDelta(), .05), t = relogio.elapsedTime;
+      /* ambiente a 30/24/15fps por qualidade; minima não pinta */
+      if (window.AcervoPerf && !AcervoPerf.podeDecorar("fundo")) { relogio.getDelta(); return; }
+      var dt = Math.min(relogio.getDelta(), .09), t = relogio.elapsedTime;
       var arr = geo.attributes.position.array;
       for (var j = 0; j < N; j++) {
         arr[j * 3 + 1] += vel[j] * dt;
@@ -156,17 +164,27 @@
       r: .8 + Math.random() * 2.2, v: .008 + Math.random() * .03, f: Math.random() * 6.28 });
     burstFn = function () { brilho = 1; };
     pulsoFn = function (k) { brilho = Math.min(1.4, brilho + (k || .6)); };
-    function dimensionar() { canvas.width = innerWidth; canvas.height = innerHeight; }
-    dimensionar(); window.addEventListener("resize", dimensionar);
+    var haloCache = null, tDim2 = null;
+    function dimensionar() {
+      if (canvas.width === innerWidth && canvas.height === innerHeight) return;
+      canvas.width = innerWidth; canvas.height = innerHeight;
+      haloCache = g.createRadialGradient(canvas.width / 2, canvas.height * .62, 0,
+        canvas.width / 2, canvas.height * .62, canvas.width * .55);
+      haloCache.addColorStop(0, "rgba(255,180,94,.28)");
+      haloCache.addColorStop(1, "rgba(255,180,94,0)");
+    }
+    dimensionar();
+    window.addEventListener("resize", function () {
+      clearTimeout(tDim2); tDim2 = setTimeout(dimensionar, 160);
+    }, { passive: true });
     (function loop(t) {
       requestAnimationFrame(loop);
       if (document.hidden) return;
+      if (window.AcervoPerf && !AcervoPerf.podeDecorar("fundo2d", t)) return;
       g.clearRect(0, 0, canvas.width, canvas.height);
-      var halo = g.createRadialGradient(canvas.width / 2, canvas.height * .62, 0,
-        canvas.width / 2, canvas.height * .62, canvas.width * .55);
-      halo.addColorStop(0, "rgba(255,180,94," + (.16 + brilho * .12) + ")");
-      halo.addColorStop(1, "rgba(255,180,94,0)");
-      g.fillStyle = halo; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.globalAlpha = .57 + brilho * .43; /* brilho sem recriar gradiente */
+      g.fillStyle = haloCache; g.fillRect(0, 0, canvas.width, canvas.height);
+      g.globalAlpha = 1;
       ps.forEach(function (p) {
         p.y -= p.v / 60; if (p.y < -.02) p.y = 1.02;
         var x = (p.x + Math.sin(t / 1600 + p.f) * .008 + mouse.x * .012) * canvas.width;
@@ -414,7 +432,7 @@
   canvas.setAttribute("aria-hidden", "true");
   var renderer, cena, cam, efeitos = [], rodando = false, relogio = null;
   try {
-    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: false, powerPreference: "low-power" });
   } catch (e) { return; }
   renderer.setClearColor(0x000000, 0);
   cena = new THREE.Scene();
@@ -423,14 +441,20 @@
   cena.add(new THREE.AmbientLight(0xfff2d8, .85));
   var sol = new THREE.DirectionalLight(0xffe6b0, 1.15); sol.position.set(-260, 420, 700); cena.add(sol);
   var contra = new THREE.DirectionalLight(0xff9a4d, .45); contra.position.set(380, -220, 500); cena.add(contra);
+  var largAntE = 0, altAntE = 0, tDimE = null;
   function dimensionar() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, fraco ? 1.25 : 1.8));
+    if (innerWidth === largAntE && innerHeight === altAntE) return;
+    largAntE = innerWidth; altAntE = innerHeight;
+    renderer.setPixelRatio(window.AcervoPerf ? AcervoPerf.dpr(1.35) : Math.min(devicePixelRatio || 1, fraco ? 1 : 1.35));
     renderer.setSize(innerWidth, innerHeight);
     cam.left = -innerWidth / 2; cam.right = innerWidth / 2;
     cam.top = innerHeight / 2; cam.bottom = -innerHeight / 2;
     cam.updateProjectionMatrix();
   }
-  dimensionar(); window.addEventListener("resize", dimensionar);
+  dimensionar();
+  window.addEventListener("resize", function () {
+    clearTimeout(tDimE); tDimE = setTimeout(dimensionar, 160);
+  }, { passive: true });
   function montar() { document.body.appendChild(canvas); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", montar); else montar();
 
@@ -469,6 +493,7 @@
   function loop() {
     if (!efeitos.length) { rodando = false; renderer.clear(); return; }
     requestAnimationFrame(loop);
+    if (document.hidden) { relogio.getDelta(); return; }
     var dt = Math.min(relogio.getDelta(), .09);
     for (var i = efeitos.length - 1; i >= 0; i--) {
       var ef = efeitos[i]; ef.t += dt;

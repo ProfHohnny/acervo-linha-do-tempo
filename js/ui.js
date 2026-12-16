@@ -17,6 +17,7 @@
   var descarteAssinatura = ""; // evita redesenhar o modal a cada render
   var focoAntesDescarte = null; // devolve o foco pra pilha ao fechar
   var avisoPilhaTimer = null;
+  var renderCache = {}; // anti-flicker: seção igual não é reconstruída
 
   var TEMPOS_FALLBACK = {
     "Pré-História": { cor: "#c07a2a", simbolo: "✋" },
@@ -573,11 +574,22 @@
   }
 
   /* ---------- render ---------- */
+  /* Anti-flicker: o motor chama render várias vezes por ação
+     (aoMudar + aoEvento + log). Reconstruir innerHTML igual
+     reiniciava animações infinitas (foil/respira), recarregava
+     imagens e repintava a mesa inteira — a tela piscava.
+     Seção com HTML idêntico fica intocada no DOM. */
+  function pintarSeMudou(chave, el, html) {
+    if (!el || renderCache[chave] === html) return false;
+    renderCache[chave] = html;
+    el.innerHTML = html;
+    return true;
+  }
   function render() {
     if (!G) return;
     var histAntes = render._histVirada || {};
-    $("#lado-ia").innerHTML = ladoHTML(G.ia, true);
-    $("#lado-voce").innerHTML = ladoHTML(G.voce, false);
+    pintarSeMudou("lado-ia", $("#lado-ia"), ladoHTML(G.ia, true));
+    pintarSeMudou("lado-voce", $("#lado-voce"), ladoHTML(G.voce, false));
     [["ia", G.ia], ["voce", G.voce]].forEach(function (par) {
       if (par[1].histVirada && !histAntes[par[0]]) animar("historiador-" + par[0], "virando");
     });
@@ -585,7 +597,7 @@
     var meuTurno = ehMeuTurno();
     var total = G.voce.mao.length;
     $("#mao").setAttribute("data-n", total);
-    $("#mao").innerHTML = G.voce.mao.map(function (n, i) {
+    pintarSeMudou("mao", $("#mao"), G.voce.mao.map(function (n, i) {
       var jogavel = meuTurno && motor.jogavel && motor.jogavel(n);
       var meio = (total - 1) / 2, dist = i - meio;
       return cartaHTML(n, {
@@ -594,15 +606,14 @@
         estilo: "--giro:" + (dist * 4.5).toFixed(1) + "deg;--sobe:" + Math.round(Math.abs(dist) * Math.abs(dist) * 2.2) + "px;z-index:" + (20 + i),
         acao: jogavel ? "jogar" : "", indice: i, jogavel: jogavel
       });
-    }).join("") || '<span class="info">Mão vazia.</span>';
+    }).join("") || '<span class="info">Mão vazia.</span>');
 
     var logEl = $("#log");
-    logEl.innerHTML = G.log.map(function (linha) {
+    if (pintarSeMudou("log", logEl, G.log.map(function (linha) {
       var classe = linha.indexOf("— Turno") === 0 ? "turno"
         : /Marco|Virada|TESE|venceu|evolui/.test(linha) ? "marco" : "";
       return '<div class="' + classe + '">' + esc(linha) + "</div>";
-    }).join("");
-    logEl.scrollTop = logEl.scrollHeight;
+    }).join(""))) logEl.scrollTop = logEl.scrollHeight;
 
     var chaveTurno = G.fase + ":" + (G.atual === G.voce ? "voce" : "ia") + ":" + (G.turno || "");
     if (ultimoTurno !== null && chaveTurno !== ultimoTurno && G.fase === "principal") {
@@ -617,6 +628,16 @@
 
   function renderAcoes() {
     var botoes = $("#botoes"), recado = $("#recado");
+    /* anti-flicker: botões iguais não são refeitos (hover/foco/
+       animação não reiniciam a cada log do motor) */
+    var assinaturaAcoes = [G.fase, G.atual === G.ia ? "ia" : "voce",
+      escolhaAtual ? escolhaAtual.pergunta + "|" + escolhaAtual.opcoes.join("|") : "",
+      G.voce.histVirada, G.voce.teseUsada,
+      G.voce.ativo ? G.voce.ativo.nome + G.voce.ativo.feito : "",
+      motor.podeAtacar && G.atual === G.voce && G.fase === "principal" && !escolhaAtual
+        ? motor.podeAtacar() : ""].join("§");
+    if (renderCache.acoes === assinaturaAcoes && botoes.children.length) return;
+    renderCache.acoes = assinaturaAcoes;
     botoes.innerHTML = "";
     function botao(rotulo, fn, primario, extra, previa) {
       var b = document.createElement("button");

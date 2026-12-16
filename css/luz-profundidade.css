@@ -28,22 +28,23 @@
    mouse, como quem muda o ângulo de olhar pra mesa. */
 #luz-vela{
   position:fixed; inset:-6%; z-index:4; pointer-events:none;
+  will-change:transform,opacity; /* tremulação só no compositor */
   background:
-    radial-gradient(38% 34% at calc(14% + var(--luz-par-x)) calc(82% + var(--luz-par-y)),
-      rgba(255,176,72,calc(.30*var(--vela))) 0%,
-      rgba(255,140,48,calc(.14*var(--vela))) 42%,
+    radial-gradient(38% 34% at 14% 82%,
+      rgba(255,176,72,.27) 0%,
+      rgba(255,140,48,.13) 42%,
       transparent 72%),
-    radial-gradient(26% 24% at calc(7% + var(--luz-par-x)) calc(9% + var(--luz-par-y)),
-      rgba(255,196,96,calc(.22*var(--vela))) 0%,
-      rgba(255,150,56,calc(.09*var(--vela))) 48%,
+    radial-gradient(26% 24% at 7% 9%,
+      rgba(255,196,96,.20) 0%,
+      rgba(255,150,56,.08) 48%,
       transparent 74%),
-    radial-gradient(64% 52% at calc(50% + var(--luz-par-x)) calc(56% + var(--luz-par-y)),
-      rgba(255,214,140,calc(.13*var(--vela))) 0%,
+    radial-gradient(64% 52% at 50% 56%,
+      rgba(255,214,140,.12) 0%,
       transparent 70%);
   mix-blend-mode:screen;
 }
 /* na tela de título a vela é só ambiente; na mesa ela manda */
-body:not(:has(#tela-jogo:not([hidden]))) #luz-vela{opacity:.55}
+/* título: JS já entrega opacity menor via tremulação; sem regra rival */
 
 /* ---------- vinheta de profundidade ----------
    Centro livre e legível; quem afunda é a borda da sala. O topo
@@ -56,7 +57,7 @@ body:not(:has(#tela-jogo:not([hidden]))) #luz-vela{opacity:.55}
       rgba(16,20,38,.34) 0%, rgba(16,20,38,.10) 16%,
       transparent 34%, transparent 68%,
       rgba(58,30,6,.16) 88%, rgba(40,20,4,.34) 100%),
-    radial-gradient(88% 76% at calc(50% + var(--luz-par-x)) calc(46% + var(--luz-par-y)),
+    radial-gradient(88% 76% at 50% 46%,
       transparent 54%, rgba(10,5,1,.34) 82%, rgba(4,2,0,.72) 100%),
     radial-gradient(120% 90% at 50% 50%,
       transparent 62%, rgba(0,0,0,.46) 100%);
@@ -69,16 +70,15 @@ body:not(:has(#tela-jogo:not([hidden]))) #luz-vinheta{opacity:.7}
    vem de --sombra-* e anda junto com o parallax (a luz muda de
    ângulo, a sombra acompanha). Sem !important no transform:
    quem inclina em rotateX é a camada de perspectiva. */
+/* PERF: sem filter/drop-shadow em canvas fullscreen — era um passe
+   de filtro sobre a tela inteira a cada repaint do 3D. Os objetos
+   já têm sombra de contato/shadowmap próprios. */
 body #tela-jogo #mesa3d,
-body #tela-jogo #modelos3d-props{
-  filter:
-    drop-shadow(calc(var(--sombra-x)*.55) calc(var(--sombra-y)*.6) 10px rgba(43,26,8,.42))
-    drop-shadow(var(--sombra-x) var(--sombra-y) 26px rgba(43,26,8,.34));
-}
+body #tela-jogo #modelos3d-props{filter:none}
 body #tela-jogo #mesa::before{
   filter:
-    drop-shadow(calc(var(--sombra-x)*.5) calc(var(--sombra-y)*.55) 8px rgba(43,26,8,.48))
-    drop-shadow(var(--sombra-x) var(--sombra-y) 22px rgba(43,26,8,.36));
+    drop-shadow(9px 12px 8px rgba(43,26,8,.48))
+    drop-shadow(18px 22px 22px rgba(43,26,8,.36));
 }
 
 /* Objetos pousados na mesa: sombra de contato curta + projeção
@@ -91,7 +91,7 @@ body #tela-jogo .lado-voce .hs-retrato{
     inset 0 -22px 32px rgba(0,0,0,.52),
     inset 0 10px 22px rgba(255,240,200,.18),
     4px 6px 10px rgba(43,26,8,.50),
-    var(--sombra-x) var(--sombra-y) 34px rgba(43,26,8,.58);
+    18px 22px 34px rgba(43,26,8,.58);
 }
 body #tela-jogo .hs-ia .hs-retrato,
 body #tela-jogo .lado-ia .hs-retrato{
@@ -100,13 +100,13 @@ body #tela-jogo .lado-ia .hs-retrato{
     inset 0 -22px 32px rgba(0,0,0,.58),
     inset 0 10px 22px rgba(220,232,255,.10),
     3px 4px 8px rgba(16,20,38,.52),
-    calc(var(--sombra-x)*.55) calc(var(--sombra-y)*.55) 22px rgba(16,20,38,.55);
+    10px 12px 22px rgba(16,20,38,.55);
 }
 body #tela-jogo .pilha{
   box-shadow:
     3px 3px 0 #2c1e0a,
     5px 7px 12px rgba(43,26,8,.50),
-    var(--sombra-x) var(--sombra-y) 28px rgba(43,26,8,.52),
+    18px 22px 28px rgba(43,26,8,.52),
     inset 0 1px 0 rgba(255,240,200,.42);
 }
 body #tela-jogo .trilha,
@@ -115,12 +115,12 @@ body #tela-jogo .zona-fontes{
     inset 0 3px 12px rgba(0,0,0,.72),
     inset 0 1px 0 rgba(255,232,168,.36),
     4px 6px 12px rgba(43,26,8,.44),
-    var(--sombra-x) var(--sombra-y) 30px rgba(43,26,8,.48);
+    18px 22px 30px rgba(43,26,8,.48);
 }
 /* pedestal do ativo: elipse de contato deslocada pra longe da
    vela e alongada no eixo da projeção (perspectiva do tampo) */
 body #tela-jogo .zona-ativo::after{
-  transform:translateX(calc(-50% + var(--sombra-x)*.45)) scaleX(1.18);
+  transform:translateX(calc(-50% + 8px)) scaleX(1.18);
   background:radial-gradient(50% 50% at 42% 50%,
     rgba(43,26,8,.62), rgba(43,26,8,.28) 55%, transparent 74%);
 }

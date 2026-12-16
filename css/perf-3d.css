@@ -82,3 +82,11 @@ body.qualidade-minima .hist-caixa,body.qualidade-minima #lateral{
   .anim-ativacao-carta{width:min(128px,34vw);top:40%}
   #efeitos-fundo{opacity:.35}
 }
+
+/* ---------- anti-flicker (rodada flicker) ---------- */
+/* canvases ambiente em camada própria: repaint deles não repinta a mesa */
+#efeitos-fundo,#mesa3d,#modelos3d-props,#efeitos-eventos3d{
+  transform:translateZ(0);backface-visibility:hidden}
+body.qualidade-media #luz-vela{mix-blend-mode:normal}
+body.qualidade-media #efeitos-fundo{opacity:.8}
+@media(max-width:767px){#luz-vela{mix-blend-mode:normal}}
