@@ -12,20 +12,20 @@
    - Campo aberto: várias criaturas Poder/Resistência, atacantes miram o
      jogador, defensor declara bloqueadores, fases principal/combate/
      principal 2, janela de resposta (Intervenções) após bloqueadores.
-   - ANACRONISMO: carta fora dos 2 Tempos entra no deck e pode ser jogada
-     pagando +3 Energia e +1◆ (Evidência de qualquer Tempo do historiador).
+   - IDENTIDADE: deck só com os 2 Tempos do historiador + neutras
+     (pool 22/Tempo + 8 neutras). ZERO anacronismo nos decks.
    Sem DOM. window.AcervoMotorV2 no navegador, module.exports no Node.
    Dados: ACERVO_CARTAS_V2 (js/pool-v2.js) ou hooks.cartas. */
 (function (global) {
 "use strict";
 
 const TEMPOS = {
-  "Pré-História":        { cor: "#c07a2a", simbolo: "✋" },
-  "Antiguidade":         { cor: "#b8862b", simbolo: "🏛" },
-  "Idade Média":         { cor: "#6d4a8a", simbolo: "🛡" },
-  "Idade Moderna":       { cor: "#274b73", simbolo: "🧭" },
-  "Idade Contemporânea": { cor: "#a33327", simbolo: "⚙" },
-  "Neutra":              { cor: "#6b6257", simbolo: "§" }
+  "Pré-História":        { cor: "#c46a1d", simbolo: "pedra lascada", id: "pre-historia" },
+  "Antiguidade":         { cor: "#d9ae4a", simbolo: "coluna", id: "antiguidade" },
+  "Idade Média":         { cor: "#7757b8", simbolo: "arco ogival", id: "idade-media" },
+  "Idade Moderna":       { cor: "#2b8fb3", simbolo: "rosa dos ventos", id: "idade-moderna" },
+  "Idade Contemporânea": { cor: "#d84a3a", simbolo: "engrenagem", id: "idade-contemporanea" },
+  "Neutra":              { cor: "#9a9282", simbolo: "selo §", id: "neutra" }
 };
 
 /* Historiadores: Gabinete permanente. custoHab/custoTese em Fontes.
@@ -73,17 +73,14 @@ const HISTORIADORES = {
     resumo:"Recurso, compra e fôlego." }
 };
 const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
-/* Balanceamento IA×IA, round-robin completo (16/12/2026): base de
-   4.500 jogos tinha Cora 59,1% (vence pelo deck Pré+Moderna, poderes
-   quase nunca usados) e Mira 45,0%/Caio 45,3%. Alavancas finas em vez
-   de nerfar texto: tamanho do deck de Fontes (Cora 8; Mira/Helena/Caio
-   14), custos individuais de habilidade/Tese e vida inicial (Bento 18,
-   Ravi 21). Confirmado em simulação grande separada, faixa 45–55%. */
-const CUSTO_HAB_ENERGIA = { tomas: 2, ines: 0, ravi: 0, cora: 5, zara: 2, valentina: 2, bento: 2 };
-const CUSTO_TESE_ENERGIA = { mira: 2, helena: 2, ines: 2, caio: 2, ravi: 1, cora: 6, zara: 4, valentina: 4, bento: 4 };
+/* Balanceamento IA×IA com decks de identidade pura (zero anacronismo,
+   pool 22/Tempo + 8 neutras): alavancas de Fontes/vida/custos por
+   historiador. Simulação 2.700 jogos: faixa ~43–56%, primeiro ~46%. */
+const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 0, cora: 2, zara: 2, valentina: 1, bento: 2 };
+const CUSTO_TESE_ENERGIA = { mira: 5, helena: 4, ines: 2, caio: 5, ravi: 2, cora: 1, zara: 3, valentina: 2, bento: 5, tomas: 1 };
 const DESCARTA_HAB = { ravi: 1 };
-const VIDA_INICIAL = { bento: 18, ravi: 21 };
-const PARES_FONTES = { cora: 4, mira: 7, helena: 7, caio: 7 };
+const VIDA_INICIAL = { bento: 18, caio: 18, helena: 18, mira: 19, valentina: 22, cora: 23, tomas: 25, ines: 20, ravi: 21 };
+const PARES_FONTES = { cora: 9, valentina: 8, tomas: 9, ines: 8, ravi: 6, caio: 4, bento: 4, helena: 4, mira: 5 };
 for (const [chave, h] of Object.entries(HISTORIADORES)) {
   h.custoHabEnergia = CUSTO_HAB_ENERGIA[chave] ?? 1;
   h.custoTeseEnergia = CUSTO_TESE_ENERGIA[chave] ?? 3;
@@ -102,11 +99,11 @@ const FACES = () => new Set(CARTAS.map(c => c.transforma_em).filter(Boolean));
 const LINHAS_MITO = ["Caçadora de Lagoa Santa", "Alexandre, Príncipe da Macedônia",
   "Joana, a Camponesa", "Leonardo, o Inventor", "Operária da Fábrica"];
 const MITOS = {
-  luzia:{nome:"Luzia, Mãe das Origens",figura:"Caçadora de Lagoa Santa",tempo:"Pré-História",requisito:"Sacrifique outro Personagem; depois controle uma Instituição."},
-  alexandre:{nome:"Alexandre Magno, Lenda dos Dois Mundos",figura:"Alexandre, Príncipe da Macedônia",tempo:"Antiguidade",requisito:"Controle 3 Personagens; depois cause dano de combate ao jogador."},
-  joana:{nome:"Santa Joana, Voz das Chamas",figura:"Joana, a Camponesa",tempo:"Idade Média",requisito:"Controle uma Instituição; depois sacrifique uma Instituição."},
-  leonardo:{nome:"Leonardo, Mente Universal",figura:"Leonardo, o Inventor",tempo:"Idade Moderna",requisito:"Controle uma Relíquia; depois 3 permanentes não-Personagem."},
-  "voz-das-ruas":{nome:"Voz das Ruas, Mito Urbano",figura:"Operária da Fábrica",tempo:"Idade Contemporânea",requisito:"Controle 3 Trabalhadores; depois 3 Personagens no Arquivo."}
+  luzia:{nome:"Luzia, Mãe das Origens",figura:"Caçadora de Lagoa Santa",tempo:"Pré-História",requisito:"Transformação única 3+◆◆: sacrifique outro Personagem que tu controlas."},
+  alexandre:{nome:"Alexandre Magno, Lenda dos Dois Mundos",figura:"Alexandre, Príncipe da Macedônia",tempo:"Antiguidade",requisito:"Transformação única 3+◆◆: controle 3 ou mais Personagens."},
+  joana:{nome:"Santa Joana, Voz das Chamas",figura:"Joana, a Camponesa",tempo:"Idade Média",requisito:"Transformação única 3+◆◆: controle uma Instituição."},
+  leonardo:{nome:"Leonardo, Mente Universal",figura:"Leonardo, o Inventor",tempo:"Idade Moderna",requisito:"Transformação única 3+◆◆: controle uma Relíquia."},
+  "voz-das-ruas":{nome:"Voz das Ruas, Mito Urbano",figura:"Operária da Fábrica",tempo:"Idade Contemporânea",requisito:"Transformação única 3+◆◆: controle 3 ou mais Personagens Trabalhadores."}
 };
 
 /* ---------- custos ---------- */
@@ -213,23 +210,15 @@ function montarDeck(chaveHist, mitoEscolhido) {
     mitos.find(c => c.tempo === tempoPadrao) || mitos.find(proprio) || mitos[0];
   /* seleção por curva e tipo: próprio > neutra > anacronismo, sem encher
      o deck só das mais baratas nem de documentos mortos */
-  const custoEfetivo = c => valor(c) + (proprio(c) || c.tempo === "Neutra" ? 0 : 3);
+  const custoEfetivo = c => valor(c);
   const alvoCurva = { 2: 6, 3: 9, 4: 9, 5: 7, 6: 5, 7: 4 };
   const escolhidas = [], contagem = {}, tipos = {};
-  const candidatas = pool.filter(c => !LINHAS_MITO.includes(c.nome));
-  /* Identidade: pool singleton tem ~24 próprias+neutras/par; concentra
-     anacronismos num Tempo de splash eficiente, depois no segundo. */
-  const eficiencia = c => ((c.poder || 0) + (c.resistencia || 0) +
-    (c.tipo_v2 === "Personagem" ? 3 : 1)) / custoEfetivo(c);
-  const splash = [...new Set(candidatas.filter(c => !proprio(c) && c.tempo !== "Neutra").map(c => c.tempo))]
-    .sort((a, b) => [b, a].map(t => (chaveHist === "cora" && t === "Idade Média" ? -99 : 0) + candidatas.filter(c => c.tempo === t)
-      .sort((x, y) => eficiencia(y) - eficiencia(x)).slice(0, 8)
-      .reduce((soma, c) => soma + eficiencia(c), 0))
-      .reduce((x, y) => x - y));
+  const candidatas = pool.filter(c => !LINHAS_MITO.includes(c.nome) && (proprio(c) || c.tempo === "Neutra"));
+  /* Identidade dura (Hohnny): deck só com os 2 Tempos + neutras.
+     Pool expandido: 22 conjuráveis/Tempo + 8 neutras => ZERO anacronismo. */
   while (escolhidas.length < 39 && candidatas.length) {
     candidatas.sort((a, b) => {
-      const grupo = c => proprio(c) ? 0 : c.tempo === "Neutra" ? 1 :
-        2 + splash.indexOf(c.tempo);
+      const grupo = c => proprio(c) ? 0 : 1;
       const falta = c => (alvoCurva[Math.min(7, custoEfetivo(c))] || 0) -
         (contagem[Math.min(7, custoEfetivo(c))] || 0);
       const tetoTipo = c => (["Intervenção","Episódio"].includes(c.tipo_v2) && (tipos.doc || 0) >= 12) ||
@@ -245,6 +234,8 @@ function montarDeck(chaveHist, mitoEscolhido) {
     if (["Relíquia","Instituição"].includes(c.tipo_v2)) tipos.perm = (tipos.perm || 0) + 1;
   }
   const deck = [mito, ...escolhidas].filter(Boolean).slice(0, 40).map(c => c.nome);
+  if (deck.length !== 40 || new Set(deck).size !== 40)
+    throw new Error("deck inválido " + chaveHist + ": " + deck.length);
   const fontes = [];
   const paresFontes = PARES_FONTES[chaveHist] ?? 6;
   for (let i = 0; i < paresFontes; i++) fontes.push(hist.tempos[0], hist.tempos[1]);
@@ -305,6 +296,7 @@ function bonusEstatico(G, perm) {
     if (e.acao === "lord") {
       if (e.escopo === "outros" && outro === perm) continue;
       if (e.tempo && carta(perm.nome).tempo !== e.tempo) continue;
+      if (e.subtipo && !(carta(perm.nome).subtipos || "").split(/\s+/).includes(e.subtipo)) continue;
       p += e.poder || 0; r += e.resistencia || 0;
     }
     if (e.acao === "assalto-atacantes" && perm.atacando) p += e.quantidade || 1;
@@ -534,6 +526,8 @@ function executarEfeito(G, jogador, cd, efeito, ctx) {
       if (t) causarDanoCriatura(G, t, q, fonte);
       if (fonte) causarDanoCriatura(G, fonte, q, null); break; }
     case "dano-qualquer": {
+      if (ctx.alvoUid === "memoria-" + opp.id) { causarDanoJogador(G, opp, q, fonte); break; }
+      if (ctx.alvoUid === "memoria-" + jogador.id) { causarDanoJogador(G, jogador, q, fonte); break; }
       const t = alvoLegal(G, jogador, alvo, opp.id) ? alvo :
         alvoAuto(G, jogador, p => p.dono === opp.id &&
           resistenciaDe(G, p) - p.dano <= q);
@@ -647,9 +641,9 @@ function criarJogo(minhaChave, hooks) {
     G.fase = "principal"; G.atacantes = []; G.bloqueios = {}; G.prioridade = null;
     evento(G, "turno", { jogador: j.id, turno: G.turno });
     log(G, `— Turno ${G.turno}: ${nomeJogador(j)} (vida ${j.vida}) —`);
-    /* compensação: quem começa canaliza só 1 Fonte no 1º turno e não compra */
+    /* quem começa não compra no 1º turno */
     canalizar(G, j, G.turno === 1 ? 1 : 2);
-    if (!(G.turno === 1)) comprar(G, j, 1);
+    if (G.turno !== 1) comprar(G, j, 1);
     mudou(G);
   }
   function limparFimDeTurno() {
@@ -889,9 +883,10 @@ function criarJogo(minhaChave, hooks) {
       checarMortes(G); mudou(G); return true;
     },
 
-    /* Transformação (Mito): custo + requisito temático da carta
-       (carta.transformacao), 1x por turno por carta, nunca no turno em
-       que entrou, só na fase principal. Sacrifício é custo adicional. */
+    /* Transformação ÚNICA Figura->Mito (sem Consagrado intermediário):
+       custo 3+◆◆ + requisito temático, 1x na partida por carta, nunca
+       no turno em que entrou, só na fase principal. Sacrifício é custo
+       adicional. A face Mito não tem transforma_em: não transforma de novo. */
     infoTransformacao(perm) {
       const cd = carta(perm.nome);
       if (!cd.transforma_em || !cd.transformacao) return null;
@@ -934,6 +929,7 @@ function criarJogo(minhaChave, hooks) {
       if (!info || G.fim) return false;
       if (!(jogador === atual() && ["principal", "principal2"].includes(G.fase))) return false;
       if (perm.entrouTurno >= G.turno) return false;
+      if (perm.transformacoes >= 1) return false; /* 1x na partida */
       if (perm.transformouTurno === G.turno) return false;
       if (!podePagar(jogador, info.custo)) return false;
       return jogo.requisitoAtendido(jogador, perm);
@@ -961,7 +957,7 @@ function criarJogo(minhaChave, hooks) {
       perm.nome = info.para; perm.transformacoes++;
       perm.transformouTurno = G.turno;
       evento(G, "transformar", { jogador: jogador.id, alvo: perm.uid, de, para: perm.nome,
-        fullArt: !carta(perm.nome).transforma_em });
+        fullArt: true, unica: true });
       log(G, `§ ${de} se transforma em ${perm.nome}!`);
       const cd = carta(perm.nome);
       if (cd.efeito && cd.efeito.quando === "transformacao") {

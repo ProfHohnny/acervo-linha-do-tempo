@@ -625,7 +625,8 @@ body:has(.inspector.open:not(.preview)) .hand .hcard{margin:0 -16px}
  body:has(.inspector.open:not(.preview)) .fontes-label{font-size:10px}
 }
 </style>
-<link rel="stylesheet" href="css/board-videogame.css"></head><body>
+<link rel="stylesheet" href="css/board-videogame.css">
+<link rel="stylesheet" href="css/simbolos-tempos.css"></head><body>
 <div class="board">
  <main class="field" id="field">
   <svg id="arrows" aria-hidden="true"><defs>
@@ -701,9 +702,10 @@ body:has(.inspector.open:not(.preview)) .hand .hcard{margin:0 -16px}
 <section class="select-screen" id="select-screen" aria-label="Escolha do historiador e do Mito">
  <div class="select-wrap"><h1>§ ACERVO</h1>
  <p class="lede">Escolhe teu historiador: ele fica <b>fora de campo</b>, define os 2 Tempos do deck singleton de 40 e ativa habilidade e Tese pagando Fontes. Depois escolhe <b>1 Mito transformável</b> de um dos teus Tempos.</p>
+ <div id="tempo-legenda"></div>
  <div class="hist-grid" id="hist-grid"></div>
  <div class="hist-detail"><article class="detail-box" id="hist-detail"></article>
- <article class="myth-box"><h2>§ Teu Mito — 1 por deck</h2><p>Figura → Consagrado → Mito full art, com custo e requisito.</p>
+ <article class="myth-box"><h2>§ Teu Mito — 1 por deck</h2><p>Figura → Mito full art numa transformação única, com custo e requisito.</p>
  <div class="myth-options" id="myth-options"></div></article></div>
  <div class="select-actions"><button id="btn-start-match">▶ Entrar na partida</button></div>
  </div></section>
@@ -712,6 +714,7 @@ body:has(.inspector.open:not(.preview)) .hand .hcard{margin:0 -16px}
 <script src="js/motor.js"></script>
 <script src="js/ia.js"></script>
 <script src="js/som.js"></script>
+<script src="js/simbolos-tempos.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/drag.js"></script>
 <script src="js/board-videogame.js"></script>

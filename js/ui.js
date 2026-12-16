@@ -42,9 +42,9 @@ let jogo, eventos = [], modo = "inicio"; /* inicio|jogo|atacar|bloquear|dano */
 let selAtk = new Set(), selBlk = null, mapaBlk = {}, ocupado = false;
 
 const mitosDoHist = chave => Object.entries(MITOS).filter(([,m]) => HIST[chave].tempos.includes(m.tempo));
-const chipsTempos = tempos => tempos.map(t =>
-  `<span class="tempo-chip" style="background:${TEMPOS[t].cor}">${TEMPOS[t].simbolo} ${t}</span>`).join("");
+const chipsTempos = tempos => tempos.map(t => AcervoSimbolos.chip(t)).join("");
 function pintarEscolha() {
+  const leg = $("#tempo-legenda"); if (leg && !leg.innerHTML) leg.innerHTML = AcervoSimbolos.legendaHTML();
   if (!mitosDoHist(escolhaHist).some(([id]) => id === escolhaMito))
     escolhaMito = mitosDoHist(escolhaHist)[0][0];
   $("#hist-grid").innerHTML = Object.entries(HIST).map(([chave,h]) => `
@@ -60,10 +60,10 @@ function pintarEscolha() {
   $("#hist-detail").innerHTML = `<h2>${h.nome}, ${h.epiteto}</h2>
    <div class="tempo-chips" style="justify-content:flex-start">${chipsTempos(h.tempos)}</div>
    <p>${h.resumo}</p><p><b>✦ Habilidade · 1 Energia · 1×/turno</b><br>${h.habilidade}</p>
-   <p><b>🔴 Tese · 3 Energia + ◆ de cada Tempo · 1×/turno</b><br>${h.tese}</p>`;
+   <p><b>🔴 Tese · 3 Energia + 1 Evidência de cada Tempo · 1×/turno</b><br>${h.tese}</p>`;
   $("#myth-options").innerHTML = mitosDoHist(escolhaHist).map(([id,m]) => `
    <button class="myth-card${id===escolhaMito?" sel":""}" data-mito="${id}" aria-pressed="${id===escolhaMito}">
-    <span class="tempo-chip" style="background:${TEMPOS[m.tempo].cor}">${TEMPOS[m.tempo].simbolo} ${m.tempo}</span>
+    ${AcervoSimbolos.chip(m.tempo)}
     <br><b>§ ${m.nome}</b><small>Começa como ${m.figura}. ${m.requisito}</small>
    </button>`).join("");
   document.querySelectorAll("[data-mito]").forEach(b => b.onclick = () => {
@@ -258,9 +258,9 @@ function custoPipsHTML(custo) {
   const evs = Object.entries(custo.evid || {});
   for (const [tempo, n] of evs)
     for (let i = 0; i < n; i++)
-      h += `<span class="cost-pip evid" title="1 Evidência ◆ de ${tempo} (recicla Fonte)">◆</span>`;
+      h += `<span class="cost-pip evid" title="1 Evidência de ${tempo} (recicla Fonte)">${AcervoSimbolos.pip(tempo)}</span>`;
   for (let i = 0; i < (custo.evidQualquer || 0); i++)
-    h += `<span class="cost-pip evid" title="1 Evidência ◆ de qualquer Tempo">◆</span>`;
+    h += `<span class="cost-pip evid" title="1 Evidência de qualquer Tempo">${AcervoSimbolos.pip("Neutra")}</span>`;
   const evTxt = evs.map(([t, n]) => `${n}◆ ${t}`).join(" + ");
   return h + `<span>${custo.energia} Energia${evTxt ? " + " + evTxt : ""}</span>`;
 }
@@ -271,7 +271,7 @@ function abrirTransformacao(p) {
   transformUid = p.uid;
   const fullArt = ehMito(info.para);
   $("#transform-stage").textContent =
-    `${de.tempo.toUpperCase()} · ${fullArt ? "MITO · FULL ART" : "CONSAGRADO"} · 1 MITO POR DECK`;
+    `${de.tempo.toUpperCase()} · FIGURA → MITO · FULL ART · TRANSFORMAÇÃO ÚNICA · 1 MITO POR DECK`;
   $("#transform-from-img").src = imgCarta(p.nome);
   $("#transform-from-name").innerHTML =
     `<b>${p.nome}</b><br>⚔ ${jogo.poderDe(p)} / 🛡 ${jogo.resistenciaDe(p) - p.dano}`;
@@ -288,7 +288,7 @@ function abrirTransformacao(p) {
     `<li><span class="${pode ? "ok" : "no"}">${pode ? "✓" : "✕"}</span> <b>Requisito:</b> ${req.texto || REQ_TEXTO[req.tipo] || req.tipo}</li>
      <li><span class="${fontesLivres >= total ? "ok" : "no"}">${fontesLivres >= total ? "✓" : "✕"}</span>
      <b>Fontes:</b> ${fontesLivres} livres de ${total} necessárias (virar = Energia, reciclar = Evidência ◆).</li>
-     <li><span class="ok">✓</span> Transformação 1×/turno, na tua fase principal. Dano e virado se mantêm.</li>`;
+     <li><span class="ok">✓</span> Transformação única (1× na partida), na tua fase principal. Dano e virado se mantêm.</li>`;
   const btn = $("#btn-transform");
   btn.disabled = !pode;
   btn.textContent = pode ? `Transformar em ${info.para}` : "Requisito/custo não atendido";
@@ -366,7 +366,7 @@ function render() {
   $("#opp-backs").innerHTML = foe.mao.map(() =>
     `<img src="img/verso.jpg" alt="">`).join("");
   $("#foe-fontes").innerHTML = foe.fontes.map(f =>
-    `<img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}">`).join("");
+    `<span class="fonte-wrap"><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span class="fonte-pip-badge">${AcervoSimbolos.pip(f.tempo)}</span></span>`).join("");
   const zf = $("#zone-foe"), zm = $("#zone-mine");
   zf.replaceChildren(...foe.campo.map(p => unitEl(p, "ia")));
   zm.replaceChildren(...me.campo.map(p => unitEl(p, "voce")));
@@ -385,13 +385,13 @@ function render() {
   const fonteCurta = { "Pré-História": "Pré-Hist.", "Antiguidade": "Antig.",
     "Idade Média": "Média", "Idade Moderna": "Moderna", "Idade Contemporânea": "Contemp." };
   $("#fontes").innerHTML = me.fontes.map(f =>
-    `<figure><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span>${fonteCurta[f.tempo] || f.tempo}</span></figure>`).join("");
+    `<figure><img class="${f.virada ? "used" : ""}" src="${imgFonte(f.tempo)}" alt="Fonte ${f.tempo}" title="${f.tempo}"><span class="fonte-pip-badge">${AcervoSimbolos.pip(f.tempo)}</span><span>${fonteCurta[f.tempo] || f.tempo}</span></figure>`).join("");
   $("#fontes-label").textContent =
     `Fontes ${me.fontes.filter(f => !f.virada).length}/${me.fontes.length} prontas · virar = Energia · reciclar = Evidência ◆ · deck ${me.fontesDeck.length}`;
   const hab = $("#btn-hab"), tese = $("#btn-tese");
   const nomePoder = t => t.split(" — ")[0];
   hab.innerHTML = `<img src="img/icones/${slug(eu.nome)}-habilidade.jpg" alt="">✦ ${nomePoder(eu.habilidade)}<span class="once">HABILIDADE · 1×/TURNO</span><span class="cost">${jogo.custoHabilidade(me).energia} Energia</span>`;
-  tese.innerHTML = `<img src="img/icones/${slug(eu.nome)}-tese.jpg" alt="">🔴 ${nomePoder(eu.tese)}<span class="once">TESE · 1×/TURNO</span><span class="cost">${jogo.custoTese(me).energia} + ◆◆</span>`;
+  tese.innerHTML = `<img src="img/icones/${slug(eu.nome)}-tese.jpg" alt="">🔴 ${nomePoder(eu.tese)}<span class="once">TESE · 1×/TURNO</span><span class="cost">${jogo.custoTese(me).energia} ${eu.tempos.map(t => AcervoSimbolos.pip(t)).join("")}</span>`;
   hab.title = eu.habilidade; tese.title = eu.tese;
   hab.disabled = ocupado || modo === "inicio" || !jogo.podeAtivar(me, "habilidade");
   tese.disabled = ocupado || modo === "inicio" || !jogo.podeAtivar(me, "tese");

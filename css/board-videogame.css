@@ -117,3 +117,4 @@ body.vg-alvo #vg-alvo-banner{transform:translateX(-50%);opacity:1}
  .unit.alvo-valido img.card{animation:none}
  #vg-turno.mostra .faixa{animation-duration:.01s}
 }
+.alvo-valido-memoria{cursor:crosshair;outline:3px solid var(--vg-cyan);outline-offset:3px;box-shadow:0 0 26px rgba(70,224,255,.95);animation:vg-alvo-pulso .85s ease-in-out infinite alternate}

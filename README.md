@@ -124,9 +124,10 @@ Zonas: **grimório** (deck), **mão**, **campo**, **Fontes**,
 
 ### Mitos transformáveis
 
-Cada deck tem **1 carta lendária transformável de 3 faces**:
-**Figura → Consagrado → Mito**. Não se empilha carta da mão: a mesma
-permanente vira de face, mantendo dano, marcadores e virado/desvirado.
+Cada deck tem **1 carta lendária transformável de 2 faces**:
+**Figura → Mito**, numa **transformação única (1× na partida**, sem
+estágio intermediário). Não se empilha carta da mão: a mesma permanente
+vira de face, mantendo dano, marcadores e virado/desvirado.
 A face **Mito é full art**.
 
 - Transformar custa **Energia + Evidência ◆ do Tempo** e exige um
@@ -134,18 +135,20 @@ A face **Mito é full art**.
   exemplo sacrificar um Personagem, controlar uma Instituição, ou ter
   3 Personagens no Arquivo. O painel de transformação mostra custo e
   requisito com ✓/✕ antes de confirmar.
-- 1 transformação por turno por carta, nunca no turno em que ela entrou.
+- Transformação única: 1× na partida, nunca no turno em que ela entrou;
+  o Mito não transforma de novo.
 - São **5 Mitos, um por Tempo**, cada um de um personagem diferente, pra
   todos rodarem entre os 10 historiadores (cada historiador escolhe entre
   os Mitos dos seus 2 Tempos):
 
-| Tempo | Mito | Requisitos (Figura→Consagrado / Consagrado→Mito) |
+| Tempo | Mito | Transformação única 3+◆◆ — requisito |
 |---|---|---|
-| ✋ Pré-História | **Luzia, Mãe das Origens** | Sacrifique outro Personagem / controle uma Instituição |
-| 🏛 Antiguidade | **Alexandre Magno** | Controle 3+ Personagens / Alexandre causou dano de combate ao jogador neste turno |
-| 🛡 Idade Média | **Santa Joana** | Controle uma Instituição / sacrifique uma Instituição |
-| 🧭 Idade Moderna | **Leonardo, Mente Universal** | Controle uma Relíquia / controle 3+ permanentes que não sejam Personagem |
-| ⚙ Idade Contemporânea | **Voz das Ruas** | Controle 3+ Trabalhadores / tenha 3+ Personagens no Arquivo |
+| Pré-História | **Luzia, Mãe das Origens** | Sacrifique outro Personagem que tu controlas |
+| Antiguidade | **Alexandre Magno** | Controle 3+ Personagens |
+| Idade Média | **Santa Joana** | Controle uma Instituição |
+| Idade Moderna | **Leonardo, Mente Universal** | Controle uma Relíquia |
+| Idade Contemporânea | **Voz das Ruas** | Controle 3+ Personagens Trabalhadores |
+| Idade Contemporânea (engrenagem) | **Voz das Ruas** | Controle 3+ Trabalhadores / tenha 3+ Personagens no Arquivo |
 
 ### Palavras-chave
 
@@ -169,11 +172,11 @@ A face **Mito é full art**.
 
 | Símbolo | Significado |
 |---|---|
-| ✋ | Pré-História |
-| 🏛 | Antiguidade |
-| 🛡 | Idade Média |
-| 🧭 | Idade Moderna |
-| ⚙ | Idade Contemporânea |
+| pip circular | Pré-História |
+| pip circular | Antiguidade |
+| pip circular | Idade Média |
+| pip circular | Idade Moderna |
+| pip circular | Idade Contemporânea |
 | § | Neutra (entra em qualquer deck) |
 | ◆ | Evidência do Tempo: recicle uma Fonte daquele Tempo |
 | Número no custo | Energia genérica: vire Fontes quaisquer |
@@ -189,16 +192,16 @@ turno**; exceções individuais de balanceamento nas Regras acima.
 
 | Historiador | Tempos | Habilidade | Tese |
 |---|---|---|---|
-| **Mira Talha**, a Cronista da Pedra | ✋ + 🏛 | **Escavação** — olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo. |
-| **Bento Fagulha**, o Guardião da Fogueira | ✋ + 🛡 | **Fogueira Acesa** — um Personagem teu ganha escudo que previne os próximos 3 de dano; cada outro previne 1. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |
-| **Cora Ventania**, a Cartógrafa das Origens | ✋ + 🧭 | **Rota Antiga** — desvire um Personagem teu com Poder 3 ou menos. | **Terra à Vista** — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão. |
-| **Ravi Cinzas**, o Arqueólogo do Amanhã | ✋ + ⚙ | **Camada por Camada** — descarte 1 carta: compre 2. | **Extinção Reversa** — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada. |
-| **Helena Muralha**, a Arquiteta dos Reinos | 🏛 + 🛡 | **Fundação** — tua próxima Relíquia ou Instituição neste turno custa 2 a menos. | **Cidade Eterna** — teus Personagens ganham +0/+3 até o fim do turno e escudo que previne os próximos 2 de dano de cada um. |
-| **Tomás Horizonte**, o Navegador de Bibliotecas | 🏛 + 🧭 | **Catálogo** — olhe as 2 cartas do topo do grimório e devolva na ordem que quiser. | **A Biblioteca Perdida** — compre 3 cartas e descarte 1. |
-| **Zara Coluna**, a Voz das Ruínas | 🏛 + ⚙ | **Discurso** — Personagem teu ganha +1/+0 até o fim do turno. | **Monumento Vivo** — desvire teus atacantes: há uma fase de combate adicional. |
-| **Inês Travessia**, a Cronista das Caravelas | 🛡 + 🧭 | **Diário de Bordo** — teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos. | **Novo Mundo** — canalize 2 Fontes extras, desviradas, e compre 1 carta. |
-| **Caio Vitral**, o Restaurador de Catedrais | 🛡 + ⚙ | **Restauração** — um Personagem teu ganha marcador +0/+1 e escudo que previne os próximos 2 de dano. | **Luz Refeita** — compre 1, teus Personagens ganham +0/+2 até o fim do turno e escudo que previne os próximos 2 de dano de cada um, e desvire um Personagem teu. |
-| **Valentina Maré-Alta**, a Senhora das Marés Longas | 🧭 + ⚙ | **Maré Longa** — desvire 2 Fontes tuas. | **Um Século em um Dia** — compre 3 cartas e canalize 2 Fontes extras, desviradas. |
+| **Mira Talha**, a Cronista da Pedra | Pré-História + Antiguidade | **Escavação** — olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo. |
+| **Bento Fagulha**, o Guardião da Fogueira | Pré-História + Idade Média | **Fogueira Acesa** — um Personagem teu ganha escudo que previne os próximos 3 de dano; cada outro previne 1. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |
+| **Cora Ventania**, a Cartógrafa das Origens | Pré-História + Idade Moderna | **Rota Antiga** — desvire um Personagem teu com Poder 3 ou menos. | **Terra à Vista** — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão. |
+| **Ravi Cinzas**, o Arqueólogo do Amanhã | Pré-História + Idade Contemporânea | **Camada por Camada** — descarte 1 carta: compre 2. | **Extinção Reversa** — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada. |
+| **Helena Muralha**, a Arquiteta dos Reinos | Antiguidade + Idade Média | **Fundação** — tua próxima Relíquia ou Instituição neste turno custa 2 a menos. | **Cidade Eterna** — teus Personagens ganham +0/+3 até o fim do turno e escudo que previne os próximos 2 de dano de cada um. |
+| **Tomás Horizonte**, o Navegador de Bibliotecas | Antiguidade + Idade Moderna | **Catálogo** — olhe as 2 cartas do topo do grimório e devolva na ordem que quiser. | **A Biblioteca Perdida** — compre 3 cartas e descarte 1. |
+| **Zara Coluna**, a Voz das Ruínas | Antiguidade + Idade Contemporânea | **Discurso** — Personagem teu ganha +1/+0 até o fim do turno. | **Monumento Vivo** — desvire teus atacantes: há uma fase de combate adicional. |
+| **Inês Travessia**, a Cronista das Caravelas | Idade Média + Idade Moderna | **Diário de Bordo** — teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos. | **Novo Mundo** — canalize 2 Fontes extras, desviradas, e compre 1 carta. |
+| **Caio Vitral**, o Restaurador de Catedrais | Idade Média + Idade Contemporânea | **Restauração** — um Personagem teu ganha marcador +0/+1 e escudo que previne os próximos 2 de dano. | **Luz Refeita** — compre 1, teus Personagens ganham +0/+2 até o fim do turno e escudo que previne os próximos 2 de dano de cada um, e desvire um Personagem teu. |
+| **Valentina Maré-Alta**, a Senhora das Marés Longas | Idade Moderna + Idade Contemporânea | **Maré Longa** — desvire 2 Fontes tuas. | **Um Século em um Dia** — compre 3 cartas e canalize 2 Fontes extras, desviradas. |
 
 ## Desenvolvimento
 

@@ -1,6 +1,6 @@
 # Acervo v2 — API do motor (frente 1/5)
 
-Arquivos: `js/pool-v2.js` (66 cartas geradas por `../gerar_cartas_v2.py`
+Arquivos: `js/pool-v2.js` (128 cartas geradas por `../gerar_cartas_v2.py`
 a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`,
 `js/ia.js`, `testes/qa-motor.mjs` e `testes/qa-cartas-v2.mjs` (carta a carta).
 
@@ -32,9 +32,12 @@ a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`
 - **Anacronismo**: carta fora dos 2 Tempos entra no deck (singleton de 40
   exige, pool próprio tem ~27) e custa **+3 Energia e +1◆** qualquer.
   `custoDe()` devolve `{custo, anacronismo, desconto}` pra UI marcar.
-- **Transformação**: custo + requisito temático da carta
+- **Transformação ÚNICA Figura→Mito** (sem intermediário):
+  custo **3+◆◆** + requisito temático da Figura
   (`carta.transformacao = {custo, requisito:{tipo, quantidade, texto}}`),
-  1x por turno por carta, nunca no turno em que entrou, só na principal.
+  1x na partida por carta (`perm.transformacoes >= 1` trava; a face Mito
+  não tem `transforma_em`), nunca no turno em que entrou, só na principal.
+  Pool: 123 cartas (118 conjuráveis + 5 faces Mito full art).
   Tipos: `sacrificar_personagem`, `sacrificar_instituicao`,
   `controlar_instituicao`, `controlar_reliquia`,
   `controlar_personagens_min`, `controlar_trabalhadores_min`,
@@ -119,5 +122,5 @@ Simulação IA×IA matriz completa, 1.800 jogos (2 sementes × 900): faixa
 Alavancas: custos individuais de habilidade/Tese, Anacronismo +3 Energia
 e +1◆, splash concentrado num Tempo, Cora com 10 Fontes, Caio com 14,
 Bento com 19 de vida. Identidade: pool singleton atual só tem ~24 cartas
-próprias+neutras por par, então deck de 40 carrega 14–18 anacronismos;
+próprias+neutras por par, então deck de 40 carrega zero anacronismo (pool 22/Tempo + 8 neutras);
 reduzir isso de verdade exige expandir o pool por Tempo.

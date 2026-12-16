@@ -14,6 +14,10 @@ try { Object.assign(prefs, JSON.parse(localStorage.getItem(LS) || "{}")); } catc
 const salvar = () => { try { localStorage.setItem(LS, JSON.stringify(prefs)); } catch (e) {} };
 
 let ctx = null, master, sfxGain, musGain, reverb, noiseBuf;
+const buffers = {}; /* amostras reais CC0 (audio/*.ogg, ver CREDITOS.md) */
+const AMOSTRAS = ["carta","draw","embaralhar","virar","desvirar","turno","erro","vitoria","ataque","dano","papel","clique","marco","mito","cura","madeira"];
+function carregarAmostras(){ if(!/^https?:$/.test(location.protocol)) return; for(const n of AMOSTRAS){ if(buffers[n]) continue; fetch("audio/"+n+".ogg").then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>ctx.decodeAudioData(b)).then(buf=>buffers[n]=buf).catch(()=>{}); } }
+function amostra(nome,ganho,rate,atraso){ const buf=buffers[nome]; if(!buf||!ctx) return false; const src=ctx.createBufferSource(); src.buffer=buf; src.playbackRate.value=(rate||1)*(0.96+Math.random()*0.08); const g=ctx.createGain(); g.gain.value=ganho||0.8; src.connect(g); g.connect(sfxGain); src.start(ctx.currentTime+(atraso||0)); return true; }
 let musicaTimer = null, proxNota = 0, passo = 0;
 const ultimo = {}; /* throttle por tipo de evento */
 
@@ -44,7 +48,7 @@ function garantirCtx() {
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
   const nd = noiseBuf.getChannelData(0);
   for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
-  aplicarVolume();
+  aplicarVolume(); carregarAmostras();
   if (prefs.musica && !prefs.mudo) iniciarMusica();
   return ctx;
 }
@@ -186,10 +190,27 @@ const SFX = {
       tom({ f0: f, tipo: "triangle", dur: 0.8, ganho: 0.10, atraso: i * 0.22, reverb: true }));
   },
 };
+const SAMPLE_MAP = { clique:["clique",.5], selecionar:["clique",.35,1.3], erro:["erro",.7],
+ comprar:["draw",.9], embaralhar:["embaralhar",.9], jogar:["carta",.95], entrar:["carta",.9],
+ canalizar:["marco",.45,1.25], virar:["virar",.8], desvirar:["desvirar",.8], reciclar:["marco",.5,1.5],
+ atacar:["ataque",.75,1.15], bloquear:["marco",.65,.8], destruida:["dano",.9,.72],
+ cura:["cura",.8], buff:["marco",.5,1.35], habilidade:["papel",.7,1.1], tese:["mito",.95,.9],
+ transformar:["mito",1,1.05], sacrificio:["dano",.7,.6], exilar:["papel",.7,.7], buscar:["papel",.8],
+ turnoSeu:["turno",.8], turnoDela:["turno",.6,.82], vitoria:["vitoria",.95], derrota:["erro",.8,.75] };
 function tocar(nome, a, b) {
   if (prefs.mudo || !SFX[nome]) return;
   if (!garantirCtx()) return;
-  try { SFX[nome](a, b); } catch (e) { /* som nunca quebra o jogo */ }
+  try {
+    if (nome === "impacto") { /* amostra real de pancada + sub sintetizado */
+      const forca = Math.min(1, .55 + (a || 1) * .09);
+      amostra(b ? "ataque" : "dano", .95 * forca, b ? .8 : .92 + Math.random() * .16);
+      amostra("madeira", .55 * forca, .9, .015);
+    } else if (SAMPLE_MAP[nome]) {
+      const [arq, g, r] = SAMPLE_MAP[nome]; amostra(arq, g, r);
+      if (nome === "jogar" || nome === "entrar") amostra("madeira", .5, 1, .045);
+    }
+    SFX[nome](a, b); /* camada sintetizada por baixo, nunca sozinha */
+  } catch (e) { /* som nunca quebra o jogo */ }
 }
 /* eventos do motor -> SFX. Dano fica fora: o impacto toca sincronizado
    com a animação de voo (ui.js chama AcervoSom.impacto no contato). */

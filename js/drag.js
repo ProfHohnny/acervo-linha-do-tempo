@@ -136,9 +136,11 @@ async function soltarNaMesa(d, x, y) {
     ], { duration: 200, easing: "ease-in" });
     await anim.finished.catch(() => {});
   }
+  const origemEl = d.el, idxDrag = d.idx;
   limpar(d);
+  const jogar = alvoUid => {
   const antes = jogo.estado.jogadores.voce.campo.length;
-  if (jogo.jogarCarta(d.idx, "voce")) {
+  if (jogo.jogarCarta(idxDrag, "voce", alvoUid)) {
     const campo = jogo.estado.jogadores.voce.campo;
     if (campo.length > antes) { /* permanente: entra onde foi solto */
       const [novo] = campo.splice(campo.length - 1, 1);
@@ -149,6 +151,9 @@ async function soltarNaMesa(d, x, y) {
     prompt("🖐 O motor recusou a jogada — confere custo e fase.");
     ui().render();
   }
+  };
+  /* carta com alvo (dano etc.): mira com seta em vez de alvo automático */
+  if (!(window.AcervoMiraCarta && window.AcervoMiraCarta(idxDrag, origemEl, jogar))) jogar();
 }
 
 document.addEventListener("pointerdown", e => {

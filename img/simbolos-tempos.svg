@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 68">
+<defs><style>.g{fill:#241a10}.f{fill:rgba(255,244,214,.55)}.c{fill:#fff8e4}</style></defs>
+<g transform="translate(2,2)"><circle cx="32" cy="32" r="30" fill="#d98a2b" stroke="#241a10" stroke-width="3"/><path class="g" d="M32 8 47 33 39 56H25L17 33Z"/><path class="f" d="M32 8 47 33 32 39Z"/></g>
+<g transform="translate(70,2)"><circle cx="32" cy="32" r="30" fill="#e3c15a" stroke="#241a10" stroke-width="3"/><path class="g" d="M32 9 55 22H9Z"/><rect class="g" x="13" y="26" width="38" height="5"/><rect class="g" x="17" y="35" width="6" height="15"/><rect class="g" x="29" y="35" width="6" height="15"/><rect class="g" x="41" y="35" width="6" height="15"/><rect class="g" x="12" y="53" width="40" height="5"/></g>
+<g transform="translate(138,2)"><circle cx="32" cy="32" r="30" fill="#8a68c9" stroke="#241a10" stroke-width="3"/><path class="g" d="M19 57V31Q19 17 32 7Q45 17 45 31v26h-8V32q0-8-5-13-5 5-5 13v25Z"/></g>
+<g transform="translate(206,2)"><circle cx="32" cy="32" r="30" fill="#35a3c4" stroke="#241a10" stroke-width="3"/><path class="g" d="M32 7l5 20 20 5-20 5-5 20-5-20-20-5 20-5Z"/><circle class="c" cx="32" cy="32" r="4"/></g>
+<g transform="translate(274,2)"><circle cx="32" cy="32" r="30" fill="#e05240" stroke="#241a10" stroke-width="3"/><path class="g" d="M28 8h8l2 8 7-3 6 6-3 7 8 2v8l-8 2 3 7-6 6-7-3-2 8h-8l-2-8-7 3-6-6 3-7-8-2v-8l8-2-3-7 6-6 7 3Z"/><circle class="c" cx="32" cy="32" r="8"/></g>
+</svg>

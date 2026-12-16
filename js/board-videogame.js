@@ -35,7 +35,7 @@ svg.style.display = "none";
 /* ---------- quem precisa de alvo ---------- */
 const ALVO_CARTA = { /* acao do efeito -> lado do alvo */
   "virar-congelar-oponente": "ia", "dano-oponente": "ia",
-  "dano-oponente-e-si": "ia", "dano-qualquer": "ia",
+  "dano-oponente-e-si": "ia", "dano-qualquer": "qualquer",
   "devolver-permanente-mao": "ia",
   "curar": "voce", "devolver-proprio-mao": "voce",
 };
@@ -65,16 +65,19 @@ function desenharMira(x, y) {
   path.setAttribute("d", `M${x1} ${y1} Q${mx} ${my} ${x} ${y}`);
   dot.setAttribute("cx", x1); dot.setAttribute("cy", y1);
 }
-function iniciarMira(origemEl, lado, rotulo, executar) {
-  const validos = alvosValidos(lado);
-  if (!validos.length || !origemEl) return false;
-  mira = { origemEl, executar };
+function iniciarMira(origemEl, lado, rotulo, executar, danoQtd, nomeCarta) {
+  const validos = lado === "qualquer"
+    ? [...alvosValidos("ia"), ...alvosValidos("voce")] : alvosValidos(lado);
+  const memoria = lado === "qualquer" ? $("#life-foe") : null;
+  if ((!validos.length && !memoria) || !origemEl) return false;
+  mira = { origemEl, executar, danoQtd, nomeCarta };
   document.body.classList.add("vg-alvo");
   bannerAlvo.textContent = innerWidth < 560
     ? `◎ ${rotulo}` : `◎ ${rotulo} — clique no alvo · Esc cancela`;
   const uids = new Set(validos.map(p => p.uid));
   document.querySelectorAll(".unit[data-uid]").forEach(el =>
     el.classList.toggle("alvo-valido", uids.has(+el.dataset.uid)));
+  if (memoria) memoria.classList.add("alvo-valido-memoria");
   $("#inspector").classList.remove("open", "preview");
   svg.style.display = "";
   const r = origemEl.getBoundingClientRect();
@@ -86,18 +89,66 @@ function encerrarMira() {
   document.body.classList.remove("vg-alvo");
   document.querySelectorAll(".unit.alvo-valido")
     .forEach(el => el.classList.remove("alvo-valido"));
+  document.querySelectorAll(".alvo-valido-memoria")
+    .forEach(el => el.classList.remove("alvo-valido-memoria"));
   svg.style.display = "none";
 }
 addEventListener("pointermove", e => { if (mira) desenharMira(e.clientX, e.clientY); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && mira) encerrarMira(); });
 document.addEventListener("contextmenu", e => { if (mira) { e.preventDefault(); encerrarMira(); } });
-document.addEventListener("click", e => {
+function animarDanoCarta(origemEl, alvoEl, qtd, nomeCarta, direto) {
+  if (!origemEl || !alvoEl || !qtd) return Promise.resolve();
+  const de = origemEl.getBoundingClientRect(), para = alvoEl.getBoundingClientRect();
+  const img = document.createElement("img");
+  img.src = `img/cartas/${slug(nomeCarta || "")}.jpg`; img.alt = "";
+  Object.assign(img.style, { position: "fixed", zIndex: 140, pointerEvents: "none",
+    left: de.left + "px", top: de.top + "px", width: Math.min(de.width, 150) + "px",
+    height: Math.min(de.width, 150) * 1.4 + "px", borderRadius: "10px",
+    boxShadow: "0 24px 48px rgba(0,0,0,.85),0 0 0 2px #46e0ff" });
+  document.body.appendChild(img);
+  const dx = para.left + para.width / 2 - (de.left + de.width / 2);
+  const dy = para.top + para.height / 2 - (de.top + de.height / 2);
+  if (window.AcervoSom) AcervoSom.tocar("atacar");
+  const anim = reduced ? null : img.animate([
+    { transform: "translate(0,0) scale(1) rotate(0deg)" },
+    { transform: `translate(${-dx * .12}px,${-dy * .12 + 10}px) scale(.94) rotate(-4deg)`, offset: .18 },
+    { transform: `translate(${dx * .86}px,${dy * .86 - 18}px) scale(1.08) rotate(3deg)`, offset: .62 },
+    { transform: `translate(${dx * .86}px,${dy * .86}px) scale(1.16,.84)`, offset: .72 },
+    { transform: `translate(${dx * .86}px,${dy * .86}px) scale(.6)`, opacity: 0 }
+  ], { duration: 780, easing: "ease-in-out", fill: "forwards" });
+  return new Promise(res => setTimeout(() => {
+    const cx = para.left + para.width / 2, cy = para.top + para.height / 2;
+    const ring = document.createElement("span");
+    Object.assign(ring.style, { position: "fixed", zIndex: 141, pointerEvents: "none",
+      left: cx - 36 + "px", top: cy - 36 + "px", width: "72px", height: "72px",
+      borderRadius: "50%", border: "5px solid #ffd970",
+      boxShadow: "0 0 26px rgba(255,180,60,.95)" });
+    const num = document.createElement("span");
+    num.textContent = "−" + qtd + (direto ? " Memória" : "");
+    Object.assign(num.style, { position: "fixed", zIndex: 142, pointerEvents: "none",
+      left: cx - 34 + "px", top: cy - 30 + "px", color: "#ff5a5a",
+      font: "900 30px system-ui,sans-serif", textShadow: "0 2px 0 #000,0 0 14px rgba(255,60,60,.8)" });
+    document.body.append(ring, num);
+    if (!reduced) {
+      ring.animate([{ transform: "scale(.35)", opacity: 1 }, { transform: "scale(2.4)", opacity: 0 }], { duration: 480 });
+      num.animate([{ transform: "translateY(0)", opacity: 1 }, { transform: "translateY(-62px)", opacity: 0 }], { duration: 900 });
+    }
+    if (window.AcervoSom) AcervoSom.impacto(qtd, direto);
+    setTimeout(() => { img.remove(); ring.remove(); num.remove(); res(); }, reduced ? 60 : 420);
+  }, reduced ? 30 : 500));
+}
+document.addEventListener("click", async e => {
   if (!mira) return;
   const unit = e.target.closest(".unit.alvo-valido");
+  const mem = e.target.closest(".alvo-valido-memoria");
   e.preventDefault(); e.stopPropagation();
-  const executar = mira.executar;
+  const { executar, origemEl, danoQtd, nomeCarta } = mira;
   encerrarMira();
-  if (unit) executar(+unit.dataset.uid);
+  if (unit || mem) {
+    const alvoEl = unit || mem;
+    await animarDanoCarta(origemEl, alvoEl, danoQtd, nomeCarta, !!mem);
+    executar(mem ? "memoria-ia" : +unit.dataset.uid);
+  }
 }, true);
 
 /* intercepta Jogar (inspetor), Habilidade e Tese quando têm alvo */
@@ -112,7 +163,8 @@ document.addEventListener("click", e => {
     const idx = ultimoIdxMao;
     if (iniciarMira(e.target.closest("#inspector"), lado,
         `Escolhe o alvo de ${inst.nome}`,
-        uid => { if (j.jogarCarta(idx, "voce", uid)) window.AcervoUIV2.render(); })) {
+        uid => { if (j.jogarCarta(idx, "voce", uid)) window.AcervoUIV2.render(); },
+        c.efeito && c.efeito.acao.startsWith("dano") ? c.efeito.quantidade : 0, inst.nome)) {
       e.preventDefault(); e.stopPropagation();
     }
     return;
@@ -167,6 +219,16 @@ setInterval(() => {
 }, 350);
 
 /* gancho de QA/print */
-window.AcervoBoardVG = { iniciarMira, encerrarMira, mostrarBannerTurno,
+/* drag mão->mesa: carta com alvo entra em mira em vez de alvo automático */
+window.AcervoMiraCarta = (idx, origemEl, executarPadrao) => {
+  const j = jogo(); if (!j) return false;
+  const inst = j.estado.jogadores.voce.mao[idx]; if (!inst) return false;
+  const c = j.cartaDe(inst.nome), lado = c.efeito && ALVO_CARTA[c.efeito.acao];
+  if (!lado) return false;
+  return iniciarMira(origemEl, lado, `Escolhe o alvo de ${inst.nome}`,
+    uid => executarPadrao(uid),
+    c.efeito.acao.startsWith("dano") ? c.efeito.quantidade : 0, inst.nome);
+};
+window.AcervoBoardVG = { iniciarMira, encerrarMira, mostrarBannerTurno, animarDanoCarta,
   get mirando() { return !!mira; } };
 })();

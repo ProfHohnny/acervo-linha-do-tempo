@@ -1,0 +1,32 @@
+/* Pips circulares das temporalidades — estilo mana, glifo próprio. */
+.tempo-pip{display:inline-grid;place-items:center;width:1.55em;height:1.55em;flex:none;
+ border-radius:50%;border:2px solid rgba(20,14,8,.85);vertical-align:-.38em;
+ box-shadow:inset 0 2px 3px rgba(255,255,255,.55),inset 0 -3px 5px rgba(0,0,0,.35),0 2px 5px rgba(0,0,0,.45)}
+.tempo-pip svg{width:78%;height:78%;fill:#241a10;display:block}
+.tempo-pip .faceta{fill:rgba(255,244,214,.55)}
+.tempo-pip .centro{fill:rgba(255,248,228,.92)}
+.tempo-pre-historia{background:radial-gradient(circle at 34% 28%,#f4b45e,#c46a1d 68%,#8a4410)}
+.tempo-antiguidade{background:radial-gradient(circle at 34% 28%,#f7e3a1,#d9ae4a 68%,#9a741f)}
+.tempo-idade-media{background:radial-gradient(circle at 34% 28%,#c3aef2,#7757b8 68%,#4a2f7d)}
+.tempo-idade-moderna{background:radial-gradient(circle at 34% 28%,#9fe3f2,#2b8fb3 68%,#145a78)}
+.tempo-idade-contemporanea{background:radial-gradient(circle at 34% 28%,#ffb09a,#d84a3a 68%,#8f2418)}
+.tempo-neutra{background:radial-gradient(circle at 34% 28%,#e8e2d4,#9a9282 68%,#625a4c)}
+.tempo-energia{background:radial-gradient(circle at 34% 28%,#eef1f2,#aeb8ba 68%,#6f7d80);
+ color:#1c262b;font-weight:900;font-size:.95em}
+.tempo-chip{display:inline-flex;align-items:center;gap:6px}
+.tempo-chip .pip-chip{width:1.7em;height:1.7em;border-width:1.5px}
+.cost-pip.evid{background:none;border:none;box-shadow:none;width:auto;height:auto}
+.cost-pip.evid .tempo-pip{width:32px;height:32px}
+.fonte-pip-badge{position:absolute;top:-7px;right:-7px;z-index:2;pointer-events:none}
+.fonte-pip-badge .tempo-pip{width:24px;height:24px;border-width:1.5px}
+.fontes figure,.foe-fontes .fonte-wrap{position:relative}
+.foe-fontes .fonte-wrap{display:inline-block;flex:none}
+.foe-fontes .fonte-pip-badge .tempo-pip{width:17px;height:17px}
+.tempo-legenda{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;
+ margin:14px auto 4px;max-width:1180px;text-align:left}
+.tempo-legenda-item{display:inline-flex;align-items:center;gap:9px;color:#f2e7c9}
+.tempo-legenda-item b{display:block;font-size:14px;line-height:1.15}
+.tempo-legenda-item small{display:block;font-size:11.5px;color:#cdbd93;line-height:1.25}
+.tempo-legenda .pip-legenda{width:42px;height:42px;font-size:20px}
+@media(max-width:640px){.tempo-legenda{gap:8px 12px}.tempo-legenda .pip-legenda{width:34px;height:34px}
+ .tempo-legenda-item small{display:none}}
