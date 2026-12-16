@@ -1,257 +1,293 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Acervo — complete sua Linha do Tempo</title>
-<meta name="description" content="Cardgame de Tempos Históricos: escolha seu historiador, registre 6 Marcos e vença a IA.">
-<!--
-  ACERVO — contrato de DOM para js/ui.js (Agente 2)
-  =================================================
-  IDs:
-    #tela-inicial   seção da escolha de historiador (some ao começar)
-    #escolha        onde a UI injeta os 2 decks (.deck-opcao)
-    #tela-jogo      seção da mesa (começa com [hidden])
-    #lado-ia        mesa da IA        (data-zona="ia")
-    #lado-voce      sua mesa          (data-zona="voce")
-    #acoes          barra de ações    (data-zona="acoes")
-    #recado         texto de estado/pergunta (aria-live)
-    #botoes         botões de ação gerados pela UI
-    #mao            sua mão em leque  (data-zona="mao")
-    #detalhe        painel de detalhe da carta (data-zona="detalhe")
-    #btn-fechar-detalhe  fecha a folha inferior no mobile
-    #log            registro da partida (role=log)
-    #btn-som #btn-regras #btn-copiar-log #btn-reiniciar  controles do topo
-    #modal-regras   modal Bootstrap com as regras
-  Classes de componente (estilizadas em css/tema.css):
-    .carta (+ .pequena .mini .grande .jogavel .alvo .verso)
-      filhos: .faixa .cab .nome .custo .arte .tipo .texto .rodape
-              .vida .dano-marcado .feito .raridade
-      moldura por Tempo: style="--cor:#hex" inline na .carta
-    .lado .cabecalho .quem .info .linha-tempo .casa(.cheia)
-    .campo .zona .rotulo .fileira .vazio
-    .fontes .fonte(.virada) .simbolo
-    .historiador .dados
-    .deck-opcao .tempos
-  Animações (css/animacoes.css): classes temporárias aplicadas pela UI
-  nos elementos [data-zona] e nas .carta — ex.: .anim-atacar, .anim-dano,
-  .anim-marco, .anim-evoluir, .anim-comprar, .anim-vitoria.
--->
-<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-<link href="css/tema.css" rel="stylesheet">
-<link href="css/responsivo.css" rel="stylesheet">
-<link href="css/animacoes.css" rel="stylesheet">
-<link href="css/jogo.css" rel="stylesheet">
-<link href="css/texturas.css" rel="stylesheet">
-<link href="css/centro-cantos.css" rel="stylesheet">
-<link href="css/perf-3d.css" rel="stylesheet">
-<link href="css/perspectiva.css" rel="stylesheet">
-<link href="css/luz-profundidade.css" rel="stylesheet">
-</head>
-<body>
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>§ ACERVO v2 — Mira × Valentina</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0d1517;--felt:#16282b;--line:rgba(216,178,92,.45);--gold:#d8b25c;--gold2:#ffd968;
+--paper:#f0e2c4;--ink:#241a0e;--atk:#e5484d;--atk-d:#8f1d22;--blk:#38b6d3;--blk-d:#14586e;
+--card-h:min(19dvh,172px);--hand-h:min(19dvh,172px)}
+html,body{height:100%}
+body{font-family:Georgia,'Times New Roman',serif;background:var(--bg);color:var(--paper);overflow:hidden}
+button{font-family:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.board{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr) 252px;
+background:radial-gradient(130% 95% at 50% -10%,#2a464b 0%,var(--felt) 46%,#0a1214 100%)}
+.field{position:relative;display:flex;flex-direction:column;min-width:0;padding:8px 14px 6px;
+background:linear-gradient(180deg,rgba(56,182,211,.05),transparent 30%,transparent 70%,rgba(216,178,92,.06))}
+#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:40;overflow:visible}
+.strip{display:flex;align-items:center;gap:12px;min-height:58px;z-index:5}
+.avatar{width:50px;height:50px;border-radius:50%;border:3px solid var(--gold);object-fit:cover;box-shadow:0 4px 14px #000;flex:none}
+.strip .name{font-size:16px}.strip .sub{font-size:11.5px;opacity:.78}
+.life{background:radial-gradient(circle at 35% 30%,#b03030,#6e1414);border:2px solid var(--gold2);border-radius:999px;
+padding:5px 16px 6px;font-size:21px;line-height:1.05;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.6);min-width:84px;text-align:center;position:relative}
+.life small{display:block;font-size:8.5px;letter-spacing:.22em;font-weight:normal;opacity:.85}
+.life.target{box-shadow:0 0 0 3px var(--atk),0 0 26px rgba(229,72,77,.85)}
+.opp-hand{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px}
+.opp-hand .backs{display:flex}.opp-hand img{width:30px;aspect-ratio:5/7;object-fit:cover;margin-left:-12px;border-radius:4px;box-shadow:0 2px 6px #000}
+.foe-fontes{display:flex;gap:3px;align-items:center;font-size:11px;color:#cdbd93}
+.foe-fontes img{height:34px;aspect-ratio:5/7;object-fit:cover;border-radius:4px;transition:transform .4s,opacity .3s}
+.foe-fontes img.used{transform:rotate(90deg) scale(.9);opacity:.5}
+.zone{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.5vw,20px);padding:4px 2px;overflow-x:auto;scrollbar-width:none}
+.zone::-webkit-scrollbar{display:none}
+.zone.foe{align-items:flex-end;padding-bottom:24px}.zone.mine{align-items:flex-start;padding-top:28px}
+.zone:empty::after{content:attr(data-empty);opacity:.45;font-style:italic;font-size:13px}
+.centerline{position:relative;text-align:center;padding:2px 0}
+.centerline::before,.centerline::after{content:"";position:absolute;top:50%;width:34%;height:2px;background:linear-gradient(90deg,transparent,var(--line))}
+.centerline::before{left:0}.centerline::after{right:0;transform:scaleX(-1)}
+.steps{display:inline-flex;gap:5px;position:relative;z-index:2;flex-wrap:wrap;justify-content:center}
+.steps span{font-size:10.5px;letter-spacing:.1em;padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:#101d20;color:#cdbd93;transition:background .25s,color .25s}
+.steps span.on{background:var(--gold);color:var(--ink);font-weight:bold;border-color:var(--gold2)}
+.steps span.done{background:#274b3a;color:#bfe6cf;border-color:#3f7d5c}
+.prompt{text-align:center;font-size:14.5px;min-height:24px;color:#ffe9b0;text-shadow:0 2px 6px #000;z-index:45;position:relative;
+background:rgba(10,18,20,.78);border-radius:999px;padding:3px 16px;margin:3px auto 0;width:fit-content;max-width:97%}
+.prompt b{color:var(--gold2)}
+.unit{position:relative;flex:none;border:0;background:none;padding:0;transition:transform .38s cubic-bezier(.2,.9,.25,1.15),opacity .3s}
+.unit img.card{display:block;height:var(--card-h);aspect-ratio:5/7;object-fit:cover;border-radius:9px;
+box-shadow:0 10px 24px rgba(0,0,0,.65);border:2px solid rgba(0,0,0,.55);
+transition:transform .38s cubic-bezier(.2,.9,.25,1.15),box-shadow .25s,border-color .25s}
+.unit.perm img.card{height:calc(var(--card-h)*.78)}
+.unit:hover img.card{box-shadow:0 14px 30px rgba(0,0,0,.75),0 0 0 2px rgba(255,217,104,.55)}
+.pr{position:absolute;right:-7px;bottom:-7px;display:flex;overflow:hidden;background:#0b1113;
+border:2px solid var(--gold);border-radius:10px;font-size:16px;font-weight:bold;box-shadow:0 4px 10px #000;z-index:3;line-height:1}
+.pr .pip{padding:4px 8px 5px;display:flex;align-items:center;gap:3px}
+.pr .pip-p{background:linear-gradient(180deg,#7a2a1e,#4d1710);color:#ffd9c9}
+.pr .pip-r{background:linear-gradient(180deg,#174a5c,#0d2f3d);color:#c9f1ff;border-left:1.5px solid var(--gold)}
+.pr .pip small{font-size:10px;opacity:.9}
+.pr.hurt{border-color:#ff9a9a}.pr.hurt .pip-r{background:linear-gradient(180deg,#8f1d22,#5c0d10);color:#fff}
+.unit.mito img.card{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold),0 0 34px rgba(255,201,71,.55),0 14px 28px #000}
+.mito-seal{position:absolute;left:-8px;bottom:-9px;z-index:5;background:linear-gradient(180deg,#c9971f,#7a5608);
+color:#fff7dd;border:2px solid var(--gold2);border-radius:999px;padding:3px 10px;font-size:10.5px;
+font-weight:bold;letter-spacing:.06em;box-shadow:0 4px 12px #000;pointer-events:none}
+#transform-wrap{position:fixed;inset:0;z-index:120;display:none;place-items:center;background:rgba(5,9,10,.72);padding:16px}
+#transform-wrap.open{display:grid}
+.transform-panel{width:min(680px,100%);max-height:92dvh;overflow-y:auto;background:linear-gradient(180deg,#1d3033,#0e1a1c);
+border:2px solid var(--gold);border-radius:16px;padding:16px;box-shadow:0 24px 60px #000}
+.transform-panel h2{font-size:19px;text-align:center;color:var(--gold2)}
+.transform-panel .stage{text-align:center;font-size:12px;letter-spacing:.16em;opacity:.85;margin:3px 0 12px}
+.transform-faces{display:flex;gap:14px;align-items:center;justify-content:center}
+.transform-faces figure{text-align:center;flex:0 1 210px}
+.transform-faces img{width:100%;aspect-ratio:5/7;object-fit:cover;border-radius:10px;border:2px solid rgba(0,0,0,.6);box-shadow:0 10px 24px #000}
+.transform-faces .next img{border-color:var(--gold2);box-shadow:0 0 26px rgba(255,201,71,.5),0 10px 24px #000}
+.transform-faces figcaption{font-size:12.5px;margin-top:6px;line-height:1.3}
+.transform-arrow{font-size:30px;color:var(--gold2);flex:none}
+.cost-row{display:flex;gap:7px;align-items:center;justify-content:center;margin:14px 0 4px;flex-wrap:wrap;font-size:13px}
+.cost-pip{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:bold;border:2px solid #0009;box-shadow:inset 0 2px 4px #fff5,0 3px 8px #000}
+.cost-pip.energy{background:radial-gradient(circle at 35% 30%,#cfd6d8,#7d8a8e);color:#16202a}
+.cost-pip.evid{background:radial-gradient(circle at 35% 30%,#d8b25c,#8a6414);color:#fff}
+.req-list{list-style:none;margin:10px auto 4px;padding:0;max-width:480px;font-size:14px;line-height:1.5}
+.req-list li{padding:5px 10px;border:1px solid rgba(216,178,92,.3);border-radius:9px;margin-bottom:6px;background:rgba(0,0,0,.25)}
+.req-list .ok{color:#9fe8b4;font-weight:bold}.req-list .no{color:#ff9a9a;font-weight:bold}
+.transform-actions{display:flex;gap:10px;justify-content:center;margin-top:14px}
+.transform-actions button{border-radius:11px;padding:13px 20px;font-size:15px;font-weight:bold;min-height:48px;cursor:pointer}
+#btn-transform{background:linear-gradient(#e8c877,#b8860b);color:#2a1c05;border:2px solid var(--gold2)}
+#btn-transform:disabled{opacity:.45;cursor:not-allowed}
+#btn-transform-cancel{background:transparent;color:#cdbd93;border:1px solid var(--line)}
+@media(max-width:820px){.transform-faces figure{flex-basis:42vw}.transform-arrow{font-size:22px}
+#transform-wrap{padding:8px;align-items:end}.transform-panel{border-radius:16px 16px 0 0}}
+.tag{position:absolute;left:50%;top:-13px;transform:translateX(-50%) scale(.8);z-index:4;white-space:nowrap;
+font-size:11px;font-weight:bold;letter-spacing:.1em;padding:3px 11px;border-radius:999px;opacity:0;
+transition:opacity .22s,transform .22s;box-shadow:0 4px 12px rgba(0,0,0,.6);pointer-events:none;background:#101d20;color:var(--paper);border:1px solid var(--line)}
+.tag.show{opacity:1;transform:translateX(-50%) scale(1)}
+.pair{position:absolute;left:-9px;top:-9px;z-index:4;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;
+font-size:14px;font-weight:bold;border:2px solid #fff3;box-shadow:0 4px 10px #000;opacity:0;transform:scale(.5);transition:opacity .22s,transform .22s;pointer-events:none}
+.unit.atk{transform:translateY(-16px)}.foe .unit.atk{transform:translateY(16px)}
+.unit.atk img.card{border-color:var(--atk);box-shadow:0 0 0 3px var(--atk),0 0 30px rgba(229,72,77,.75),0 14px 28px #000}
+.unit.atk .tag{opacity:1;transform:translateX(-50%) scale(1);background:linear-gradient(#f0565b,var(--atk-d));color:#fff;border:0}
+.unit.atk .pair{opacity:1;transform:scale(1);background:var(--atk);color:#fff}
+.unit.blk{transform:translateY(16px)}.mine .unit.blk{transform:translateY(-16px)}
+.unit.blk img.card{border-color:var(--blk);box-shadow:0 0 0 3px var(--blk),0 0 30px rgba(56,182,211,.75),0 14px 28px #000}
+.unit.blk .tag{opacity:1;transform:translateX(-50%) scale(1);background:linear-gradient(#4fc6e2,var(--blk-d));color:#04222c;border:0}
+.unit.blk .pair{opacity:1;transform:scale(1);background:var(--blk);color:#04222c}
+.unit.pickable{cursor:pointer}.unit.pickable img.card{box-shadow:0 0 0 2px var(--gold2),0 10px 24px rgba(0,0,0,.65)}
+.unit.sel img.card{box-shadow:0 0 0 3px var(--gold2),0 0 26px rgba(255,217,104,.8)}
+.unit.dim{opacity:.45}
+.unit.tapped img.card{transform:rotate(13deg)}
+.unit.sick img.card{filter:saturate(.55) brightness(.82)}
+.feito{position:absolute;left:-6px;bottom:-6px;z-index:3;background:#274b3a;border:1.5px solid #7fd8a4;color:#dff5e6;
+border-radius:999px;font-size:10px;font-weight:bold;padding:1px 7px}
+.transform-btn{position:absolute;right:-8px;top:-12px;z-index:6;background:linear-gradient(#e8c877,#b8860b);color:#2a1c05;
+border:2px solid var(--gold2);border-radius:999px;font-size:11px;font-weight:bold;padding:4px 10px;box-shadow:0 4px 12px #000}
+.dmg{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;font-size:42px;font-weight:bold;
+color:#ff5a5a;text-shadow:0 2px 0 #5c0d0d,0 6px 18px #000;pointer-events:none;white-space:nowrap}
+.ring{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;border-radius:50%;z-index:59;pointer-events:none;
+border:5px solid var(--gold2);transform:translate(-50%,-50%)}
+.clone{position:fixed;z-index:80;pointer-events:none;border-radius:9px;box-shadow:0 22px 44px rgba(0,0,0,.8);
+border:3px solid var(--atk);object-fit:cover}
+.clone.blkclone{border-color:var(--blk)}
+.bottom{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:flex-end;gap:14px;z-index:5}
+.fontes-wrap{display:flex;flex-direction:column;gap:4px;align-items:flex-start;padding-bottom:6px}
+.fontes{display:flex;gap:5px;align-items:flex-end;min-height:56px}
+.fontes figure{text-align:center;font-size:9.5px;color:#cdbd93}
+.fontes img{height:54px;aspect-ratio:5/7;object-fit:cover;border-radius:6px;box-shadow:0 4px 10px #000;
+transition:transform .45s cubic-bezier(.2,.9,.3,1.2),opacity .3s}
+.fontes img.used{transform:rotate(90deg) scale(.92);opacity:.55}
+.fontes-label{font-size:11px;color:#cdbd93}
+.hand{flex:1;display:flex;justify-content:center;align-items:flex-end;min-width:0;padding-top:28px;overflow-x:auto;scrollbar-width:none}
+.hand::-webkit-scrollbar{display:none}
+.hand .hcard{flex:none;margin:0 -14px;background:none;border:0;padding:0;position:relative;transition:transform .25s cubic-bezier(.2,.9,.3,1.25)}
+.hand img{height:var(--hand-h);aspect-ratio:5/7;object-fit:cover;border-radius:9px;display:block;
+box-shadow:0 10px 24px rgba(0,0,0,.7);border:2px solid rgba(0,0,0,.55)}
+.hand .hcard:hover,.hand .hcard.sel{transform:translateY(-46px) scale(1.26);z-index:70}
+.hand .playable img{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2),0 12px 26px rgba(0,0,0,.7)}
+.hand .cost{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);background:#10181a;border:1.5px solid var(--gold);
+border-radius:999px;padding:0 9px;font-size:12px;font-weight:bold;white-space:nowrap;z-index:3}
+.hand .cost.anac{border-color:var(--atk);color:#ffb3b5}
+.rail{background:linear-gradient(180deg,#1b2c2f,#0e1a1c);border-left:2px solid var(--line);padding:12px;
+display:flex;flex-direction:column;gap:9px;overflow-y:auto;scrollbar-width:thin}
+.rail h3{font-size:11px;letter-spacing:.22em;color:var(--gold);text-align:center}
+.legend{position:relative}
+.legend img.art{width:100%;aspect-ratio:5/5.6;object-fit:cover;object-position:top;border-radius:11px;
+border:2px solid var(--gold);box-shadow:0 10px 26px #000;display:block}
+.legend .plate{position:absolute;left:8px;right:8px;bottom:8px;background:rgba(13,18,16,.9);border:1px solid var(--line);
+border-radius:9px;padding:6px 10px;text-align:center}
+.legend .plate b{font-size:15px}.legend .plate span{display:block;font-size:11px;opacity:.85}
+.my-life{display:flex;justify-content:center}
+.powers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.powers button{background:linear-gradient(#31494d,#1d3033);border:1.5px solid var(--gold);border-radius:11px;
+padding:8px 4px 7px;font-size:12.5px;line-height:1.25;min-height:66px;transition:transform .15s,opacity .25s,box-shadow .25s}
+.powers button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.55)}
+.powers button:disabled{opacity:.45;cursor:not-allowed}
+.powers .cost{display:inline-block;margin-top:3px;background:#0d1517;border:1px solid var(--line);border-radius:999px;padding:0 8px;font-size:11px;color:var(--gold2)}
+.powers .once{display:block;font-size:10px;letter-spacing:.08em;opacity:.8}
+.piles{display:flex;gap:12px;justify-content:center;text-align:center;font-size:11px;color:#cdbd93}
+.piles img{width:48px;aspect-ratio:5/7;object-fit:cover;border-radius:6px;box-shadow:0 4px 10px #000}
+.cta{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.cta .main{background:linear-gradient(#e8c877,#b8860b);color:#2a1c05;border:2px solid var(--gold2);border-radius:12px;
+padding:15px 8px;font-size:16.5px;font-weight:bold;letter-spacing:.04em;box-shadow:0 8px 20px rgba(0,0,0,.6);transition:transform .15s,opacity .25s}
+.cta .main:hover:not(:disabled){transform:translateY(-2px)}
+.cta .main:disabled{opacity:.45;cursor:not-allowed}
+.cta .ghost{background:transparent;color:#cdbd93;border:1px solid var(--line);border-radius:10px;padding:9px;font-size:13px}
+.log{font-size:11.5px;line-height:1.45;color:#b9c9c4;border-top:1px solid rgba(216,178,92,.25);padding-top:7px;max-height:132px;overflow-y:auto}
+.log div{margin-bottom:2px}.log b{color:var(--gold2)}
+.inspector{position:fixed;left:14px;top:50%;transform:translateY(-50%);z-index:90;width:min(300px,86vw);
+background:linear-gradient(#22383c,#101d20);border:2px solid var(--gold);border-radius:14px;padding:12px;
+box-shadow:0 24px 50px rgba(0,0,0,.8);display:none}
+.inspector.open{display:block}
+.inspector img{width:100%;border-radius:9px;display:block}
+.inspector h4{margin:9px 0 3px;font-size:16px}
+.inspector .meta{font-size:12px;color:var(--gold2)}
+.inspector p{font-size:13.5px;line-height:1.45;margin-top:6px}
+.inspector .kw{font-size:12.5px;color:#aee9f7;margin-top:5px}
+.inspector .row{display:flex;gap:8px;margin-top:11px}
+.inspector .row button{flex:1;border-radius:10px;padding:11px 6px;font-size:14px;font-weight:bold}
+.inspector .play{background:linear-gradient(#e8c877,#b8860b);color:#2a1c05;border:2px solid var(--gold2)}
+.inspector .play:disabled{opacity:.45;cursor:not-allowed}
+.inspector .close{background:transparent;border:1px solid var(--line);color:#cdbd93}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(6,12,13,.82);display:none;place-items:center;padding:18px}
+.overlay.open{display:grid}
+.overlay .box{background:linear-gradient(#22383c,#101d20);border:2px solid var(--gold);border-radius:16px;
+padding:26px;max-width:520px;text-align:center;box-shadow:0 24px 60px #000}
+.overlay h1{font-size:30px;letter-spacing:.04em;color:var(--gold2)}
+.overlay h2{font-size:17px;margin:8px 0 4px}
+.overlay p{font-size:14.5px;line-height:1.55;margin:8px 0;color:#e6d9b8}
+.overlay .row{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.overlay button{border-radius:11px;padding:13px 20px;font-size:15.5px;font-weight:bold}
+.overlay .main{background:linear-gradient(#e8c877,#b8860b);color:#2a1c05;border:2px solid var(--gold2)}
+.overlay .ghost{background:transparent;border:1px solid var(--line);color:#cdbd93}
+@media(max-width:820px){
+ :root{--card-h:min(17.5dvh,140px);--hand-h:min(19dvh,152px)}
+ .board{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .rail{flex-direction:row;align-items:center;border-left:0;border-top:2px solid var(--line);padding:7px 9px;overflow:hidden}
+ .rail h3,.legend,.piles,.log,.my-life{display:none}
+ .powers{flex:1}.powers button{min-height:52px;font-size:11.5px;padding:6px 2px}
+ .cta{margin:0;flex-direction:row;align-items:center}
+ .cta .main{padding:14px 14px;font-size:14.5px;white-space:nowrap}
+ .cta .ghost{display:none}
+ .field{padding:6px 8px 2px}
+ .strip{min-height:46px;gap:8px}.avatar{width:40px;height:40px}.strip .name{font-size:13.5px}.strip .sub{display:none}
+ .life{font-size:18px;min-width:66px;padding:2px 10px}.opp-hand{display:none}.foe-fontes img{height:26px}
+ .zone{justify-content:flex-start;padding-left:16px;padding-right:16px}
+ .steps span{font-size:9px;padding:3px 7px}
+ .prompt{font-size:12.5px}
+ .bottom{display:flex;flex-direction:column;align-items:stretch;gap:1px}
+ .fontes-wrap{order:2;flex-direction:row;align-items:center;justify-content:center}
+ .fontes{min-height:34px}.fontes img{height:32px}.fontes figure span{display:none}
+ .hand{order:1;width:100%;justify-content:flex-start;padding:22px 14px 4px}
+ .hand .hcard{margin:0 -18px}
+ .hand .hcard:hover,.hand .hcard.sel{transform:translateY(-26px) scale(1.18)}
+ .inspector{left:50%;top:auto;bottom:86px;transform:translateX(-50%);width:min(330px,94vw);max-height:62dvh;overflow-y:auto}
+ .inspector img{width:46%;margin:0 auto}
+ .dmg{font-size:32px}
+}
+@media(prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+</style></head><body>
+<div class="board">
+ <main class="field" id="field">
+  <svg id="arrows" aria-hidden="true"><defs>
+   <marker id="ah-atk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e5484d"/></marker>
+   <marker id="ah-blk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#38b6d3"/></marker>
+  </defs><g id="arrow-layer"></g></svg>
 
-<!-- HUD de jogo: marca no canto esquerdo, controles no direito, sem barra de site -->
-<div class="hud hud-marca" aria-hidden="true"><span class="hud-selo">§</span><span class="hud-nome">ACERVO</span></div>
-<nav class="hud hud-controles" aria-label="Controles do jogo">
-  <a class="btn-hud link-historiadores" href="historiadores.html"
-     aria-label="Ver habilidades e Teses dos historiadores"
-     title="Historiadores: habilidades e Teses">📜<span>Historiadores</span></a>
-  <button type="button" class="btn-hud" id="btn-som" aria-label="Ligar ou desligar o som" aria-pressed="false" title="Som">🔊</button>
-  <button type="button" class="btn-hud" id="btn-regras" data-bs-toggle="modal" data-bs-target="#modal-regras" aria-label="Abrir as regras do jogo" title="Regras">?</button>
-  <button type="button" class="btn-hud" id="btn-copiar-log" aria-label="Copiar o registro da partida" title="Copiar log" hidden>⧉</button>
-  <button type="button" class="btn-hud" id="btn-reiniciar" aria-label="Começar uma nova partida" title="Nova partida" hidden>↻</button>
-</nav>
-
-<main class="palco">
-
-  <!-- Tela inicial: escolha do historiador -->
-  <section id="tela-inicial" class="tela-titulo" aria-labelledby="titulo-escolha">
-    <div class="titulo-bloco">
-      <p class="titulo-selo" aria-hidden="true">§</p>
-      <h1 class="titulo-jogo">ACERVO</h1>
-      <p class="titulo-sub">complete sua Linha do Tempo antes da IA</p>
-      <h2 id="titulo-escolha" class="titulo-escolha">Escolha seu historiador</h2>
-      <p class="texto-intro mx-auto">
-        Você pilota um deck; a inteligência artificial pilota o outro.
-        Registre <strong>6 Marcos</strong> na sua Linha do Tempo antes dela —
-        mas cada Marco precisa sobreviver ao turno do oponente depois de se expor.
-      </p>
-      <p class="titulo-links">
-        <a class="link-historiadores-titulo" href="historiadores.html">
-          📜 Ver habilidades e Teses dos historiadores
-        </a>
-      </p>
-    </div>
-    <div id="escolha" class="escolha" role="group" aria-label="Decks disponíveis"></div>
-    <p class="text-center dica-inicial mt-3">
-      Passe o mouse ou toque numa carta para ler a habilidade em tamanho grande.
-      No toque, o primeiro toque lê e o segundo joga.
-    </p>
-  </section>
-
-  <!-- Mesa de jogo -->
-  <section id="tela-jogo" class="mesa-cheia" aria-label="Mesa de jogo" hidden>
-      <div id="mesa">
-        <div class="lado lado-ia" id="lado-ia" data-zona="ia"
-             aria-label="Mesa da inteligência artificial"></div>
-
-        <div id="acoes" data-zona="acoes">
-          <p id="recado" class="recado mb-0" aria-live="polite"></p>
-          <div id="botoes" class="botoes" role="group" aria-label="Ações disponíveis"></div>
-        </div>
-
-        <div class="lado lado-voce" id="lado-voce" data-zona="voce"
-             aria-label="Sua mesa"></div>
-
-        <div class="mao-wrap">
-          <span class="rotulo" id="rotulo-mao">Sua mão — clique numa carta destacada para jogar</span>
-          <div id="mao" data-zona="mao" role="group" aria-labelledby="rotulo-mao"></div>
-        </div>
-      </div>
-
-      <aside id="lateral" aria-label="Detalhe da carta e registro">
-        <div id="detalhe" data-zona="detalhe" aria-live="polite">
-          <button type="button" id="btn-fechar-detalhe" class="btn-fechar-detalhe"
-                  aria-label="Fechar o detalhe da carta">✕</button>
-          <p class="dica">Passe o mouse ou toque numa carta para ler a habilidade aqui, em tamanho grande.</p>
-        </div>
-        <div class="registro">
-          <h3 class="titulo-registro">Registro da partida</h3>
-          <div id="log" role="log" aria-label="Registro da partida" aria-live="polite"></div>
-        </div>
-      </aside>
-  </section>
-</main>
-
-<!-- Modal de regras (Bootstrap) -->
-<div class="modal fade" id="modal-regras" tabindex="-1"
-     aria-labelledby="modal-regras-titulo" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-scrollable modal-lg">
-    <div class="modal-content modal-acervo">
-      <div class="modal-header">
-        <h2 class="modal-title fs-5" id="modal-regras-titulo">Regras do Acervo</h2>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"
-                aria-label="Fechar as regras"></button>
-      </div>
-      <div class="modal-body">
-        <section class="legenda-simbolos" aria-labelledby="legenda-simbolos-titulo">
-          <style>
-            .legenda-simbolos{margin:0 0 1.25rem;padding:1rem;border:1px solid rgba(138,109,47,.55);border-radius:12px;background:rgba(255,248,225,.55)}
-            .legenda-simbolos h3{margin:0 0 .35rem;font-size:1.05rem}
-            .legenda-simbolos h4{margin:1rem 0 .45rem;font-size:.92rem;letter-spacing:.04em;text-transform:uppercase}
-            .legenda-simbolos p{margin:0 0 .65rem}
-            .legenda-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.45rem .9rem;margin:0;padding:0;list-style:none}
-            .legenda-grade li{display:flex;align-items:flex-start;gap:.55rem;line-height:1.35}
-            .legenda-simbolo{display:inline-grid;place-items:center;flex:0 0 2rem;width:2rem;min-height:2rem;border:1px solid rgba(90,65,25,.45);border-radius:999px;background:#fff8e1;font-size:1.05rem;font-weight:800;text-align:center}
-            .legenda-simbolo.texto{width:auto;min-width:2rem;padding:0 .35rem;font-size:.72rem}
-            .legenda-cor{box-shadow:inset 0 0 0 3px #fff8e1}
-            @media(max-width:520px){.legenda-simbolos{padding:.8rem}.legenda-grade{grid-template-columns:1fr}}
-          </style>
-          <h3 id="legenda-simbolos-titulo">Significado dos símbolos</h3>
-          <p>Use esta legenda para ler rapidamente o Tempo, o custo e o estado de cada carta.</p>
-
-          <h4>Tempos Históricos</h4>
-          <ul class="legenda-grade">
-            <li><span class="legenda-simbolo legenda-cor" style="background:#c07a2a" aria-hidden="true">✋</span><span><strong>Pré-História</strong> — mão pintada na pedra; cartas e Fontes ocres.</span></li>
-            <li><span class="legenda-simbolo legenda-cor" style="background:#b8862b" aria-hidden="true">🏛</span><span><strong>Antiguidade</strong> — templo clássico; cartas e Fontes douradas.</span></li>
-            <li><span class="legenda-simbolo legenda-cor" style="background:#6d4a8a" aria-hidden="true">🛡</span><span><strong>Idade Média</strong> — escudo; cartas e Fontes roxas.</span></li>
-            <li><span class="legenda-simbolo legenda-cor" style="background:#274b73;color:#fff" aria-hidden="true">🧭</span><span><strong>Idade Moderna</strong> — bússola das navegações; cartas e Fontes azuis.</span></li>
-            <li><span class="legenda-simbolo legenda-cor" style="background:#a33327;color:#fff" aria-hidden="true">⚙</span><span><strong>Idade Contemporânea</strong> — engrenagem industrial; cartas e Fontes vermelhas.</span></li>
-            <li><span class="legenda-simbolo legenda-cor" style="background:#6b6257;color:#fff" aria-hidden="true">§</span><span><strong>Neutra</strong> — selo do Acervo; pode entrar em qualquer deck. Na Linha do Tempo, § também marca uma casa já registrada.</span></li>
-          </ul>
-
-          <h4>Custos e números da carta</h4>
-          <ul class="legenda-grade">
-            <li><span class="legenda-simbolo" aria-hidden="true">2</span><span><strong>Número sozinho</strong> — custo em <strong>Energia</strong>. Vire esse número de Fontes para pagar.</span></li>
-            <li><span class="legenda-simbolo" aria-hidden="true">◆</span><span><strong>Evidência</strong> — recicle uma Fonte do Tempo indicado para pagar cada ◆.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">2+◆</span><span><strong>Custo combinado</strong> — pague 2 de Energia e 1 Evidência do Tempo da carta.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">(1◆)</span><span><strong>Custo do ataque</strong> — valor entre parênteses ao lado do nome do ataque.</span></li>
-            <li><span class="legenda-simbolo" aria-hidden="true">⬆</span><span><strong>Consagração</strong> — custo para evoluir Figura → Consagrado → Mito.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">4/6</span><span><strong>Vida atual / vida total</strong> do personagem.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">−2</span><span><strong>Dano marcado</strong> — quantidade de dano que o personagem já sofreu.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">FEITO</span><span><strong>Feito</strong> — atacou ou sobreviveu a dano; pode evoluir ou ser registrado como Marco no início do próximo turno.</span></li>
-          </ul>
-
-          <h4>Raridade, tipo e estágio</h4>
-          <ul class="legenda-grade">
-            <li><span class="legenda-simbolo" style="color:#6b5d45" aria-hidden="true">◆</span><span><strong>Comum</strong> — losango marrom-acinzentado na linha de tipo.</span></li>
-            <li><span class="legenda-simbolo" style="color:#5b7484" aria-hidden="true">◆</span><span><strong>Incomum</strong> — losango azul-acinzentado.</span></li>
-            <li><span class="legenda-simbolo" style="color:#9a6d14" aria-hidden="true">◆</span><span><strong>Rara</strong> — losango dourado.</span></li>
-            <li><span class="legenda-simbolo" style="color:#a33327" aria-hidden="true">◆</span><span><strong>Mítica</strong> — losango vermelho, a raridade mais alta.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">Figura</span><span><strong>Figura → Consagrado → Mito</strong> — estágios de evolução do mesmo personagem.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">Tipo</span><span><strong>Personagem</strong> luta na mesa; <strong>Documento</strong> produz um efeito; <strong>Relíquia</strong> permanece em jogo.</span></li>
-          </ul>
-
-          <h4>Na mesa</h4>
-          <ul class="legenda-grade">
-            <li><span class="legenda-simbolo" aria-hidden="true">⚡</span><span><strong>Energia disponível</strong> — quantidade de Fontes de pé.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">3/6</span><span><strong>Marcos registrados</strong> de um total de 6 para vencer.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">O·A·L</span><span><strong>Origem, Apogeu e Legado</strong> — as três casas de cada Tempo na Linha do Tempo.</span></li>
-            <li><span class="legenda-simbolo" aria-hidden="true">✦</span><span><strong>Habilidade de carta</strong> não tem botão de ativação: <strong>ENTRADA/EFEITO</strong> dispara ao jogar, <strong>PASSIVA</strong> vale na mesa e <strong>GATILHO</strong> dispara na condição. O selo na carta mostra custo e estado; ao disparar, a carta pulsa com nome e texto.</span></li>
-            <li><span class="legenda-simbolo" aria-hidden="true">✦</span><span><strong>Botão ✦ no topo</strong> — abre, a qualquer momento da partida, as fichas dos dois historiadores com o texto da <strong>habilidade</strong> e da <strong>Tese</strong> e o estado de cada uma (pronta ou já usada). Também dá pra tocar no retrato de um historiador. Consultar não usa a habilidade nem passa o turno. Na trilha, ✦ separa os dois Tempos; ao fechar um Tempo, surge <strong>VIRADA</strong>.</span></li>
-            <li><span class="legenda-simbolo" aria-hidden="true">🔴</span><span><strong>Tese</strong> — poder especial do historiador, utilizável uma vez por partida.</span></li>
-            <li><span class="legenda-simbolo texto" aria-hidden="true">cinza</span><span><strong>Botão apagado ou virado</strong> — habilidade já usada neste turno, Tese já usada ou Fonte já virada.</span></li>
-          </ul>
-        </section>
-        <p><strong>Objetivo.</strong> Vence quem registrar 6 Marcos na própria Linha
-        do Tempo (3 de cada Tempo do historiador: Origem, Apogeu e Legado), deixar
-        o oponente sem ativo nem banco, ou terminar com mais Marcos quando o deck acabar.</p>
-        <p><strong>Turno.</strong> Registrar Marco → desvira tudo → canaliza 2 Fontes →
-        compra 1 → joga cartas → pode trocar o ativo por 1 Energia → ataca 1 vez.
-        Quem joga em segundo canaliza 4 Fontes e compra 1 carta extra no primeiro turno; quem começa não
-        compra no primeiro turno.</p>
-        <p><strong>Fontes.</strong> Virar uma Fonte = 1 Energia (o número do custo).
-        Reciclar uma Fonte do Tempo (volta para o fundo do deck de Fontes) =
-        1 Evidência ◆ daquele Tempo. O ataque custa Evidência do Tempo do personagem.</p>
-        <p><strong>Marco.</strong> No início do turno, o ativo que atacou no turno
-        anterior ou sofreu dano e sobreviveu tem FEITO e pode ser registrado: sai da
-        batalha para sempre e ocupa a próxima casa do Tempo dele. Máximo 1 por turno.
-        Fechar os 3 de um Tempo dispara a Virada de Era: compre 2 e busque um
-        personagem do outro Tempo.</p>
-        <p><strong>Evolução.</strong> Só o ativo com FEITO evolui
-        (Figura → Consagrado → Mito), pagando a Consagração, curando 2 e mantendo o
-        dano marcado. Máximo 2 Consagrações por jogador na partida. Consagrado e
-        Mito nunca entram direto da mão.</p>
-        <p><strong>Historiador.</strong> A habilidade pode ser usada 1 vez por turno e a
-        Tese, 1 vez por partida. Pra reler o texto das duas no meio da partida, toque
-        no <strong>botão ✦ no topo da tela</strong> ou no <strong>retrato de um dos
-        historiadores</strong>: abre a ficha dos dois, com habilidade, Tese e o estado
-        de cada uma. Consultar não ativa nada nem passa o turno.</p>
-        <p class="mb-0"><strong>Mesa.</strong> Personagem não ataca no turno em que
-        entra. Banco de até 3, Relíquias até 2. Não existe fraqueza entre Tempos:
-        o que diferencia cada Tempo é o que as cartas fazem.</p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-primario" data-bs-dismiss="modal">Entendi, bora jogar</button>
-      </div>
-    </div>
+  <div class="strip">
+   <img class="avatar" src="img/retratos/valentina-mare-alta.jpg" alt="Valentina">
+   <div><div class="name">Valentina Maré-Alta</div>
+   <div class="sub">Historiadora · Moderna + Contemporânea · fora de campo</div></div>
+   <div class="life" id="life-foe"><small>MEMÓRIA</small><span>20</span></div>
+   <div class="foe-fontes" id="foe-fontes" aria-label="Fontes da oponente"></div>
+   <div class="opp-hand"><span id="opp-hand-n"></span><span class="backs" id="opp-backs"></span></div>
   </div>
+
+  <div class="zone foe" id="zone-foe" data-empty="campo da Valentina vazio" aria-label="Campo da oponente"></div>
+  <div class="centerline"><div class="steps" id="steps">
+   <span data-s="principal">PRINCIPAL</span><span data-s="atacantes">⚔ ATACANTES</span>
+   <span data-s="bloqueadores">🛡 BLOQUEADORES</span><span data-s="resposta">RESPOSTA · DANO</span>
+   <span data-s="principal2">PRINCIPAL 2</span>
+  </div></div>
+  <p class="prompt" id="prompt" role="status"></p>
+  <div class="zone mine" id="zone-mine" data-empty="teu campo vazio — joga uma carta da mão" aria-label="Teu campo"></div>
+
+  <div class="bottom">
+   <div class="fontes-wrap">
+    <div class="fontes" id="fontes" aria-label="Tuas Fontes canalizadas"></div>
+    <div class="fontes-label" id="fontes-label"></div>
+   </div>
+   <div class="hand" id="hand" aria-label="Tua mão"></div>
+  </div>
+ </main>
+
+ <aside class="rail">
+  <h3>HISTORIADORA · FORA DE CAMPO</h3>
+  <div class="legend" id="legend">
+   <img class="art" src="img/historiadores/mira-talha.jpg" alt="Mira Talha, arte cheia">
+   <div class="plate"><b>Mira Talha</b><span>Pré-História ✋ + Antiguidade 🏛 · define os 2 Tempos</span></div>
+  </div>
+  <div class="my-life"><div class="life" id="life-me"><small>TUA MEMÓRIA</small><span>20</span></div></div>
+  <div class="powers">
+   <button id="btn-hab"></button>
+   <button id="btn-tese"></button>
+  </div>
+  <div class="piles" id="piles"></div>
+  <div class="log" id="log" aria-label="Registro da partida"></div>
+  <div class="cta">
+   <button class="main" id="btn-main">…</button>
+   <button class="ghost" id="btn-restart">↺ nova partida</button>
+  </div>
+ </aside>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-<!-- Tecnologia AA (Agente 4): Three.js fundo 3D + GSAP easing; ambos opcionais,
-     js/efeitos.js tem fallback canvas 2D se a CDN estiver offline. -->
-<script src="js/vendor/three.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="js/dados.js"></script>
-  <script src="js/cartas-img.js"></script>
-<script src="js/dados-extra.js"></script>
+<div id="transform-wrap" role="dialog" aria-modal="true" aria-labelledby="transform-title">
+ <div class="transform-panel">
+  <h2 id="transform-title">⟳ Transformação — Mito</h2>
+  <p class="stage" id="transform-stage"></p>
+  <div class="transform-faces">
+   <figure><img id="transform-from-img" alt=""><figcaption id="transform-from-name"></figcaption></figure>
+   <span class="transform-arrow" aria-hidden="true">➜</span>
+   <figure class="next"><img id="transform-to-img" alt=""><figcaption id="transform-to-name"></figcaption></figure>
+  </div>
+  <div class="cost-row" id="transform-cost" aria-label="Custo de transformação"></div>
+  <ul class="req-list" id="transform-reqs"></ul>
+  <div class="transform-actions">
+   <button id="btn-transform-cancel">Cancelar</button>
+   <button id="btn-transform">Transformar</button>
+  </div>
+ </div>
+</div>
+<div class="inspector" id="inspector" role="dialog" aria-label="Detalhe da carta"></div>
+<div class="overlay" id="overlay"><div class="box" id="overlay-box"></div></div>
+
+<script src="js/pool-v2.js"></script>
 <script src="js/motor.js"></script>
 <script src="js/ia.js"></script>
-<script src="js/som.js"></script>
-<script src="js/alvo.js"></script>
-<script src="js/efeitos.js"></script>
-<script src="js/modelos3d.js"></script>
-<script src="js/perf-3d.js"></script>
-<script src="js/mesa3d.js"></script>
-<script src="js/luz-profundidade.js"></script>
 <script src="js/ui.js"></script>
-<script>
-  window.addEventListener("DOMContentLoaded", function () {
-    if (window.AcervoUI && typeof window.AcervoUI.iniciar === "function") {
-      window.AcervoUI.iniciar();
-    }
-  });
-</script>
-</body>
-</html>
+</body></html>
