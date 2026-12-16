@@ -108,6 +108,15 @@ function embaralhar(a) {
 function carta(nome) { return POR_NOME[nome]; }
 function mudou() { if (hooks.aoMudar) hooks.aoMudar(); }
 function evento(tipo, dados) { if (hooks.aoEvento) hooks.aoEvento(tipo, dados || {}); }
+/* Habilidade de carta: evento unico p/ UI animar e explicar.
+   modo: entrada | documento | passiva | gatilho | evolucao.
+   Nao existe ativacao manual de carta: Entrada/Documento disparam ao
+   jogar, passiva vale enquanto esta na mesa, gatilho dispara na condicao. */
+function habilidadeCarta(p, nome, modo, extra) {
+  const c = carta(nome); if (!c || !c.habilidade) return;
+  evento("habilidade-carta", { jogador: p.id, nome, modo: modo || "passiva",
+    tipo: c.tipo, texto: c.habilidade, custo: c.custo, ...(extra || {}) });
+}
 function log(msg, classe) {
   G.log.push(msg);
   evento("log", { texto: msg, classe: classe || "" });
@@ -482,16 +491,24 @@ async function jogarCartaInterno(p, indice) {
     if (!p.ativo) { p.ativo = x; log(`${nome} entra como ativo.`); }
     else { p.banco.push(x); log(`${nome} entra no banco.`); }
     mudou();
+    if (c.habilidade)
+      habilidadeCarta(p, nome, /^Entrada:/.test(c.habilidade) ? "entrada" : "passiva");
     await efeitoEntrada(p, x);
   } else if (c.tipo === "Relíquia") {
     p.reliquias.push(nome);
+    habilidadeCarta(p, nome, /^(Quando|Teu primeiro)/.test(c.habilidade) ? "gatilho" : "passiva");
     log(`${nome} fica na mesa.`);
   } else {
-    if (p.reliquias.includes("Imprensa")) G.imprensaUsou[p.id] = true;
+    if (p.reliquias.includes("Imprensa") && !G.imprensaUsou[p.id]) {
+      G.imprensaUsou[p.id] = true;
+      habilidadeCarta(p, "Imprensa", "gatilho");
+    }
+    habilidadeCarta(p, nome, "documento");
     await efeitoDocumento(p, nome);
     p.descarte.push(nome);
     if (personagens(p).some(x => x.nome === "Ada Lovelace") && !G.adaUsou[p.id]) {
       G.adaUsou[p.id] = true;
+      habilidadeCarta(p, "Ada Lovelace", "gatilho");
       log("Ada Lovelace: algoritmo roda, compre 1.");
       comprar(p, 1);
     }
@@ -507,6 +524,8 @@ async function evoluir(p, nome) {
   x.dano = Math.max(0, x.dano - 2); x.feito = false;
   p.consagracoes++;
   evento("evoluir", { jogador: p.id, nome, de: EVOLUI_DE[nome] });
+  if (carta(nome).habilidade)
+    habilidadeCarta(p, nome, /^Ao evoluir/.test(carta(nome).habilidade) ? "evolucao" : "passiva");
   log(`✨ ${EVOLUI_DE[nome]} evolui pra ${nome}! Cura 2, mantém o dano marcado. Consagrações: ${p.consagracoes}/2.`, "marco");
   if (nome === "Santa Joana, Voz das Chamas")
     for (const y of personagens(p)) y.dano = 0;
@@ -685,9 +704,13 @@ async function registrarMarcoInterno(p) {
     comprar(p, 1); canalizar(p, 1);
   }
   if (x.nome === "Alexandre Magno, Lenda dos Dois Mundos") {
+    habilidadeCarta(p, x.nome, "gatilho");
     log("Alexandre Magno: compre 1 extra."); comprar(p, 1);
   }
-  if (p.reliquias.includes("Rádio")) { log("Rádio: compre 1 ao registrar Marco."); comprar(p, 1); }
+  if (p.reliquias.includes("Rádio")) {
+    habilidadeCarta(p, "Rádio", "gatilho");
+    log("Rádio: compre 1 ao registrar Marco."); comprar(p, 1);
+  }
   if (marcos(p) >= 6) {
     fimDeJogo(p, "Linha do Tempo completa, os 6 Marcos escritos.");
     return true;
@@ -757,6 +780,7 @@ async function atacarInterno(p, alvoBanco) {
 async function habilidadeInterno(p) {
   if (p.histVirada) return erro("Historiador já virado neste turno.");
   p.histVirada = true;
+  evento("habilidade", { jogador: p.id, nome: p.hist.nome, texto: p.hist.habilidade });
   log(`${p.hist.nome} usa a habilidade: ${p.hist.habilidade.split("—")[0].trim()}.`);
   if (p.chave === "mira") {
     if (p.deck.length) {
@@ -1040,6 +1064,7 @@ const api = {
       pagar(p, { energia: 1, evidencia: 0 }, p.tempos[0]);
     }
     G.trocou = true;
+    if (gratis) habilidadeCarta(p, "Amelia Earhart", "gatilho", { custo: "0 (troca grátis)" });
     return trocarInterno(p, indiceBanco);
   },
   async atacar(alvoBanco, jogador) {

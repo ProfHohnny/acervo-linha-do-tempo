@@ -4,6 +4,7 @@
 (function () {
   "use strict";
   var ctx = null, master = null, ruidoBuffer = null, ambiente = null;
+  var IMPACTO_ATAQUE = 0.46, ultimoAtaque = -9999;
   var CHAVE = "acervo-mudo";
   var mudo = false;
   try { mudo = localStorage.getItem(CHAVE) === "1"; } catch (e) { /* sem storage */ }
@@ -100,7 +101,14 @@
         ruido(i * 0.09, 0.06, 0.12, 5200, "highpass");
       } },
     jogar: function () { ruido(0, 0.2, 0.34, 2600, "bandpass"); tom(180, 0.1, 0.2, "sine", 0.6, 90); ruido(0.1, 0.08, 0.28, 700, "lowpass"); },
-    atacar: function () { ruido(0, 0.18, 0.42, 1800, "bandpass"); tom(140, 0.14, 0.3, "sine", 0.8, 55); ruido(0.14, 0.16, 0.4, 420, "lowpass"); },
+    atacar: function () { /* sincronizado com .anim-atacar (.95s, batida aos 48% = .46s):
+       carta recua, voa com whoosh e só bate no impacto */
+      ruido(0.12, 0.34, 0.34, 900, "bandpass"); ruido(0.24, 0.24, 0.42, 2200, "bandpass");
+      tom(320, 0.16, 0.3, "sine", 0.08, 720);
+      tom(150, IMPACTO_ATAQUE, 0.34, "sine", 0.95, 46);
+      ruido(IMPACTO_ATAQUE, 0.18, 0.55, 480, "lowpass");
+      ruido(IMPACTO_ATAQUE + 0.02, 0.12, 0.3, 2600, "bandpass");
+      tom(82, IMPACTO_ATAQUE + 0.03, 0.42, "triangle", 0.45, 41); },
     dano: function (dados) { /* impacto escala com a quantidade (1..7+) */
       var q = Math.max(1, Math.min(7, (dados && dados.quantidade) || 2));
       var v = 0.4 + q * 0.09;
@@ -152,9 +160,9 @@
     });
     return null;
   }
-  function tocarArquivo(tipo){
+  function tocarArquivo(tipo, atraso){
     var buf=carregar(tipo); if(!buf)return false;
-    try{var src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;g.gain.value=volume;src.connect(g);g.connect(master);src.start();return true;}catch(e){return false;}
+    try{var src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;g.gain.value=volume;src.connect(g);g.connect(master);src.start(ctx.currentTime+(atraso||0));return true;}catch(e){return false;}
   }
   function preload(){Object.keys(EFEITOS).forEach(carregar);}
 
@@ -163,6 +171,13 @@
     try {
       desbloquear();
       if (!ctx || ctx.state !== "running") return;
+      if (tipo === "atacar") { /* whoosh + batida synth no impacto; arquivo reforça a batida */
+        ultimoAtaque = performance.now();
+        EFEITOS.atacar(dados || {});
+        tocarArquivo("madeira", IMPACTO_ATAQUE);
+        return;
+      }
+      if (tipo === "dano" && performance.now() - ultimoAtaque < 900) return; /* batida já soou no impacto */
       if(tocarArquivo(tipo))return;
       var fn = EFEITOS[tipo] || EFEITOS.clique;
       fn(dados || {});
@@ -204,6 +219,7 @@
   }
 
   window.AcervoSom = {
+    impactoAtaque: IMPACTO_ATAQUE,
     tocar: tocar,
     alternarMudo: alternarMudo,
     estaMudo: function () { return mudo; },

@@ -910,3 +910,59 @@
     AcervoEfeitos.ativacao.marco = function (origem, destino) { marco3d(destino || origem); };
   }
 })();
+
+/* ===== v8 ataque carta-contra-carta: voa, bate, volta ===== */
+(function(){
+ "use strict";
+ var reduzido=false;try{reduzido=matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){}
+ function achar(lado,nome){
+  var outro=lado==="voce"?"ia":"voce";
+  var zonas=document.querySelectorAll('[data-zona="ativo-'+outro+'"],[data-zona="banco-'+outro+'"]');
+  for(var i=0;i<zonas.length;i++)if(zonas[i].dataset&&zonas[i].dataset.carta===nome)return zonas[i];
+  return document.querySelector('[data-zona="ativo-'+outro+'"]');
+ }
+ function ataqueCarta(lado,dados){
+  dados=dados||{};
+  var atk=document.querySelector('[data-zona="ativo-'+lado+'"]');
+  var alvo=achar(lado,dados.alvo);
+  if(!atk||!alvo||reduzido||!atk.animate)return false;
+  var a=atk.getBoundingClientRect(),b=alvo.getBoundingClientRect();
+  if(!a.width||!b.width)return false;
+  var dx=(b.left+b.width/2)-(a.left+a.width/2),dy=(b.top+b.height/2)-(a.top+a.height/2);
+  var clone=atk.cloneNode(true);
+  clone.removeAttribute("id");clone.classList.add("carta-ataque-voo");
+  clone.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px;margin:0";
+  document.body.appendChild(clone);
+  var giro=dx>=0?7:-7, impactoX=dx*.84, impactoY=dy*.84;
+  clone.animate([
+   {transform:"translate(0,0) scale(1) rotate(0deg)",offset:0},
+   {transform:"translate("+(-dx*.07)+"px,"+(-dy*.07+10)+"px) scale(.94) rotate("+(-giro*.6)+"deg)",offset:.18},
+   {transform:"translate("+(dx*.45)+"px,"+(dy*.45-46)+"px) scale(1.1) rotate("+giro+"deg)",offset:.36},
+   {transform:"translate("+impactoX+"px,"+impactoY+"px) scale(1.14,.9) rotate("+giro*1.4+"deg)",offset:.47},
+   {transform:"translate("+(dx*.68)+"px,"+(dy*.68-18)+"px) scale(1.05) rotate(0deg)",offset:.6},
+   {transform:"translate("+(dx*.3)+"px,"+(dy*.3-30)+"px) scale(1.02) rotate("+(-giro*.5)+"deg)",offset:.8},
+   {transform:"translate(0,0) scale(1) rotate(0deg)",offset:1}
+  ],{duration:980,easing:"cubic-bezier(.25,.8,.3,1)"});
+  setTimeout(function(){
+   var alvo2=achar(lado,dados.alvo)||alvo;
+   if(alvo2&&alvo2.animate)alvo2.animate([
+    {transform:"translate(0,0) rotate(0deg)",filter:"brightness(2.2)"},
+    {transform:"translate("+(dx>0?14:-14)+"px,"+(dy>0?10:-10)+"px) rotate("+(dx>0?4:-4)+"deg)",filter:"brightness(1.5)",offset:.35},
+    {transform:"translate(0,0) rotate(0deg)",filter:"brightness(1)"}
+   ],{duration:420,easing:"ease-out"});
+   var ring=document.createElement("div");ring.className="ataque-impacto-ring";
+   ring.style.left=(b.left+b.width/2)+"px";ring.style.top=(b.top+b.height/2)+"px";
+   document.body.appendChild(ring);setTimeout(function(){ring.remove();},650);
+   var num=document.createElement("div");num.className="ataque-impacto-dano";
+   num.textContent="−"+Math.abs(dados.dano||1);
+   num.style.left=(b.left+b.width/2)+"px";num.style.top=(b.top+b.height*.28)+"px";
+   document.body.appendChild(num);setTimeout(function(){num.remove();},1250);
+   if(window.AcervoEfeitos&&AcervoEfeitos.burst)AcervoEfeitos.burst(b.left+b.width/2,b.top+b.height/2,26);
+   if(window.AcervoEfeitos&&AcervoEfeitos.pulso)AcervoEfeitos.pulso(.8);
+  },460);
+  setTimeout(function(){clone.remove();},1010);
+  return true;
+ }
+ window.AcervoEfeitos=window.AcervoEfeitos||{};
+ AcervoEfeitos.ataqueCarta=ataqueCarta;
+})();

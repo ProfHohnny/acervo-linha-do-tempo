@@ -1940,3 +1940,90 @@ html body .hud-controles{right:12px!important}
   html body #tela-jogo .hs-marcos{min-width:30px!important;height:20px!important;font-size:.68rem!important}
   html body #tela-jogo .hs-heroi-linha-inner{align-items:center!important}
 }
+
+/* ============================================================
+   v24 · ataque/mão sem corte (agente 4/5)
+   Desktop: inspetor aberto reserva a própria faixa em vez de
+   cobrir decks/mão (print do usuário); mão termina acima da
+   borda inferior. Mobile: a mesa mede a viewport menos o HUD
+   (antes: 390x844 -> mesa até 886, mão cortada embaixo).
+   Clone de ataque (fixed, agentes 2/3) fica acima da mesa e
+   abaixo de HUD/inspetor, sem capturar clique nem vazar.
+   ============================================================ */
+html body.jogando{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;box-sizing:border-box!important}
+html body.jogando .palco{height:100%!important;min-height:0!important;box-sizing:border-box!important}
+html body #tela-jogo{height:100%!important;min-height:0!important;box-sizing:border-box!important}
+html body #tela-jogo #mesa{
+  height:100%!important;max-height:100%!important;min-height:0!important;
+  grid-template-rows:minmax(0,.92fr) auto minmax(0,1fr) auto!important;
+  overflow:visible!important;
+}
+html body #tela-jogo .lado,html body #tela-jogo .campo{min-height:0!important}
+html body #tela-jogo .mao-wrap{
+  min-height:0!important;max-height:calc(var(--mao-h) + 34px)!important;
+  padding-bottom:calc(.45rem + env(safe-area-inset-bottom,0px))!important;
+  box-sizing:border-box!important;overflow:visible!important;
+}
+html body #tela-jogo #mao{
+  min-height:0!important;max-height:calc(var(--mao-h) + 18px)!important;
+  align-items:flex-end!important;box-sizing:border-box!important;
+  padding-top:.55rem!important;padding-bottom:.35rem!important;
+}
+html body #tela-jogo #mao .carta{
+  flex:none!important;max-height:var(--mao-h)!important;
+  transform-origin:50% 92%!important;
+}
+/* ativo alvo/atacante: centro livre pra investida, sem clip do campo */
+html body #tela-jogo .hs-centro,html body #tela-jogo .zona-ativo{overflow:visible!important}
+html body #tela-jogo .zona-ativo .carta{transform-origin:center!important;position:relative!important;z-index:6!important}
+.ataque-clone,.carta-ataque-clone,.clone-ataque,[data-ataque-clone]{
+  position:fixed!important;z-index:110!important;pointer-events:none!important;
+  max-width:32vw!important;max-height:42dvh!important;will-change:transform,opacity;
+}
+@media(min-width:768px){
+  /* inspetor aberto: mesa encolhe, decks e mão saem debaixo dele */
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mesa{
+    width:calc(100vw - 348px)!important;max-width:calc(100vw - 348px)!important;
+    margin-left:12px!important;margin-right:auto!important;
+  }
+  html body #tela-jogo #mao{overflow:visible!important}
+  html body #tela-jogo #mao .carta:hover,
+  html body #tela-jogo #mao .carta:focus-visible{
+    transform:translateY(-18px) scale(1.22) rotate(0deg)!important;z-index:95!important;
+  }
+}
+@media(max-width:1100px) and (min-width:768px){
+  html body:has(#detalhe.aberto:not(.inspetor-oculto)) #tela-jogo #mesa{
+    width:calc(100vw - 332px)!important;max-width:calc(100vw - 332px)!important;
+  }
+}
+@media(max-width:767px){
+  /* HUD 52px fora da conta: mesa = resto exato da viewport */
+  html body.jogando{padding-top:52px!important}
+  html body.jogando .palco{height:calc(100dvh - 52px)!important}
+  html body #tela-jogo{height:calc(100dvh - 52px)!important;max-height:calc(100dvh - 52px)!important}
+  html body #tela-jogo #mesa{height:100%!important;max-height:100%!important}
+  html body #tela-jogo .mao-wrap{max-height:calc(var(--mao-h) + 30px)!important}
+  html body #tela-jogo #mao{
+    overflow-x:auto!important;overflow-y:hidden!important;
+    min-height:calc(var(--mao-h) + 14px)!important;
+    max-height:calc(var(--mao-h) + 14px)!important;
+    padding-top:.5rem!important;padding-bottom:.3rem!important;
+    scroll-padding-inline:.6rem!important;
+  }
+  html body #tela-jogo #mao .carta.selecionada{transform:translateY(-8px)!important}
+  .ataque-clone,.carta-ataque-clone,.clone-ataque,[data-ataque-clone]{
+    max-width:38vw!important;max-height:34dvh!important;
+  }
+}
+@media(max-width:767px) and (max-height:800px){
+  html body{--mao-w:100px;--mao-h:140px}
+}
+/* v24.1 · palco não soma padding com HUD no mobile */
+@media(max-width:767px){
+  html body.jogando .palco{padding:0!important;margin:0!important;height:calc(100dvh - 52px)!important;max-height:calc(100dvh - 52px)!important}
+}
+@media(max-width:767px){
+  html body #tela-jogo #mao{min-height:calc(var(--mao-h) + 8px)!important;max-height:calc(var(--mao-h) + 8px)!important;padding-top:.3rem!important;padding-bottom:.2rem!important}
+  html body #tela-jogo .mao-wrap{max-height:calc(var(--mao-h) + 24px)!important}
+}

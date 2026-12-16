@@ -47,6 +47,7 @@
     "Marco: no início do turno, o ativo que atacou no turno anterior ou sofreu dano e sobreviveu tem FEITO e pode ser registrado: sai da batalha pra sempre e ocupa a próxima casa do Tempo dele. Máximo 1 por turno. Fechar os 3 de um Tempo dispara Virada de Era: compre 2 e busque um personagem do outro Tempo.", "",
     "Evolução: só o ativo com FEITO evolui (Figura → Consagrado → Mito), pagando a Consagração, curando 2 e mantendo o dano. Máximo 2 Consagrações por jogador na partida. Consagrado e Mito nunca entram direto da mão.", "",
     "Personagem não ataca no turno em que entra. Banco de até 3. Relíquias até 2 na mesa. Sem fraqueza entre Tempos.",
+    "Habilidade de carta não tem botão de ativação: ENTRADA/EFEITO dispara ao jogar, PASSIVA vale na mesa, GATILHO dispara na condição. O selo ✦ na carta mostra custo e estado; ao disparar, ela pulsa com nome e texto.",
     "No celular: primeiro toque numa carta jogável lê a habilidade, segundo toque joga."
   ].join("\n");
 
@@ -239,6 +240,46 @@
   }
 
   /* ---------- HTML das cartas ---------- */
+  /* Habilidade de carta: nao ha botao de ativacao manual.
+     Entrada/Documento disparam ao jogar; passiva vale na mesa;
+     gatilho dispara na condicao escrita. Badge deixa isso visivel. */
+  function infoHabilidade(nome, opt) {
+    opt = opt || {};
+    var c = carta(nome); if (!c || !c.habilidade) return null;
+    var modo = c.tipo === "Documento" ? "documento"
+      : /^Entrada:/.test(c.habilidade) ? "entrada"
+      : /^Ao evoluir/.test(c.habilidade) ? "evolucao"
+      : /^(Quando|Ao registrar|Teu primeiro)/.test(c.habilidade) || nome === "Amelia Earhart" ? "gatilho"
+      : "passiva";
+    var rotulo = { entrada: "ENTRADA", documento: "EFEITO", passiva: "PASSIVA",
+                   gatilho: "GATILHO", evolucao: "EVOLUÇÃO" }[modo];
+    var estado;
+    if (opt.zona === "mao") {
+      estado = opt.jogavel ? "✦ PRONTA · dispara ao jogar"
+        : "custo " + c.custo + " · ainda não dá pra jogar";
+    } else if (opt.inst) {
+      if (nome === "Ada Lovelace")
+        estado = G && opt.dono && G.adaUsou[opt.dono.id] ? "já disparou neste turno" : "aguardando Documento";
+      else if (nome === "Amelia Earhart")
+        estado = G && G.trocou ? "troca já usada neste turno" : "troca grátis disponível";
+      else if (modo === "entrada" || modo === "evolucao") estado = "já disparou";
+      else if (modo === "gatilho") estado = "aguardando condição";
+      else estado = "sempre ativa";
+    } else {
+      estado = modo === "entrada" ? "dispara ao entrar"
+        : modo === "documento" ? "usa ao jogar · custo " + c.custo
+        : modo === "evolucao" ? "dispara ao evoluir"
+        : modo === "gatilho" ? "dispara na condição" : "sempre ativa na mesa";
+    }
+    return { modo: modo, rotulo: rotulo, estado: estado, texto: c.habilidade, custo: c.custo };
+  }
+  function badgeHabilidade(nome, opt) {
+    var info = infoHabilidade(nome, opt); if (!info) return "";
+    var pronta = opt && opt.zona === "mao" && opt.jogavel;
+    return '<span class="hab-badge hab-' + info.modo + (pronta ? " pronta" : "") +
+      '" title="' + esc(info.rotulo + ": " + info.texto + " (" + info.estado + ")") + '">' +
+      "✦ " + info.rotulo + " · " + esc(info.estado) + "</span>";
+  }
   function cartaHTML(nome, opt) {
     opt = opt || {};
     var imgCarta = (window.ACERVO_CARTAS_IMG || {})[nome];
@@ -256,7 +297,7 @@
         (x0 && x0.dano ? '<span class="dano-marcado">−' + x0.dano + "</span>" : "") +
         (x0 && x0.feito ? '<span class="feito">FEITO</span>' : "") +
         (vidaAtual !== null && x0.dano ? '<span class="vida-atual">' + vidaAtual + "</span>" : "") +
-        "</div>";
+        badgeHabilidade(nome, opt) + "</div>";
     }
     var c = carta(nome) || { tempo: "Neutra", tipo: "Historiador", habilidade: "", custo: "", raridade: "Mítica" };
     var t = tempos()[c.tempo] || tempos()["Neutra"] || { cor: "#8a6d3b", simbolo: "§" };
@@ -287,7 +328,7 @@
       "</div>" +
       (x && x.dano ? '<span class="dano-marcado">−' + x.dano + "</span>" : "") +
       (x && x.feito ? '<span class="feito">FEITO</span>' : "") +
-      "</div>";
+      badgeHabilidade(nome, opt) + "</div>";
   }
 
   function historiadorHTML(p, lado) {
@@ -385,7 +426,13 @@
         p.fontes.filter(function (f) { return !f.virada; }).length + '</b><b title="Evidência: Fontes na mesa por Tempo">◆ ' +
         p.tempos.map(function (t) { return T[t].simbolo + " " + p.fontes.filter(function (f) { return f.tempo === t; }).length; }).join(" · ") +
         '</b></div><div class="fontes-fileira">' + (fontes || '<span class="sem-fonte">canalize Fontes aqui</span>') + "</div>" +
-        (p.reliquias.length ? '<span class="reliquias">Relíquias: ' + p.reliquias.map(esc).join(" · ") + "</span>" : "") +
+        (p.reliquias.length ? '<span class="reliquias">' + p.reliquias.map(function (n) {
+          var info = infoHabilidade(n, {});
+          var est = n === "Imprensa" ? (G.imprensaUsou[p.id] ? "desconto já usado" : "desconto pronto")
+            : info ? info.estado : "";
+          return '<span class="reliquia-badge" data-carta="' + esc(n) + '" tabindex="0" role="button" title="' +
+            esc(n + (info ? ": " + info.texto : "")) + '">✦ ' + esc(n) + " · " + esc(est) + "</span>";
+        }).join("") + "</span>" : "") +
       '</div></div><div class="hs-pilhas">' + pilhas + "</div></div></div>";
   }
 
@@ -396,7 +443,15 @@
     el.classList.add("aberto"); el.classList.remove("inspetor-oculto");
     var existe = (window.ACERVO_CARTAS || []).some(function (c) { return c.nome === nome; });
     if (existe || (window.ACERVO_CARTAS_IMG || {})[nome]) {
-      el.innerHTML = fechar + cartaHTML(nome, { tamanho: "grande" }); return;
+      var info = infoHabilidade(nome, {});
+      el.innerHTML = fechar + cartaHTML(nome, { tamanho: "grande" }) +
+        (info ? '<div class="hab-explicacao"><b>✦ ' + info.rotulo + " — " + esc(info.estado) +
+          "</b><span>" + esc(info.texto) + "</span><small>Sem botão de ativação: " +
+          (info.modo === "passiva" ? "vale enquanto a carta estiver na mesa."
+            : info.modo === "gatilho" ? "dispara sozinha quando a condição acontece."
+            : "dispara ao jogar a carta, pagando o custo " + esc(info.custo) + ".") +
+          "</small></div>" : '<div class="hab-explicacao"><b>Sem habilidade</b><span>Esta carta só ataca / entra em jogo.</span></div>');
+      return;
     }
     var h = Object.values(historiadores()).find(function (x) { return x.nome === nome; });
     if (h) {
@@ -536,7 +591,7 @@
         classe: (jogavel ? "jogavel" : "") + (maoSelecionada === i ? " selecionada" : ""),
         zona: "mao",
         estilo: "--giro:" + (dist * 4.5).toFixed(1) + "deg;--sobe:" + Math.round(Math.abs(dist) * Math.abs(dist) * 2.2) + "px;z-index:" + (20 + i),
-        acao: jogavel ? "jogar" : "", indice: i
+        acao: jogavel ? "jogar" : "", indice: i, jogavel: jogavel
       });
     }).join("") || '<span class="info">Mão vazia.</span>';
 
@@ -609,16 +664,18 @@
     animsPendentes = [];
     requestAnimationFrame(function () {
       fila.forEach(function (a) {
-        document.querySelectorAll('[data-zona="' + a.zona + '"]').forEach(function (el) {
+        document.querySelectorAll(a.seletor || ('[data-zona="' + a.zona + '"]')).forEach(function (el) {
           el.classList.remove(a.classe);
           void el.offsetWidth; // reinicia a animação
           el.classList.add(a.classe);
-          setTimeout(function () { el.classList.remove(a.classe); }, 1700);
+          setTimeout(function () { el.classList.remove(a.classe); },
+            a.classe === "anim-atacando-voo" ? 980 : a.classe === "anim-habilidade-carta" ? 1500 : 1700);
         });
       });
     });
   }
   function animar(zona, classe) { animsPendentes.push({ zona: zona, classe: classe }); }
+  function animarSeletor(seletor, classe) { animsPendentes.push({ seletor: seletor, classe: classe }); }
 
   /* ---------- ações do jogador ---------- */
   async function acao(fn) {
@@ -678,14 +735,49 @@
       case "topo": som("topo"); animar("deck-" + lado, "anim-topo"); break;
       case "canalizar": som("canalizar"); animar("fontes-deck-" + lado, "anim-canalizar"); break;
       case "jogar": som("jogar"); animar("ativo-" + lado, "anim-jogar"); animar("banco-" + lado, "anim-jogar"); break;
-      case "atacar": som("atacar"); animar("ativo-" + lado, lado === "ia" ? "anim-atacar-ia" : "anim-atacar"); break;
-      case "dano": som("dano"); animar("ativo-" + outro, "anim-dano"); animar("banco-" + outro, "anim-dano"); break;
+      case "atacar": {
+        som("atacar");
+        var voou = false;
+        try { voou = !!(window.AcervoEfeitos && AcervoEfeitos.ataqueCarta && AcervoEfeitos.ataqueCarta(lado, dados)); } catch (e) {}
+        if (voou) { window.__acervoAtaqueVoo = Date.now(); animar("ativo-" + lado, "anim-atacando-voo"); }
+        else animar("ativo-" + lado, lado === "ia" ? "anim-atacar-ia" : "anim-atacar");
+        break;
+      }
+      case "dano": {
+        var espera = window.__acervoAtaqueVoo ? Math.max(0, 460 - (Date.now() - window.__acervoAtaqueVoo)) : 0;
+        if (espera > 0) {
+          window.__acervoAtaqueVoo = 0;
+          setTimeout(function () { som("dano"); animar("ativo-" + outro, "anim-dano"); animar("banco-" + outro, "anim-dano"); aplicarAnims(); }, espera);
+        } else { som("dano"); animar("ativo-" + outro, "anim-dano"); animar("banco-" + outro, "anim-dano"); }
+        break;
+      }
       case "nocaute": som("nocaute"); animar("ativo-" + outro, "anim-nocaute"); break;
       case "marco": som("marco"); bannerTurno("MARCO!", lado === "voce" ? "Registrado na tua Linha do Tempo" : "A IA registrou um Marco"); animar("linha-" + lado, "anim-marco"); break;
       case "evoluir": som("evoluir"); animar("ativo-" + lado, "anim-evoluir"); break;
       case "virada": som("virada"); bannerTurno("VIRADA DE ERA", ""); animar("linha-" + lado, "anim-virada"); break;
       case "tese": som("tese"); animar("historiador-" + lado, "anim-tese"); animar("historiador-" + lado, "virando"); animar("historiador-" + lado, "usou-tese"); break;
       case "habilidade": som("habilidade"); animar("historiador-" + lado, "virando"); animar("historiador-" + lado, "usou-habilidade"); break;
+      case "habilidade-carta": {
+        som("habilidade");
+        var nomeHab = dados.nome || "";
+        var rotulosHab = { entrada: "ENTRADA", documento: "EFEITO", passiva: "PASSIVA ATIVA",
+                           gatilho: "GATILHO", evolucao: "EVOLUÇÃO" };
+        var seletorHab = '[data-zona="ativo-' + lado + '"][data-carta="' + nomeHab + '"],' +
+          '[data-zona="banco-' + lado + '"][data-carta="' + nomeHab + '"],' +
+          '#mao [data-carta="' + nomeHab + '"], .reliquia-badge[data-carta="' + nomeHab + '"]';
+        var elHab = document.querySelector(seletorHab);
+        try {
+          if (window.AcervoEfeitos && AcervoEfeitos.ativacao) {
+            AcervoEfeitos.ativacao.cartaUsada(elHab || nomeHab, {
+              nome: (lado === "ia" ? "IA · " : "Você · ") + nomeHab,
+              efeito: "✦ " + (rotulosHab[dados.modo] || "HABILIDADE") + " — " + (dados.texto || "")
+            });
+            if (elHab) AcervoEfeitos.ativacao.habilidade(elHab, "✦");
+          }
+        } catch (e) {}
+        animarSeletor(seletorHab, "anim-habilidade-carta");
+        break;
+      }
       case "turno": som("turno"); break;
       case "vitoria": som("vitoria"); bannerTurno("VITÓRIA!", "A Linha do Tempo é tua"); animar("lado-voce", "anim-vitoria"); break;
       case "derrota": som("derrota"); bannerTurno("DERROTA", "A IA fechou a Linha do Tempo"); animar("lado-voce", "anim-derrota"); break;

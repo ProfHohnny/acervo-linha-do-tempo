@@ -87,7 +87,7 @@ body.jogando main{height:calc(100dvh - var(--topo));padding:0!important}
 .carta{position:relative;flex:0 0 auto;border-radius:8px;cursor:pointer;
   filter:drop-shadow(0 5px 10px rgba(0,0,0,.65));transition:transform .16s ease}
 .carta>img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
-.carta>*:not(img):not(span){display:none}
+.carta-img>*:not(img):not(span){display:none}
 /* seu campo */
 #lado-voce .campo .zona:nth-child(1) .carta,#lado-voce .vazio{width:124px;height:174px}
 #lado-voce .campo .zona:nth-child(2) .carta{width:104px;height:146px}
