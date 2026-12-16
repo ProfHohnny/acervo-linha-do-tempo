@@ -1,30 +1,38 @@
 /* § ACERVO — fila visual de triggers/efeitos.
-   Tudo pointer-events:none: animação nunca bloqueia clique, mira ou drag. */
+   Camada de animação pointer-events:none; só a pilha recebe hover/toque
+   pra pausar a leitura, sem bloquear o resto da mesa. */
 #fx-layer{position:fixed;inset:0;z-index:88;pointer-events:none;overflow:hidden;
   font-family:Georgia,'Times New Roman',serif}
-#fx-stack{position:fixed;left:12px;top:76px;z-index:89;pointer-events:none;
-  display:flex;flex-direction:column;gap:7px;width:min(330px,calc(100vw - 24px))}
-.fx-chip{display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:9px;
-  padding:7px 10px 8px 7px;border-radius:12px;color:#fff7dc;
-  background:linear-gradient(135deg,rgba(13,24,26,.94),rgba(43,30,12,.92));
-  border:1.5px solid color-mix(in srgb,var(--fx-cor,#e8c877) 78%,white);
+#fx-stack{position:fixed;left:12px;top:76px;z-index:89;pointer-events:auto;cursor:pointer;
+  display:flex;flex-direction:column;gap:8px;width:min(380px,calc(100vw - 24px))}
+#fx-stack:empty{pointer-events:none}
+#fx-stack.pausado .fx-chip{outline:3px solid #fff;outline-offset:1px}
+#fx-stack.pausado .fx-chip::after{animation-play-state:paused}
+.fx-pause-hint{align-self:flex-start;padding:5px 12px;border-radius:999px;font-size:14px;
+  font-weight:bold;color:#111;background:#ffe9b0;border:2px solid #fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.65)}
+.fx-chip{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:11px;
+  padding:9px 12px 11px 9px;border-radius:14px;color:#ffffff;
+  background:linear-gradient(135deg,rgba(4,10,12,.985),rgba(24,16,6,.985));
+  border:2px solid color-mix(in srgb,var(--fx-cor,#e8c877) 82%,white);
   box-shadow:0 12px 30px rgba(0,0,0,.62),inset 0 0 18px color-mix(in srgb,var(--fx-cor,#e8c877) 18%,transparent);
   transform-origin:left center;overflow:hidden;position:relative}
-.fx-chip::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;
+.fx-chip::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:100%;
   background:var(--fx-cor,#e8c877);transform-origin:left;animation:fx-progress var(--fx-dur,900ms) linear forwards}
 @keyframes fx-progress{from{transform:scaleX(1)}to{transform:scaleX(0)}}
-.fx-chip img{width:38px;height:53px;object-fit:cover;border-radius:5px;
+.fx-chip img{width:46px;height:64px;object-fit:cover;border-radius:5px;
   border:1px solid rgba(255,255,255,.55);box-shadow:0 4px 10px #000}
-.fx-chip .fx-ico{width:38px;height:53px;display:grid;place-items:center;font-size:27px;
+.fx-chip .fx-ico{width:46px;height:64px;display:grid;place-items:center;font-size:31px;
   border-radius:5px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35)}
-.fx-chip b{display:block;font-size:13px;letter-spacing:.055em;text-transform:uppercase;
+.fx-chip b{display:block;font-size:16px;line-height:1.15;letter-spacing:.045em;text-shadow:0 2px 5px #000;text-transform:uppercase;
   color:var(--fx-cor,#ffe9b0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.fx-chip small{display:block;font-size:12.5px;line-height:1.25;color:#f2e7c9;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.fx-chip .fx-count{font-size:20px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000}
+.fx-chip small{display:block;font-size:15px;line-height:1.35;color:#ffffff;font-weight:600;
+  text-shadow:0 2px 5px #000;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.fx-chip .fx-count{font-size:24px;font-weight:bold;color:#fff;text-shadow:0 2px 8px #000}
 .fx-chip.ia{border-style:dashed}
-.fx-queue-more{align-self:flex-start;padding:3px 10px;border-radius:999px;font-size:12px;
-  font-weight:bold;color:#ffe9b0;background:rgba(8,16,18,.88);border:1px solid #e8c87788}
+.fx-queue-more{align-self:flex-start;padding:5px 12px;border-radius:999px;font-size:14px;
+  font-weight:bold;color:#fff;background:rgba(4,10,12,.96);border:2px solid #e8c877}
 .fx-clone{position:fixed;z-index:88;pointer-events:none;border-radius:9px;object-fit:cover;
   box-shadow:0 24px 48px rgba(0,0,0,.78),0 0 0 2px color-mix(in srgb,var(--fx-cor,#e8c877) 70%,white);
   will-change:transform,opacity,filter}
@@ -70,13 +78,102 @@
   color:#fff7dc;background:rgba(8,14,15,.9);border:1.5px solid var(--fx-cor,#7ee7ff);
   font-size:clamp(12px,2vw,17px);max-width:34vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:640px){
-  #fx-stack{left:8px;top:64px;width:min(292px,calc(100vw - 16px))}
-  .fx-chip{grid-template-columns:32px minmax(0,1fr) auto;padding:5px 8px 7px 5px}
-  .fx-chip img,.fx-chip .fx-ico{width:32px;height:45px}
-  .fx-chip b{font-size:11.5px}.fx-chip small{font-size:11.5px}
+  #fx-stack{left:8px;top:64px;width:min(356px,calc(100vw - 16px))}
+  .fx-chip{grid-template-columns:44px minmax(0,1fr) auto;padding:9px 11px 11px 8px;gap:10px}
+  .fx-chip img,.fx-chip .fx-ico{width:44px;height:62px}
+  .fx-chip b{font-size:16px}.fx-chip small{font-size:15px;line-height:1.38}
+  .fx-pause-hint{font-size:15px;padding:7px 13px}
   .fx-major img{width:min(168px,46vw)}
   .fx-reveal img{width:min(132px,40vw)}
 }
 @media(prefers-reduced-motion:reduce){
   .fx-chip::after{animation:none}
 }
+
+/* Notificações legíveis: uma por vez, texto maior, sem corte em 2 linhas,
+   histórico recente compacto embaixo (botão expande até 8). */
+#fx-stack{width:min(380px,calc(100vw - 24px))}
+.fx-chip.fx-atual{padding:10px 13px 12px 9px;border-width:2px}
+.fx-chip.fx-atual b{font-size:14.5px}
+.fx-chip.fx-atual small{font-size:14px;line-height:1.4;-webkit-line-clamp:5}
+.fx-historico{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+.fx-historico-btn{align-self:flex-start;pointer-events:auto;cursor:pointer;
+  padding:4px 12px;border-radius:999px;font:inherit;font-size:12.5px;font-weight:bold;
+  color:#ffe9b0;background:rgba(8,16,18,.9);border:1px solid #e8c87788}
+.fx-historico-btn:hover,.fx-historico-btn:focus-visible{border-color:#e8c877;color:#fff7dc}
+.fx-chip.fx-recente{opacity:.72;padding:5px 9px 6px 5px;grid-template-columns:28px minmax(0,1fr) auto}
+.fx-chip.fx-recente::after{display:none}
+.fx-chip.fx-recente img,.fx-chip.fx-recente .fx-ico{width:28px;height:39px;font-size:19px}
+.fx-chip.fx-recente b{font-size:11.5px}
+.fx-chip.fx-recente small{font-size:12px;line-height:1.3;-webkit-line-clamp:3}
+@media(max-width:640px){
+  #fx-stack{width:min(330px,calc(100vw - 16px))}
+  .fx-chip.fx-atual small{font-size:13.5px}
+}
+
+/* Controle de velocidade das notificações: lento (padrão) / normal / rápido,
+   persistido em localStorage. Fica acima da pilha, que desce pra não cobrir. */
+#fx-velocidade{position:fixed;left:12px;top:76px;z-index:201;display:flex;align-items:center;
+  gap:4px;padding:5px 7px;border-radius:999px;color:#f0dfba;
+  background:rgba(10,16,18,.92);border:1.5px solid #a9822f;
+  box-shadow:0 10px 26px rgba(0,0,0,.55);font:600 13px/1 system-ui,sans-serif}
+#fx-velocidade>span{padding:0 5px 0 4px;opacity:.78;font-weight:700}
+#fx-velocidade button{appearance:none;border:1px solid transparent;background:transparent;
+  color:inherit;font:inherit;cursor:pointer;padding:7px 10px;min-height:34px;border-radius:999px}
+#fx-velocidade button:hover{border-color:#e8c87788;color:#fff7dc}
+#fx-velocidade button:focus-visible{outline:2px solid #ffd970;outline-offset:1px}
+#fx-velocidade button.ativa{background:linear-gradient(180deg,#e8c877,#b8860b);
+  color:#211503;border-color:#ffe9b0;font-weight:800}
+#fx-stack{top:128px}
+@media(max-width:640px){
+  #fx-velocidade{left:8px;top:64px;gap:2px;padding:4px 5px;font-size:12px;
+    max-width:calc(100vw - 16px)}
+  #fx-velocidade>span{padding:0 3px}
+  #fx-velocidade button{padding:7px 8px;min-height:36px}
+  #fx-stack{top:116px}
+}
+
+/* Leitura da pilha (frente 2): fonte maior e contraste forte também no
+   aviso atual/histórico e no celular; hover/toque pausa (JS). */
+.fx-chip{background:linear-gradient(135deg,rgba(3,8,10,.99),rgba(22,14,5,.99));color:#fff}
+.fx-chip.fx-atual b{font-size:17px;color:#ffe9b0}
+.fx-chip.fx-atual small{font-size:16px;line-height:1.42;color:#fff;font-weight:600}
+.fx-chip.fx-recente{opacity:.88}
+.fx-chip.fx-recente b{font-size:13px}
+.fx-chip.fx-recente small{font-size:13.5px;color:#fff}
+.fx-historico-btn{font-size:14px;padding:7px 14px;color:#fff;background:rgba(3,8,10,.97);border:2px solid #e8c877}
+@media(max-width:640px){
+  #fx-stack{width:min(356px,calc(100vw - 16px))}
+  .fx-chip.fx-atual b{font-size:17px}
+  .fx-chip.fx-atual small{font-size:16px;line-height:1.45}
+  .fx-chip.fx-recente small{font-size:13.5px}
+}
+body:has(.select-screen.open) #fx-velocidade{display:none}
+@media(max-width:640px){.fx-historico .fx-recente:nth-of-type(n+3){display:none}}
+
+/* Integração notificações: major legível e clamp real no celular. */
+.fx-major{width:min(640px,calc(100vw - 16px));max-height:calc(100dvh - 24px)}
+.fx-major img{width:min(210px,52vw,34dvh)}
+.fx-major .fx-major-title{max-width:calc(100vw - 24px);white-space:normal;
+  overflow-wrap:anywhere;line-height:1.15;background:rgba(8,14,15,.96)}
+.fx-major small{max-width:min(620px,calc(100vw - 24px));font-size:16px;line-height:1.4;
+  background:rgba(8,14,15,.96);color:#fff;overflow-wrap:anywhere}
+.fx-reveal{width:calc(100vw - 16px);justify-content:center}
+.fx-reveal figure{min-width:0;flex:0 1 auto}
+.fx-reveal img{width:min(168px,calc((100vw - 32px)/var(--fx-n,1) - 8px),34dvh)}
+.fx-reveal figcaption{max-width:calc((100vw - 32px)/var(--fx-n,1));white-space:normal;
+  overflow-wrap:anywhere}
+.fx-label{max-width:calc(100vw - 16px);white-space:normal;text-align:center;
+  overflow-wrap:anywhere;line-height:1.15}
+#fx-stack{max-width:calc(100vw - 16px)}
+.fx-pause-hint,.fx-queue-more{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:640px){
+  #fx-stack{left:8px;width:min(356px,calc(100vw - 16px))}
+  .fx-major{top:50%}
+  .fx-major img{width:min(168px,52vw,30dvh)}
+  .fx-major .fx-major-title{font-size:clamp(18px,6vw,26px);padding:7px 12px}
+  .fx-major small{font-size:16px;padding:7px 10px}
+  .fx-historico .fx-recente:nth-of-type(n+2){display:none}
+}
+
+@media(max-width:640px){.fx-chip.fx-atual small{-webkit-line-clamp:7}}

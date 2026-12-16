@@ -602,9 +602,9 @@ async function confirmarAtacantes() {
          jogo.estado.continuacoes.length) await sleep(200);
   render();
   if (jogo.estado.fase !== "bloqueadores") return;
-  ocupado = true; render(); await sleep(950);
-  AcervoIAV2.declararBloqueios(jogo, "ia"); render(); await sleep(1250);
-  AcervoIAV2.responder(jogo, "ia"); /* defensor passa: prioridade tua */
+  ocupado = true; render(); await pausaIA(); /* lê os atacantes declarados */
+  AcervoIAV2.declararBloqueios(jogo, "ia"); render(); await pausaIA(); /* lê os bloqueios */
+  await AcervoIAV2.responderPausado(jogo, "ia", pausaIA); /* defensor passa: prioridade tua */
   ocupado = false; render();
 }
 function confirmarBloqueios() {
@@ -616,8 +616,8 @@ async function passarResposta() {
   if (jogo.estado.atual === "voce") {
     await resolverComAnimacao(() => jogo.passarPrioridade());
   } else {
-    jogo.passarPrioridade(); render(); await sleep(750);
-    await resolverComAnimacao(() => AcervoIAV2.responder(jogo, "ia"));
+    jogo.passarPrioridade(); render(); await pausaIA();
+    await resolverComAnimacao(() => AcervoIAV2.responderPausado(jogo, "ia", pausaIA));
   }
   await esperarEscolhas();
   if (!jogo.estado.fim && jogo.estado.atual === "ia") await continuarIA();
@@ -638,7 +638,7 @@ async function resolverComAnimacao(acao) {
   const snap = snapshot();
   eventos = []; modo = "dano"; ocupado = true; render();
   if (window.AcervoEfeitos) AcervoEfeitos.suprimirDanoCombate(true);
-  try { acao(); } finally {
+  try { await acao(); } finally {
     if (window.AcervoEfeitos) AcervoEfeitos.suprimirDanoCombate(false);
   }
   const danos = eventos.filter(e => e.t === "dano" || e.t === "dano-jogador");
@@ -646,6 +646,8 @@ async function resolverComAnimacao(acao) {
     const alvo = e.t === "dano" ? e.d.alvo : "vida-" + e.d.jogador;
     await voar(snap.get(e.d.fonte), snap.get(alvo), e.d.quantidade,
       e.t === "dano-jogador");
+    /* respiro pra ler o número do dano antes do próximo impacto */
+    await esperaReal(reduced ? 120 : danos.length > 3 ? 220 : 420);
   }
   modo = "jogo"; ocupado = false; render();
 }
@@ -698,6 +700,37 @@ function thump() {
     o.start(); o.stop(audioCtx.currentTime + .25);
   } catch (e) { /* sem som, sem drama */ }
 }
+/* Ritmo da IA (Hohnny 16/12: notificações rápidas demais pra ler):
+   entre cada ação da IA, renderiza o board já com a ação feita e
+   espera a fila de efeitos quase drenar — mínimo ~0,9s por ação,
+   teto absoluto de 3,2s pra nunca travar a partida. Se o jogador
+   pausou a notificação (segurar pra ler) ou tem escolha dele
+   pendente, não segura a IA atrás da fila: só o mínimo. */
+const esperaReal = ms => new Promise(r => setTimeout(r, ms));
+async function pausaIA() {
+  render();
+  const inicio = performance.now();
+  const humano = !!(jogo.estado.pendente || jogo.estado.escolhaPendente);
+  /* acompanha a velocidade de avisos escolhida (lento/normal/rápido) */
+  const vel = window.AcervoEfeitos && window.AcervoEfeitos.velocidadeNotificacoes;
+  const minimo = reduced ? 450 : humano ? 900
+    : vel === "rapido" ? 550 : vel === "normal" ? 850 : 1100;
+  /* teto absoluto: fila de avisos atrasada nunca segura a partida */
+  const tipoAtual = window.AcervoEfeitos && window.AcervoEfeitos.atual &&
+    window.AcervoEfeitos.atual.tipo;
+  const trivial = ["jogar","entrar","virar-fonte","reciclar-fonte",
+    "canalizar","comprar","desvirar-fontes","atacar","bloquear"].includes(tipoAtual);
+  const teto = reduced ? 1400 : trivial ? 1250
+    : vel === "rapido" ? 2400 : vel === "normal" ? 3800 : 5600;
+  while (performance.now() - inicio < teto) {
+    const fx = window.AcervoEfeitos;
+    const pendentes = fx ? fx.fila + (fx.rodando ? 1 : 0) : 0;
+    if (performance.now() - inicio >= minimo &&
+        (humano || !fx || fx.pausado || pendentes <= 1)) break;
+    await esperaReal(90);
+  }
+  render();
+}
 async function esperarEscolhas() {
   /* trigger teu (alvo/topo) pausado no turno da IA: libera o clique,
      espera resolver e só então a IA continua */
@@ -709,8 +742,10 @@ async function esperarEscolhas() {
 }
 async function turnoIA() {
   if (jogo.estado.fim || jogo.estado.atual !== "ia") { render(); return; }
-  ocupado = true; render(); await sleep(850);
-  eventos = []; AcervoIAV2.jogarTurno(jogo, "ia"); render(); await sleep(950);
+  ocupado = true; render(); await pausaIA(); /* banner + compra/canalizar do turno */
+  eventos = [];
+  await AcervoIAV2.jogarTurnoPausado(jogo, "ia", pausaIA);
+  render(); await pausaIA();
   ocupado = false;
   if (jogo.estado.pendente || jogo.estado.escolhaPendente) {
     await esperarEscolhas();
@@ -726,8 +761,9 @@ async function continuarIA() {
   if (jogo.estado.fim || jogo.estado.atual !== "ia") { render(); return; }
   await esperarEscolhas();
   if (jogo.estado.fim || jogo.estado.atual !== "ia") { render(); return; }
-  ocupado = true; render(); await sleep(650);
-  AcervoIAV2.continuarPosCombate(jogo, "ia"); render(); await sleep(750);
+  ocupado = true; render(); await pausaIA();
+  await AcervoIAV2.continuarPosCombatePausado(jogo, "ia", pausaIA);
+  render(); await pausaIA();
   ocupado = false; render();
   if (!jogo.estado.fim && jogo.estado.atual === "ia") await turnoIA();
 }
@@ -741,6 +777,6 @@ document.addEventListener("keydown", e => {
 });
 /* gancho de QA: estado e ações sem depender de clique em pixel */
 window.AcervoUIV2 = { get jogo() { return jogo; }, get modo() { return modo; },
-  novoJogo, render };
+  get ocupado() { return ocupado; }, pausaIA, novoJogo, render };
 novoJogo();
 })();

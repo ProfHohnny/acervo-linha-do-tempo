@@ -277,7 +277,7 @@ function mostrarBannerTurno(quem, turno, abertura) {
   bannerTurno.classList.add("mostra");
   clearTimeout(mostrarBannerTurno._t);
   mostrarBannerTurno._t = setTimeout(() =>
-    bannerTurno.classList.remove("mostra"), reduced ? 60 : 1950);
+    bannerTurno.classList.remove("mostra"), reduced ? 60 : 2700);
 }
 setInterval(() => {
   const j = jogo(); if (!j || !j.estado) return;

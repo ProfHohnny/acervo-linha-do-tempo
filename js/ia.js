@@ -1,5 +1,11 @@
 /* § ACERVO v2 — IA (campo aberto, bloqueadores, Gabinete).
-   Síncrona por decisão; a UI anima pelos eventos do motor.
+   Decisão síncrona, execução em PASSOS: cada ação (jogar carta,
+   transformar, habilidade, outlet, declarar atacantes, Tese) é um
+   yield de gerador. A API síncrona (jogarTurno etc.) drena os passos
+   de uma vez — simulação/QA intactos. A UI usa as versões *Pausado
+   com uma pausa entre passos pra dar tempo de ler a notificação e
+   ver o board mudar ação por ação, sem o turno inteiro explodir
+   numa rajada de eventos de uma vez (Hohnny 16/12).
    Uso: AcervoIAV2.jogarTurno(jogo, "ia") quando fase principal da IA;
    AcervoIAV2.declararBloqueios(jogo, "ia") na fase de bloqueadores;
    AcervoIAV2.responder(jogo, "ia") na janela de resposta (passa sozinha). */
@@ -83,7 +89,7 @@ const ehMotor = (jogo, p) => ehPagador(jogo, p) ||
 const aguardandoHumano = jogo =>
   !!(jogo.estado.pendente || jogo.estado.escolhaPendente);
 
-function jogarCartas(jogo, jogador) {
+function* jogarCartasPassos(jogo, jogador) {
   let jogou = true, guarda = 0;
   while (jogou && guarda++ < 12 && !jogo.estado.fim) {
     jogou = false;
@@ -151,8 +157,12 @@ function jogarCartas(jogo, jogador) {
       alvo = "memoria-" + opp.id; /* burn fecha o relógio, não troca */
 
     if (jogo.jogarCarta(idx, jogador.id, alvo)) jogou = true;
+    if (jogou) yield { acao: "jogar", nome }; /* pausa de leitura entre cartas */
     if (aguardandoHumano(jogo)) break; /* trigger teu pausou: UI espera */
   }
+}
+function jogarCartas(jogo, jogador) {
+  for (const _ of jogarCartasPassos(jogo, jogador)) { /* drena síncrono */ }
 }
 
 function decidirAtacantes(jogo, jogador) {
@@ -238,7 +248,7 @@ function declararBloqueios(jogo, jogadorId) {
   return jogo.declararBloqueadores(mapa);
 }
 
-function responder(jogo, jogadorId) {
+function* responderPassos(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
   if (G.fase !== "resposta" || G.prioridade !== jogadorId) return false;
@@ -269,19 +279,31 @@ function responder(jogo, jogadorId) {
         .sort((a, b) => jogo.poderDe(b) - jogo.poderDe(a))[0];
       if (t) alvo = t.uid;
     }
-    if (alvo != null) { jogo.jogarCarta(i, jogadorId, alvo); break; }
+    if (alvo != null) {
+      jogo.jogarCarta(i, jogadorId, alvo);
+      yield { acao: "responder-carta", nome: c.nome };
+      break;
+    }
   }
   if (!aguardandoHumano(jogo) && jogo.podeAtivar(jogador, "habilidade") &&
-      ["zara", "cora", "bento", "caio"].includes(jogador.historiador))
+      ["zara", "cora", "bento", "caio"].includes(jogador.historiador)) {
     jogo.ativarHabilidade(jogadorId, alvoPoder(jogo, jogador, "habilidade"));
+    yield { acao: "habilidade" };
+  }
   if (aguardandoHumano(jogo)) return false;
   return jogo.passarPrioridade();
+}
+function responder(jogo, jogadorId) {
+  const gen = responderPassos(jogo, jogadorId);
+  let r = gen.next();
+  while (!r.done) r = gen.next();
+  return r.value;
 }
 
 /* Aristocrats: com payoff de morte em campo, sacrifica o fodder menor
    (ficha primeiro) no outlet — cada morte drena/compra. Sem payoff, só
    sacrifica ficha se o outlet compra (troca corpo por carta). */
-function usarOutlets(jogo, jogador) {
+function* usarOutletsPassos(jogo, jogador) {
   for (let guarda = 0; guarda < 12; guarda++) {
     const outlets = jogo.acoesLegais(jogador.id).outlets || [];
     if (!outlets.length || jogo.estado.fim) return;
@@ -296,48 +318,93 @@ function usarOutlets(jogo, jogador) {
     if (!temPayoff && !(e.acao === "sacrificar-comprar" && fodder.some(p => p.ficha)))
       return;
     if (!jogo.ativarCarta(uid, jogador.id)) return;
+    yield { acao: "outlet" }; /* cada sacrifício é um fato pra ler */
+    if (aguardandoHumano(jogo)) return;
   }
 }
-function jogarTurno(jogo, jogadorId) {
+function usarOutlets(jogo, jogador) {
+  for (const _ of usarOutletsPassos(jogo, jogador)) { /* drena síncrono */ }
+}
+function* jogarTurnoPassos(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
   if (G.atual !== jogadorId || G.fim || aguardandoHumano(jogo)) return false;
   /* principal 1: transformar, habilidade barata, cartas */
-  for (const uid of jogo.acoesLegais(jogadorId).transformar)
+  for (const uid of jogo.acoesLegais(jogadorId).transformar) {
     jogo.transformar(uid, jogadorId);
-  jogarCartas(jogo, jogador);
+    yield { acao: "transformar" };
+    if (aguardandoHumano(jogo)) return false;
+  }
+  yield* jogarCartasPassos(jogo, jogador);
   if (aguardandoHumano(jogo)) return false;
-  if (jogo.podeAtivar(jogador, "habilidade"))
+  if (jogo.podeAtivar(jogador, "habilidade")) {
     jogo.ativarHabilidade(jogadorId, alvoPoder(jogo, jogador, "habilidade"));
-  jogarCartas(jogo, jogador);
-  usarOutlets(jogo, jogador);
+    yield { acao: "habilidade" };
+    if (aguardandoHumano(jogo)) return false;
+  }
+  yield* jogarCartasPassos(jogo, jogador);
+  yield* usarOutletsPassos(jogo, jogador);
   if (G.fim || aguardandoHumano(jogo)) return !G.fim ? false : true;
-  /* combate */
+  /* combate: declara e pausa — humano lê quem ataca antes de bloquear */
   jogo.declararAtacantes(decidirAtacantes(jogo, jogador));
+  yield { acao: "declarar-atacantes" };
   if (G.fase === "bloqueadores") {
     /* defensor humano decide; IA só bloqueia se for ela a defensora */
     return true;
   }
-  return continuarPosCombate(jogo, jogadorId);
+  return yield* continuarPosCombatePassos(jogo, jogadorId);
 }
-function continuarPosCombate(jogo, jogadorId) {
+function* continuarPosCombatePassos(jogo, jogadorId) {
   const G = jogo.estado;
   const jogador = G.jogadores[jogadorId];
   if (G.fim || G.atual !== jogadorId) return true;
   if (aguardandoHumano(jogo)) return false;
   if (G.fase === "principal2") {
-    jogarCartas(jogo, jogador);
+    yield* jogarCartasPassos(jogo, jogador);
     if (aguardandoHumano(jogo)) return false;
     if (jogo.podeAtivar(jogador, "tese") &&
         (jogador.fontes.length >= 6 || jogador.mao.length <= 3) &&
         !(jogador.deck.length <= 8 && jogador.mao.length >= 5 &&
-          ["tomas","valentina"].includes(jogador.historiador)))
+          ["tomas","valentina"].includes(jogador.historiador))) {
       jogo.ativarTese(jogadorId, alvoPoder(jogo, jogador, "tese"));
-    jogarCartas(jogo, jogador);
-    usarOutlets(jogo, jogador);
-    if (!G.fim) jogo.encerrarTurno();
+      yield { acao: "tese" };
+      if (aguardandoHumano(jogo)) return false;
+    }
+    yield* jogarCartasPassos(jogo, jogador);
+    yield* usarOutletsPassos(jogo, jogador);
+    if (!G.fim && !aguardandoHumano(jogo)) {
+      yield { acao: "antes-encerrar" }; /* última leitura antes do banner */
+      if (!G.fim) jogo.encerrarTurno();
+    }
   }
   return true;
+}
+/* Drena um gerador de passos chamando pausa(passo) entre ações.
+   Pausa que falha nunca trava a IA: erro é engolido e o passo segue. */
+async function executarPausado(gen, pausa) {
+  let r = gen.next();
+  while (!r.done) {
+    if (pausa) { try { await pausa(r.value); } catch (e) { /* ritmo não quebra partida */ } }
+    r = gen.next();
+  }
+  return r.value;
+}
+const jogarTurnoPausado = (jogo, jogadorId, pausa) =>
+  executarPausado(jogarTurnoPassos(jogo, jogadorId), pausa);
+const continuarPosCombatePausado = (jogo, jogadorId, pausa) =>
+  executarPausado(continuarPosCombatePassos(jogo, jogadorId), pausa);
+const responderPausado = (jogo, jogadorId, pausa) =>
+  executarPausado(responderPassos(jogo, jogadorId), pausa);
+function drenar(gen) {
+  let r = gen.next();
+  while (!r.done) r = gen.next();
+  return r.value;
+}
+function jogarTurno(jogo, jogadorId) {
+  return drenar(jogarTurnoPassos(jogo, jogadorId));
+}
+function continuarPosCombate(jogo, jogadorId) {
+  return drenar(continuarPosCombatePassos(jogo, jogadorId));
 }
 
 
@@ -386,6 +453,8 @@ function mulliganInicial(jogo) {
 }
 
 const api = { plano, jogarTurno, continuarPosCombate, declararBloqueios, responder,
+  jogarTurnoPassos, continuarPosCombatePassos, responderPassos,
+  jogarTurnoPausado, continuarPosCombatePausado, responderPausado,
   decidirAtacantes, maoInicialRuim, mulliganInicial, escolherAlvo, alvoPoder };
 global.AcervoIAV2 = api;
 if (typeof module !== "undefined") module.exports = api;
