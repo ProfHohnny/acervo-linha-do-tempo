@@ -36,35 +36,35 @@ const HISTORIADORES = {
     tese:"Primeira Inscrição — devolva um Personagem do teu Arquivo pro campo, virado.",
     resumo:"Ramp/Stompy + Control — acelera Fontes e desce monstros atrás de muralha e compra." },
   bento:     { nome:"Bento Fagulha", epiteto:"o Guardião da Fogueira", tempos:["Pré-História","Idade Média"],
-    habilidade:"Fogueira Acesa — 2 Energia: um Personagem teu ganha um escudo que previne os próximos 3 de dano; cada outro Personagem teu previne 1.",
+    habilidade:"Fogueira Acesa — 3 Energia: um Personagem teu ganha um escudo que previne os próximos 3 de dano; cada outro Personagem teu previne 1.",
     tese:"A Noite Longa — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte.",
     resumo:"Aristocrata de fichas — enche a mesa de gente pequena, sacrifica e drena." },
   cora:      { nome:"Cora Ventania", epiteto:"a Cartógrafa das Origens", tempos:["Pré-História","Idade Moderna"],
-    habilidade:"Rota Antiga — 0 Energia: desvire um Personagem teu com Poder 3 ou menos.",
-    tese:"Terra à Vista — busque um Personagem com custo total 5 ou menos no grimório e ponha-o na tua mão.",
-    resumo:"Tempo/Ramp — evasivos baratos, desvira atacante e protege com truques." },
+    habilidade:"Rota Antiga — 0 Energia: desvire um Personagem teu.",
+    tese:"Terra à Vista — busque um Personagem com custo total 6 ou menos no grimório, ponha-o na tua mão e canalize 1 Fonte.",
+    resumo:"Ramp/Combo — acelera Fontes, monta artefatos e desvira a ameaça grande." },
   ravi:      { nome:"Ravi Cinzas", epiteto:"o Arqueólogo do Amanhã", tempos:["Pré-História","Idade Contemporânea"],
     habilidade:"Camada por Camada — 5 Energia, descarte 1 carta: compre 2.",
-    tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, desvirados, com 1 de dano cada.",
+    tese:"Extinção Reversa — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada.",
     resumo:"Aristocrata/Reanimator — Arquivo é mão extra, morte vira dano e retorno." },
   helena:    { nome:"Helena Muralha", epiteto:"a Arquiteta dos Reinos", tempos:["Antiguidade","Idade Média"],
-    habilidade:"Fundação — 1 Energia: tua próxima Relíquia ou Instituição neste turno custa 2 a menos.",
-    tese:"Cidade Eterna — compre 1 carta, teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
-    resumo:"Tron de monumentos + Control — monta 3 monumentos e a cidade vira fortaleza." },
+    habilidade:"Fundação — 0 Energia: tua próxima Relíquia ou Instituição neste turno custa 2 a menos.",
+    tese:"Cidade Eterna — compre 1 carta, ganhe 3 de Memória, teus Personagens ganham +0/+3 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria.",
+    resumo:"Control + Aristocrata — responde tudo, ganha Memória e drena com fichas até a cidade fechar." },
   tomas:     { nome:"Tomás Horizonte", epiteto:"o Navegador de Bibliotecas", tempos:["Antiguidade","Idade Moderna"],
-    habilidade:"Catálogo — 0 Energia: olhe as 2 cartas do topo do grimório e devolva na ordem que quiser.",
-    tese:"A Biblioteca Perdida — compre 2 cartas e canalize 2 Fontes extras.",
+    habilidade:"Catálogo — 0 Energia: olhe as 3 cartas do topo do grimório e devolva na ordem que quiser.",
+    tese:"A Biblioteca Perdida — compre 3 cartas e canalize 2 Fontes extras.",
     resumo:"Control/Combo de artefatos — compra, descarta a mão alheia e monta a máquina." },
   zara:      { nome:"Zara Coluna", epiteto:"a Voz das Ruínas", tempos:["Antiguidade","Idade Contemporânea"],
     habilidade:"Discurso — 3 Energia: Personagem teu ganha +1/+0 até o fim do turno.",
     tese:"Monumento Vivo — desvire teus atacantes: há uma fase de combate adicional.",
     resumo:"Aggro/Burn — curva baixa, Assalto e dano direto pra fechar." },
   ines:      { nome:"Inês Travessia", epiteto:"a Cronista das Caravelas", tempos:["Idade Média","Idade Moderna"],
-    habilidade:"Diário de Bordo — 0 Energia: teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos.",
+    habilidade:"Diário de Bordo — 0 Energia: teu próximo Documento (Intervenção/Episódio) neste turno custa 3 a menos.",
     tese:"Novo Mundo — canalize 2 Fontes extras, desviradas, e compre 1 carta.",
     resumo:"Tempo de fichas e artefatos — documentos baratos, mesa larga, virada de mesa." },
   caio:      { nome:"Caio Vitral", epiteto:"o Restaurador de Catedrais", tempos:["Idade Média","Idade Contemporânea"],
-    habilidade:"Restauração — 1 Energia: um Personagem teu ganha um marcador +0/+1 e um escudo que previne os próximos 2 de dano.",
+    habilidade:"Restauração — 3 Energia: um Personagem teu ganha um marcador +0/+1 e um escudo que previne os próximos 2 de dano.",
     tese:"Luz Refeita — compre 1 carta, teus Personagens ganham +0/+2 até o fim do turno e um escudo que previne os próximos 2 de dano que cada um sofreria, e desvire um Personagem teu.",
     resumo:"Aristocrata/Control — fichas, escudos, dreno e greve pra travar o oponente." },
   valentina: { nome:"Valentina Maré-Alta", epiteto:"a Senhora das Marés Longas", tempos:["Idade Moderna","Idade Contemporânea"],
@@ -74,19 +74,21 @@ const HISTORIADORES = {
 };
 const CUSTO_HAB = { energia: 1, evid: {}, evidQualquer: 0 };
 /* Balanceamento IA×IA, decks de identidade pura, mão inicial de 4 +
-   draw 1/turno (Riftbound): alavancas de Fontes/vida/custos por
+   draw 1/turno (Riftbound): alavancas de Fontes/custos por (vida fixa em 20 pra todos)
    historiador. Comprar carta vale mais com mão de 4 — Ravi/Valentina
    pagam mais pelas habilidades de compra. */
-const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 5, cora: 0, zara: 3, valentina: 1, bento: 3, tomas: 0, caio: 2 };
-const CUSTO_TESE_ENERGIA = { mira: 5, helena: 2, ines: 1, caio: 6, ravi: 5, cora: 1, zara: 5, valentina: 3, bento: 6, tomas: 0 };
+const CUSTO_HAB_ENERGIA = { ines: 0, ravi: 5, cora: 0, zara: 3, valentina: 1, bento: 3, tomas: 0, caio: 3, helena: 0 };
+const CUSTO_TESE_ENERGIA = { mira: 5, helena: 1, ines: 1, caio: 7, ravi: 4, cora: 1, zara: 5, valentina: 3, bento: 6, tomas: 0 };
 const DESCARTA_HAB = { ravi: 1 };
-const VIDA_INICIAL = { bento: 17, caio: 16, helena: 24, mira: 19, valentina: 20, cora: 21, tomas: 32, ines: 23, ravi: 10, zara: 18 };
-const PARES_FONTES = { cora: 7, valentina: 8, tomas: 13, ines: 10, ravi: 4, caio: 5, bento: 4, helena: 8, mira: 7, zara: 5 };
+/* Fonte extra ímpar (1 do primeiro Tempo) — ajuste fino sem mudar pares. */
+const FONTES_EXTRA = {};
+const VIDA_INICIAL = { bento: 20, caio: 20, helena: 20, mira: 20, valentina: 20, cora: 20, tomas: 20, ines: 20, ravi: 20, zara: 20 };
+const PARES_FONTES = { cora: 11, valentina: 8, tomas: 13, ines: 10, ravi: 3, caio: 5, bento: 4, helena: 8, mira: 7, zara: 5 };
 for (const [chave, h] of Object.entries(HISTORIADORES)) {
   h.custoHabEnergia = CUSTO_HAB_ENERGIA[chave] ?? 1;
   h.custoTeseEnergia = CUSTO_TESE_ENERGIA[chave] ?? 3;
   h.vidaInicial = VIDA_INICIAL[chave] ?? 20;
-  h.fontesTotal = 2 * (PARES_FONTES[chave] ?? 6);
+  h.fontesTotal = 2 * (PARES_FONTES[chave] ?? 6) + (FONTES_EXTRA[chave] ?? 0);
 }
 
 /* Arquétipos por Tempo (Hohnny: nem todo deck é Aggro):
@@ -100,14 +102,14 @@ const ARQUETIPOS = {
                tags:{rampa:6,grande:5,compra:4,remocao:4,monumento:3,evasivo:0,barato:0} },
   bento:     { nome:"Aristocrata de fichas", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:8, perm:5, pesoCusto:-1.0, pesoDoc:0,
                tags:{ficha:7,sacrificio:7,morte:7,protecao:3,barato:4,grande:0} },
-  cora:      { nome:"Tempo/Ramp evasivo", curva:{2:9,3:11,4:10,5:6,6:3,7:0}, doc:10, perm:4, pesoCusto:-1.6, pesoDoc:3,
-               tags:{evasivo:7,truque:6,rampa:4,compra:3,barato:4,grande:0} },
+  cora:      { nome:"Ramp/Combo evasivo", curva:{2:9,3:11,4:10,5:6,6:3,7:0}, doc:10, perm:5, pesoCusto:-1.6, pesoDoc:3,
+               tags:{evasivo:7,truque:6,rampa:6,artefato:4,compra:3,barato:4,grande:2} },
   ravi:      { nome:"Aristocrata/Reanimator", curva:{2:8,3:10,4:9,5:7,6:4,7:1}, doc:10, perm:4, pesoCusto:-0.6, pesoDoc:2,
                tags:{sacrificio:7,morte:7,arquivo:7,ficha:5,burn:3,barato:3} },
   helena:    { nome:"Tron de monumentos-Control", curva:{2:5,3:8,4:10,5:8,6:5,7:3}, doc:13, perm:8, pesoCusto:2.6, pesoDoc:9,
                tags:{monumento:8,tron:8,remocao:5,compra:5,protecao:4,barato:0,evasivo:0} },
-  tomas:     { nome:"Control/Combo artefatos", curva:{2:6,3:9,4:10,5:8,6:4,7:2}, doc:12, perm:6, pesoCusto:2.5, pesoDoc:12,
-               tags:{compra:7,descarte:6,remocao:6,artefato:6,monumento:4,barato:0} },
+  tomas:     { nome:"Control/Combo artefatos", curva:{2:8,3:10,4:10,5:7,6:4,7:2}, doc:10, perm:10, pesoCusto:1.5, pesoDoc:6,
+               tags:{compra:5,descarte:3,remocao:6,artefato:14,monumento:10,barato:2} },
   zara:      { nome:"Aggro/Burn", curva:{2:12,3:12,4:8,5:5,6:2,7:0}, doc:11, perm:3, pesoCusto:-6, pesoDoc:-4,
                tags:{barato:7,burn:7,evasivo:4,grande:0,compra:0,protecao:0} },
   ines:      { nome:"Tempo fichas/artefatos", curva:{2:10,3:11,4:9,5:6,6:3,7:0}, doc:12, perm:6, pesoCusto:-1.0, pesoDoc:8,
@@ -306,6 +308,7 @@ function montarDeck(chaveHist, mitoEscolhido) {
   const fontes = [];
   const paresFontes = PARES_FONTES[chaveHist] ?? 6;
   for (let i = 0; i < paresFontes; i++) fontes.push(hist.tempos[0], hist.tempos[1]);
+  for (let i = 0; i < (FONTES_EXTRA[chaveHist] ?? 0); i++) fontes.push(hist.tempos[0]);
   return { deck, fontes, mito: mito && mito.nome, arquetipo: arq.nome,
     anacronismos: deck.filter(n => { const c = carta(n);
       return c.tempo !== "Neutra" && !proprio(c); }).length };
@@ -1362,7 +1365,7 @@ function criarJogo(minhaChave, hooks) {
           for (const p of criaturas(jogador)) if (p !== t) proteger(G, p, 1);
           break; }
         case "cora": {
-          const elegivel = p => poderDe(G, p) <= 3;
+          const elegivel = p => true;
           const t = alvo && alvo.dono === jogador.id && elegivel(alvo) ? alvo :
             criaturas(jogador).filter(p => p.virada && elegivel(p))
               .sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
@@ -1371,14 +1374,14 @@ function criarJogo(minhaChave, hooks) {
           break; }
         case "ravi": comprar(G, jogador, 2); break;
         case "helena": jogador.descontoReliquia = 2; break;
-        case "tomas": olharTopoOrdenar(G, jogador, 2, "Catálogo"); break;
+        case "tomas": olharTopoOrdenar(G, jogador, 3, "Catálogo"); break;
         case "zara": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
             criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
           if (t) { t.tempP += 1;
             evento(G, "buff", { alvo: t.uid, nome: t.nome, poder: 1, resistencia: 0 }); }
           break; }
-        case "ines": jogador.descontoDocumento = 2; break;
+        case "ines": jogador.descontoDocumento = 3; break;
         case "caio": {
           const t = alvo && alvo.dono === jogador.id ? alvo :
             criaturas(jogador).sort((a, b) => poderDe(G, b) - poderDe(G, a))[0];
@@ -1419,13 +1422,14 @@ function criarJogo(minhaChave, hooks) {
           comprar(G, jogador, 1); canalizar(G, jogador, 1); break;
         case "cora":
           buscarNoGrimorio(G, jogador, c => c.tipo_v2 === "Personagem" &&
-            custoTotal(parseCusto(c.custo_v2, c.tempo)) <= 5,
+            custoTotal(parseCusto(c.custo_v2, c.tempo)) <= 6,
             "Terra à Vista",
-            "Busca um Personagem com custo total 5 ou menos no teu grimório e põe na tua mão. Depois o grimório é embaralhado.");
+            "Busca um Personagem com custo total 6 ou menos no teu grimório e põe na tua mão. Depois o grimório é embaralhado.");
+          canalizar(G, jogador, 1);
           break;
-        case "ravi": reanimar(2, false); break;
-        case "helena": comprar(G, jogador, 1); for (const p of criaturas(jogador)) { p.tempR += 3; proteger(G, p, 2); } break;
-        case "tomas": comprar(G, jogador, 2); canalizar(G, jogador, 2); break;
+        case "ravi": reanimar(2, true); break;
+        case "helena": comprar(G, jogador, 1); ganharMemoria(G, jogador, 3); for (const p of criaturas(jogador)) { p.tempR += 3; proteger(G, p, 2); } break;
+        case "tomas": comprar(G, jogador, 3); canalizar(G, jogador, 2); break;
         case "zara":
           for (const p of criaturas(jogador)) if (p.atacando) p.virada = false;
           G.combateExtra = true; break;

@@ -45,7 +45,7 @@ function alvoPoder(jogo, jogador, tipo) {
     if (["bento", "zara", "caio"].includes(jogador.historiador))
       return (forte(proprias) || {}).uid ?? null;
     if (jogador.historiador === "cora")
-      return (forte(proprias.filter(p => p.virada && jogo.poderDe(p) <= 3)) || {}).uid ?? null;
+      return (forte(proprias.filter(p => p.virada)) || {}).uid ?? null;
   }
   if (tipo === "tese" && jogador.historiador === "caio")
     return (forte(proprias.filter(p => p.virada)) || {}).uid ?? null;

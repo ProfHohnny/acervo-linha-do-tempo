@@ -54,7 +54,7 @@ function opcoesPoder(histChave, tipo) {
     if (["bento", "zara", "caio"].includes(histChave))
       return proprias.map(p => p.uid);
     if (histChave === "cora")
-      return proprias.filter(p => p.virada && j.poderDe(p) <= 3).map(p => p.uid);
+      return proprias.filter(p => p.virada).map(p => p.uid);
   }
   if (tipo === "tese" && histChave === "caio")
     return proprias.filter(p => p.virada).map(p => p.uid);
@@ -277,7 +277,7 @@ function mostrarBannerTurno(quem, turno, abertura) {
   bannerTurno.classList.add("mostra");
   clearTimeout(mostrarBannerTurno._t);
   mostrarBannerTurno._t = setTimeout(() =>
-    bannerTurno.classList.remove("mostra"), reduced ? 60 : 2700);
+    bannerTurno.classList.remove("mostra"), reduced ? 60 : 1750);
 }
 setInterval(() => {
   const j = jogo(); if (!j || !j.estado) return;

@@ -1,0 +1,200 @@
+/* § ACERVO — anatomia Arena adaptada (estrutura, não arte):
+   campo contínuo, avatar central, mão dock inferior, fases à direita. */
+body.arena-board .board{grid-template-columns:minmax(0,1fr) 178px}
+body.arena-board .field{padding:0 10px;overflow:hidden}
+/* oponente espelhado: avatar+Memória no centro superior */
+body.arena-board .strip{justify-content:center;position:relative;min-height:64px;padding:4px 180px}
+body.arena-board .strip .avatar{width:52px;height:52px;border-radius:50%}
+body.arena-board .foe-fontes{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+body.arena-board .opp-hand{position:absolute;right:12px;top:50%;transform:translateY(-50%)}
+/* campo contínuo: sem caixas, criaturas rente à linha média */
+body.arena-board .zone{margin:0;background:radial-gradient(55% 90% at 50% 50%,rgba(255,217,104,.06),transparent 72%);transform:none}
+body.arena-board .zone.foe{align-items:flex-end;padding:2px 8px 14px}
+body.arena-board .zone.mine{align-items:flex-start;padding:14px 8px 74px}
+body.arena-board .centerline{padding:0;min-height:10px}
+body.arena-board .prompt{margin:0 auto;max-width:72%}
+/* avatar central inferior com poderes flanqueando */
+.arena-hero{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);z-index:40;
+ display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+.arena-hero .legend{width:92px;pointer-events:auto}
+.arena-hero .legend img.art{width:92px;height:92px;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:top}
+.arena-hero .legend .plate{left:50%;right:auto;bottom:-16px;transform:translateX(-50%);white-space:nowrap;padding:2px 10px;text-align:center}
+.arena-hero .legend .plate span{display:none}
+.arena-hero .my-life{position:absolute;left:50%;bottom:-34px;transform:translateX(-50%)}
+.arena-hero .powers{display:flex;gap:8px;pointer-events:auto}
+.arena-hero .powers button{min-height:52px;max-width:150px;font-size:12px}
+/* mão dock central sobre a cena, pilhas à esquerda, Fontes rente */
+body.arena-board .bottom{grid-template-columns:auto auto minmax(0,1fr);align-items:flex-end;gap:8px;padding:0 4px 4px}
+body.arena-board .piles{flex-direction:row;align-self:flex-end;padding-bottom:8px}
+body.arena-board .piles img{width:40px}
+body.arena-board .fontes-wrap{max-width:300px}
+body.arena-board .fontes{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-height:58px}
+body.arena-board .fontes figure{width:38px;flex:none}
+body.arena-board .fontes img{height:50px}
+body.arena-board .fontes-label{font-size:11px;max-width:300px}
+body.arena-board .hand{justify-content:center;padding:34px 6px 0;overflow:visible}
+body.arena-board .hand .hcard{margin:0 -16px}
+body.arena-board .hand .hcard:hover,body.arena-board .hand .hcard.sel{transform:translateY(-52px) scale(1.28);z-index:80}
+/* rail direito fino: fases verticais + registro + CTA */
+body.arena-board .rail{padding:10px 10px 12px;gap:10px}
+.arena-fases-titulo{font-size:11px;letter-spacing:.28em;color:var(--gold);text-align:center;margin:0}
+.arena-fases .steps{display:flex;flex-direction:column;gap:6px}
+.arena-fases .steps span{text-align:center;font-size:11px;padding:8px 4px;border-radius:8px}
+body.arena-board .log{flex:1;max-height:none;min-height:60px}
+body.arena-board .cta{margin-top:auto}
+@media(max-width:1100px){
+ body.arena-board .board{grid-template-columns:minmax(0,1fr) 148px}
+ .arena-hero .powers button{max-width:112px}
+ body.arena-board .fontes-wrap{max-width:210px}
+}
+@media(max-width:820px){
+ body.arena-board .board{grid-template-columns:minmax(0,1fr) 104px;grid-template-rows:1fr}
+ body.arena-board .strip{padding:2px 74px;min-height:50px}
+ body.arena-board .strip .avatar{width:38px;height:38px}
+ body.arena-board .strip .sub{display:none}
+ body.arena-board .zone.mine{padding-bottom:58px}
+ .arena-hero{bottom:104px;gap:6px}
+ .arena-hero .legend{width:62px}.arena-hero .legend img.art{width:62px;height:62px}
+ .arena-hero .legend .plate{font-size:11px;bottom:-12px}
+ .arena-hero .powers button{min-height:44px;max-width:76px;font-size:10.5px;padding:4px}
+ body.arena-board .bottom{grid-template-columns:auto minmax(0,1fr)}
+ body.arena-board .piles{display:none}
+ body.arena-board .fontes-wrap{max-width:118px}
+ body.arena-board .fontes-label{display:none}
+ body.arena-board .hand{overflow-x:auto;padding-top:26px}
+ body.arena-board .hand .hcard{margin:0 -10px}
+ .arena-fases .steps span{font-size:9.5px;padding:6px 2px}
+ body.arena-board .log{display:none}
+}
+/* correções de integração: centro de verdade e rail sem estourar */
+body.arena-board .board{grid-template-rows:minmax(0,1fr)}
+body.arena-board .rail{min-width:0;overflow:hidden}
+body.arena-board .strip{display:grid;grid-template-columns:1fr auto auto 1fr;align-items:center}
+body.arena-board .strip .avatar{grid-column:2}
+body.arena-board .strip>div:nth-child(2){grid-column:3;text-align:left}
+body.arena-board .strip .life{position:absolute;left:calc(50% + 150px)}
+body.arena-board .bottom{position:relative;min-height:178px}
+body.arena-board .hand{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(680px,58%)}
+.arena-hero{bottom:168px}
+.arena-hero .powers button{background:rgba(10,16,18,.92)}
+@media(max-width:820px){
+ body.arena-board .board{grid-template-columns:minmax(0,1fr) 96px}
+ body.arena-board .rail{padding:8px 6px}
+ .arena-fases,.arena-fases .steps{width:100%}
+ body.arena-board .cta .main{font-size:12px;padding:10px 4px;white-space:normal}
+ body.arena-board .bottom{min-height:132px;grid-template-columns:auto minmax(0,1fr)}
+ body.arena-board .hand{width:72%;left:56%}
+ .arena-hero{bottom:126px}
+ body.arena-board .strip .life{left:auto;right:4px}
+ body.arena-board .foe-fontes{display:none}
+ body.arena-board .opp-hand{right:52px}
+}
+.arena-hero .powers{display:contents}
+.arena-hero #btn-hab{order:1}.arena-hero .legend{order:2}.arena-hero #btn-tese{order:3}
+.arena-hero .my-life{order:4}
+@media(max-width:820px){
+ .arena-hero{bottom:118px;width:100%;justify-content:center}
+ .arena-hero .powers button{width:82px;max-width:82px;min-height:58px}
+ body.arena-board .unit img.card{height:122px;width:auto}
+ body.arena-board .zone{gap:6px;justify-content:flex-start;overflow-x:auto;padding-left:8px;padding-right:8px}
+ body.arena-board .hand img{height:118px}
+}
+.arena-fases{flex:none}
+.arena-hero .legend,.arena-hero .my-life{display:block!important}
+@media(max-width:820px){.arena-hero .legend{flex:none}}
+
+/* ===== integração Arena: overlays não dominam, rail/mão/inspetor cabem ===== */
+body.arena-board .board{grid-template-columns:minmax(0,1fr) 176px!important}
+body.arena-board .rail{margin:0!important;border-radius:0;min-width:0;overflow:hidden}
+body.arena-board .cta{width:100%;min-width:0}
+body.arena-board #btn-main{width:100%;white-space:normal;overflow-wrap:anywhere;line-height:1.15}
+body.arena-board .arena-hero{bottom:150px;z-index:65}
+body.arena-board .arena-hero .powers button{position:relative;z-index:66}
+body.arena-board .hand{z-index:30}
+body.arena-board .hand img{height:min(15dvh,132px)}
+body.arena-board .hand .hcard:hover,body.arena-board .hand .hcard.sel{transform:translateY(-38px) scale(1.18)}
+/* inspetor Arena à esquerda, sem roubar rail/CTA/fases */
+body.arena-board:has(.inspector.open) .board{grid-template-columns:minmax(0,1fr) 176px!important;padding-bottom:0}
+body.arena-board:has(.inspector.open) .rail{grid-column:2!important}
+body.arena-board .inspector,body.arena-board .inspector.preview{left:10px;right:auto;top:76px;bottom:auto;width:248px;max-height:calc(100dvh - 96px);overflow-y:auto;z-index:94}
+body.arena-board .inspector img{max-height:34dvh}
+/* notificações compactas e legíveis, histórico só sob demanda */
+#fx-velocidade{top:70px!important;left:10px!important;font-size:12px!important;padding:3px 5px!important}
+#fx-stack{top:112px!important;left:10px!important;width:min(300px,42vw)!important;gap:5px!important}
+#fx-stack .fx-chip.fx-atual{padding:7px 9px 9px 7px!important;grid-template-columns:34px minmax(0,1fr) auto!important}
+#fx-stack .fx-chip img,#fx-stack .fx-chip .fx-ico{width:34px!important;height:48px!important;font-size:22px!important}
+#fx-stack .fx-chip.fx-atual b{font-size:14px!important}
+#fx-stack .fx-chip.fx-atual small{font-size:13.5px!important;line-height:1.35!important;-webkit-line-clamp:4!important}
+#fx-stack .fx-historico .fx-recente{display:none!important}
+#fx-stack .fx-historico.aberto .fx-recente{display:grid!important}
+#fx-stack .fx-pause-hint{display:none!important}
+.fx-major img{width:min(150px,34vw,26dvh)!important}
+.fx-major .fx-major-title{font-size:clamp(17px,2.6vw,26px)!important}
+.fx-major small{font-size:14px!important;max-width:min(480px,92vw)!important}
+#vg-turno .faixa{padding:10px 8px!important}
+#vg-turno img{width:48px!important;height:48px!important}
+#vg-turno .quem b{font-size:clamp(26px,4vw,42px)!important}
+#vg-turno .quem span{font-size:12.5px!important}
+#vg-turno.mostra .faixa{animation-duration:1.5s!important}
+.overlay{z-index:300!important}
+.overlay .box{max-width:min(520px,94vw)}
+.overlay .box h1{font-size:clamp(34px,6vw,54px);text-align:center}
+@media(max-width:820px){
+ body.arena-board .board{grid-template-columns:minmax(0,1fr) 88px!important;grid-template-rows:minmax(0,1fr)!important}
+ body.arena-board:has(.inspector.open) .board{grid-template-columns:minmax(0,1fr) 88px!important}
+ body.arena-board:has(.inspector.open) .rail{grid-column:2!important}
+ body.arena-board .rail{padding:6px 5px!important;gap:6px!important}
+ .arena-fases-titulo{display:none}
+ .arena-fases .steps{gap:4px}
+ .arena-fases .steps span{font-size:8.5px!important;padding:5px 1px!important;overflow-wrap:anywhere}
+ body.arena-board .arena-hud{padding:5px 4px!important}
+ body.arena-board .arena-hud .ah-prio{font-size:9px!important;letter-spacing:.02em}
+ body.arena-board .arena-hud .ah-fases{grid-template-columns:1fr 1fr}
+ body.arena-board #btn-main{font-size:11px!important;padding:10px 3px!important;min-height:52px}
+ body.arena-board #btn-restart{font-size:10px;padding:7px 2px}
+ body.arena-board .strip{padding:2px 58px 2px 4px!important}
+ body.arena-board .strip .name{max-width:112px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ body.arena-board .opp-hand{display:none}
+ body.arena-board .zone.mine{padding-bottom:86px!important}
+ body.arena-board .arena-hero{bottom:112px;width:calc(100% - 88px);left:0;transform:none;justify-content:center}
+ .arena-hero .legend{width:54px}.arena-hero .legend img.art{width:54px;height:54px}
+ .arena-hero .powers button{width:72px;max-width:72px;min-height:52px;font-size:10px}
+ body.arena-board .bottom{min-height:112px!important}
+ body.arena-board .hand{width:78%!important;left:58%!important;padding-top:18px!important}
+ body.arena-board .hand img{height:104px!important}
+ #fx-velocidade{top:56px!important;left:6px!important;max-width:calc(100vw - 100px)!important}
+ #fx-stack{top:96px!important;left:6px!important;width:min(252px,68vw)!important}
+ #fx-stack .fx-chip.fx-atual b{font-size:13px!important}
+ #fx-stack .fx-chip.fx-atual small{font-size:13px!important;-webkit-line-clamp:4!important}
+ body.arena-board .inspector,body.arena-board .inspector.preview{left:6px;top:96px;width:min(238px,68vw);max-height:58dvh}
+ body.arena-board .inspector img{width:82px;height:115px}
+ #vg-turno .faixa{padding:8px 4px!important}
+ #vg-turno img{width:40px!important;height:40px!important}
+ #vg-turno .quem{margin-left:8px}
+ #vg-turno .quem b{font-size:27px!important}
+}
+body.arena-board .rail{display:flex!important;flex-direction:column!important}
+body.arena-board .arena-hero{bottom:172px}
+body.arena-board .hand img{height:min(14dvh,124px)}
+@media(max-width:820px){
+ body.arena-board .rail{flex-direction:column!important;align-items:stretch!important}
+ body.arena-board .arena-fases,body.arena-board .cta,body.arena-board .arena-hud{width:100%!important;max-width:100%!important;min-width:0!important}
+ body.arena-board .arena-hero{bottom:126px}
+ .arena-hero .legend .plate{font-size:10px;padding:1px 6px;bottom:-10px}
+ .arena-hero .my-life{bottom:-28px}
+ #acervo-som{right:4px!important;bottom:122px!important;transform:scale(.82);transform-origin:bottom right}
+}
+@media(max-width:820px){
+ body.arena-board .cta{display:flex!important;flex-direction:column!important;align-items:stretch!important}
+ body.arena-board .cta>*{width:100%!important;min-width:0!important}
+ body.arena-board #btn-restart{display:block}
+}
+@media(max-width:820px){#acervo-som{bottom:246px!important}.arena-hero .legend .plate{max-width:96px;overflow:hidden;text-overflow:ellipsis}}
+body.arena-board .inspector,body.arena-board .inspector.preview{top:112px}
+.arena-hero .my-life{left:calc(50% + 62px);bottom:-20px;transform:none;z-index:67}
+@media(max-width:820px){
+ #acervo-som{left:4px!important;right:auto!important;bottom:252px!important;transform-origin:bottom left}
+ .arena-hero .legend .plate{left:58%}
+ .arena-hero .my-life{left:calc(50% + 42px);bottom:-24px}
+ body.arena-board .inspector,body.arena-board .inspector.preview{top:132px}
+}

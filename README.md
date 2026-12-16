@@ -17,15 +17,15 @@ estilo Pokémon e saiu a vitória por 6 Marcos.
   não bloqueia e não pode ser alvo: ele define os **2 Tempos Históricos**
   (as "cores") do teu deck e te dá uma **habilidade** e uma **Tese**
   ativadas pagando Fontes.
-- Cada jogador começa com **20 de Memória** (a vida; exceções de
-  balanceamento: Bento 18, Ravi 21). **Vence por
+- Cada jogador começa com **20 de Memória** (a vida), sem exceção por
+  historiador. O balanceamento fica nas cartas, nos custos de
+  habilidade/Tese e no tamanho do deck de Fontes. **Vence por
   nocaute**: zerar a Memória do oponente com dano de combate não
   bloqueado e efeitos. Ficar sem cartas pra comprar também perde.
 - Deck principal de **40 cartas singleton** (1 cópia de cada), com
   **1 Mito transformável** por deck.
-- **Fontes** são o recurso, estilo Riftbound: deck separado de 12
-  (Cora 8; Mira, Helena e Caio 14, por balanceamento),
-  canaliza **2 por turno**.
+- **Fontes** são o recurso, estilo Riftbound: deck separado (o tamanho
+  varia por historiador, por balanceamento), canaliza **2 por turno**.
 
 Não tem fraqueza entre Tempos. O que separa cada Tempo é o que as cartas
 dele fazem.
@@ -55,11 +55,10 @@ Tu jogas de Mira Talha contra a Valentina pilotada pela IA.
 O historiador **nunca entra em campo**. Ele fica no Gabinete a partida
 inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 
-- **Habilidade** — custa **1 Energia** na maioria (Inês e Cora 0;
-  Zara e Bento 2; Ravi 3 e descarta 1), **1× por turno**.
-- **Tese** — custa Energia + 1◆ de Evidência de cada um dos 2 Tempos
-  (Cora e Tomás 1; Inês 2; Ravi, Zara e Valentina 3; Helena 4; Mira,
-  Bento e Caio 5), **1× por turno**. A Tese **não** é mais
+- **Habilidade** — custa Energia (o valor varia por historiador, por
+  balanceamento, e aparece na tela de escolha e no botão), **1× por turno**.
+- **Tese** — custa Energia (também varia por historiador) + 1◆ de
+  Evidência de cada um dos 2 Tempos, **1× por turno**. A Tese **não** é mais
   1× por partida: é a
   habilidade-assinatura cara do historiador, repetível todo turno se tu
   tiveres Fontes pra pagar.
@@ -68,8 +67,8 @@ inteira, definindo os 2 Tempos do deck, e é ativado pagando Fontes:
 
 ### Fontes: canalizar, virar, reciclar
 
-- Deck separado de **12 Fontes** (6 de cada Tempo; Cora 8, Mira/
-  Helena/Caio 14).
+- Deck separado de Fontes, metade de cada Tempo; o total varia por
+  historiador como alavanca de balanceamento.
 - No início do teu turno, **canaliza 2 Fontes** desviradas. Sem terrenos
   no deck principal: sem mana screw, sem flood.
 - **Virar** uma Fonte = **1 Energia** (genérica, paga qualquer custo).
@@ -189,20 +188,20 @@ A face **Mito é full art**.
 
 ## Os 10 historiadores
 
-Todos ficam no Gabinete, fora de campo. Custos padrão: habilidade
-1 Energia, Tese 3 Energia + 1◆ de cada Tempo, **cada uma 1× por
-turno**; exceções individuais de balanceamento nas Regras acima.
+Todos ficam no Gabinete, fora de campo e começam com **20 de
+Memória**. Os custos de habilidade e Tese variam por historiador por
+balanceamento e aparecem na tela de escolha; **cada uma é 1× por turno**.
 
 | Historiador | Tempos | Habilidade | Tese |
 |---|---|---|---|
 | **Mira Talha**, a Cronista da Pedra | Pré-História + Antiguidade | **Escavação** — olhe o topo do grimório; tu podes colocá-la na tua mão e descartar outra carta. | **Primeira Inscrição** — devolva um Personagem do teu Arquivo pro campo. |
 | **Bento Fagulha**, o Guardião da Fogueira | Pré-História + Idade Média | **Fogueira Acesa** — um Personagem teu ganha escudo que previne os próximos 3 de dano; cada outro previne 1. | **A Noite Longa** — neste turno teus Personagens não podem ser destruídos. Compre 1 e canalize 1 Fonte. |
-| **Cora Ventania**, a Cartógrafa das Origens | Pré-História + Idade Moderna | **Rota Antiga** — desvire um Personagem teu com Poder 3 ou menos. | **Terra à Vista** — busque um Personagem com custo total 4 ou menos no grimório e ponha-o na tua mão. |
+| **Cora Ventania**, a Cartógrafa das Origens | Pré-História + Idade Moderna | **Rota Antiga** — desvire um Personagem teu. | **Terra à Vista** — busque um Personagem com custo total 6 ou menos no grimório, ponha-o na tua mão e canalize 1 Fonte. |
 | **Ravi Cinzas**, o Arqueólogo do Amanhã | Pré-História + Idade Contemporânea | **Camada por Camada** — descarte 1 carta: compre 2. | **Extinção Reversa** — devolva até 2 Personagens do teu Arquivo pro campo, virados, com 1 de dano cada. |
 | **Helena Muralha**, a Arquiteta dos Reinos | Antiguidade + Idade Média | **Fundação** — tua próxima Relíquia ou Instituição neste turno custa 2 a menos. | **Cidade Eterna** — teus Personagens ganham +0/+3 até o fim do turno e escudo que previne os próximos 2 de dano de cada um. |
 | **Tomás Horizonte**, o Navegador de Bibliotecas | Antiguidade + Idade Moderna | **Catálogo** — olhe as 2 cartas do topo do grimório e devolva na ordem que quiser. | **A Biblioteca Perdida** — compre 3 cartas e descarte 1. |
 | **Zara Coluna**, a Voz das Ruínas | Antiguidade + Idade Contemporânea | **Discurso** — Personagem teu ganha +1/+0 até o fim do turno. | **Monumento Vivo** — desvire teus atacantes: há uma fase de combate adicional. |
-| **Inês Travessia**, a Cronista das Caravelas | Idade Média + Idade Moderna | **Diário de Bordo** — teu próximo Documento (Intervenção/Episódio) neste turno custa 2 a menos. | **Novo Mundo** — canalize 2 Fontes extras, desviradas, e compre 1 carta. |
+| **Inês Travessia**, a Cronista das Caravelas | Idade Média + Idade Moderna | **Diário de Bordo** — teu próximo Documento (Intervenção/Episódio) neste turno custa 3 a menos. | **Novo Mundo** — canalize 2 Fontes extras, desviradas, e compre 1 carta. |
 | **Caio Vitral**, o Restaurador de Catedrais | Idade Média + Idade Contemporânea | **Restauração** — um Personagem teu ganha marcador +0/+1 e escudo que previne os próximos 2 de dano. | **Luz Refeita** — compre 1, teus Personagens ganham +0/+2 até o fim do turno e escudo que previne os próximos 2 de dano de cada um, e desvire um Personagem teu. |
 | **Valentina Maré-Alta**, a Senhora das Marés Longas | Idade Moderna + Idade Contemporânea | **Maré Longa** — desvire 2 Fontes tuas. | **Um Século em um Dia** — compre 3 cartas e canalize 2 Fontes extras, desviradas. |
 

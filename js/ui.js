@@ -59,8 +59,9 @@ function pintarEscolha() {
   const h = HIST[escolhaHist];
   $("#hist-detail").innerHTML = `<h2>${h.nome}, ${h.epiteto}</h2>
    <div class="tempo-chips" style="justify-content:flex-start">${chipsTempos(h.tempos)}</div>
-   <p>${h.resumo}</p><p><b>✦ Habilidade · 1 Energia · 1×/turno</b><br>${h.habilidade}</p>
-   <p><b>🔴 Tese · 3 Energia + 1 Evidência de cada Tempo · 1×/turno</b><br>${h.tese}</p>`;
+   <p>${h.resumo}</p><p><b>♥ Memória inicial · ${h.vidaInicial}</b> (todos os historiadores começam com 20)</p>
+   <p><b>✦ Habilidade · ${h.custoHabEnergia} Energia · 1×/turno</b><br>${h.habilidade}</p>
+   <p><b>🔴 Tese · ${h.custoTeseEnergia} Energia + 1 Evidência de cada Tempo · 1×/turno</b><br>${h.tese}</p>`;
   $("#myth-options").innerHTML = mitosDoHist(escolhaHist).map(([id,m]) => `
    <button class="myth-card${id===escolhaMito?" sel":""}" data-mito="${id}" aria-pressed="${id===escolhaMito}">
     ${AcervoSimbolos.chip(m.tempo)}
@@ -213,7 +214,7 @@ function overlayFim() {
   const G = jogo.estado, ov = $("#overlay");
   $("#overlay-box").classList.remove("mull-box");
   $("#inspector").classList.remove("open");
-  $("#overlay-box").innerHTML = `<h1>${G.fim.vencedor === "voce" ? "🏆 NOCAUTE!" : "💀 Nocaute"}</h1>
+  $("#overlay-box").innerHTML = `<h1>${G.fim.vencedor === "voce" ? "🏆 VITÓRIA!" : "💀 DERROTA"}</h1>
    <p>${G.fim.vencedor === "voce" ? `A Memória de ${HIST[G.jogadores.ia.historiador].nome} zerou. A história ficou de pé do teu lado.`
      : `Tua Memória zerou. ${HIST[G.jogadores.ia.historiador].nome} reescreveu o recorte.`}</p>
    <div class="row"><button class="main" id="ov-again">↺ Jogar de novo</button></div>`;
@@ -438,7 +439,7 @@ function pintarCombate() {
     `👁 <b>${G.escolhaPendente.titulo}</b>: escolhe no painel pra continuar.`;
   else if (G.pendente) prompt.innerHTML =
     `◎ <b>${G.pendente.nome}</b>: clica num alvo aceso em ciano — ou cancela o efeito. <small>${G.pendente.texto || ""}</small>`;
-  else if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>NOCAUTE!</b>" : "💀 Nocaute.";
+  else if (G.fim) prompt.innerHTML = G.fim.vencedor === "voce" ? "🏆 <b>VITÓRIA!</b>" : "💀 <b>DERROTA</b>";
   else if (modo === "inicio") prompt.textContent = "Mulligan de Londres: mão de 4, escolhe o que vai pro fundo ao manter. Draw de 1 em todo turno.";
   else if (modo === "atacar") prompt.innerHTML = selAtk.size
     ? `⚔ <b>${selAtk.size} atacante(s)</b> mirando a Memória da oponente. Clique de novo pra tirar, ou confirme.`
@@ -714,17 +715,18 @@ async function pausaIA() {
   /* acompanha a velocidade de avisos escolhida (lento/normal/rápido) */
   const vel = window.AcervoEfeitos && window.AcervoEfeitos.velocidadeNotificacoes;
   const minimo = reduced ? 450 : humano ? 900
-    : vel === "rapido" ? 550 : vel === "normal" ? 850 : 1100;
+    : vel === "rapido" ? 260 : vel === "normal" ? 470 : 680;
   /* teto absoluto: fila de avisos atrasada nunca segura a partida */
   const tipoAtual = window.AcervoEfeitos && window.AcervoEfeitos.atual &&
     window.AcervoEfeitos.atual.tipo;
   const trivial = ["jogar","entrar","virar-fonte","reciclar-fonte",
     "canalizar","comprar","desvirar-fontes","atacar","bloquear"].includes(tipoAtual);
-  const teto = reduced ? 1400 : trivial ? 1250
-    : vel === "rapido" ? 2400 : vel === "normal" ? 3800 : 5600;
+  const teto = reduced ? 1000 : trivial ? 950
+    : vel === "rapido" ? 850 : vel === "normal" ? 1650 : 2600;
   while (performance.now() - inicio < teto) {
     const fx = window.AcervoEfeitos;
-    const pendentes = fx ? fx.fila + (fx.rodando ? 1 : 0) : 0;
+    const pendentes = (fx ? fx.fila + (fx.rodando ? 1 : 0) : 0) +
+      (window.AcervoArena ? AcervoArena.fila : 0);
     if (performance.now() - inicio >= minimo &&
         (humano || !fx || fx.pausado || pendentes <= 1)) break;
     await esperaReal(90);

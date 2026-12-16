@@ -245,14 +245,14 @@ function leituraMs(e) {
   const m = META[e.t] || { titulo:e.t };
   const chars = (m.titulo + " " + detalhe(e)).length;
   if (TRIVIAIS.has(e.t)) /* resumo curto: não rouba a vez do trigger */
-    return Math.round(clamp(900 + chars * 16, 950, 1750) * fatorLeitura());
+    return Math.round(clamp(700 + chars * 12, 750, 1250) * fatorLeitura());
   const CURTOS = new Set(["buff","marcador","proteger","prevenido",
     "cura-jogador","dano-jogador","descartar","virar-criatura","desvirar"]);
   if (CURTOS.has(e.t))
-    return Math.round(clamp(1250 + chars * 22, 1450, 2400) * fatorLeitura());
-  const piso = IMPORTANTES.has(e.t) ? 3200 : 2400;
-  return Math.round(clamp(Math.max(piso, 1350 + chars * 38), piso,
-    IMPORTANTES.has(e.t) ? 5200 : 4200) * fatorLeitura());
+    return Math.round(clamp(1050 + chars * 18, 1150, 1900) * fatorLeitura());
+  const piso = IMPORTANTES.has(e.t) ? 2600 : 2000;
+  return Math.round(clamp(Math.max(piso, 1150 + chars * 32), piso,
+    IMPORTANTES.has(e.t) ? 4300 : 3400) * fatorLeitura());
 }
 async function processar() {
   if (rodando) return;
@@ -350,7 +350,7 @@ function pintarStack(eAtual) {
     (e ? chipHTML(e, "fx-atual", e.leitura || leituraMs(e)) : "") +
     (e ? `<div class="fx-pause-hint">${pausado ? "⏸ Pausado pra ler — mouse fora / toque retoma" : "Passe o mouse ou toque pra pausar e ler"}</div>` : "") +
     (fila.length ? `<div class="fx-queue-more">+${fila.length} aviso(s) na fila — um por vez, sem pressa</div>` : "") +
-    (historico.length ? `<div class="fx-historico">
+    (historico.length ? `<div class="fx-historico${historicoAberto ? " aberto" : ""}">
        <button type="button" class="fx-historico-btn" aria-expanded="${historicoAberto}">
          🕘 Recentes (${historico.length}) ${historicoAberto ? "▾" : "▸"}</button>
        ${recentes.map(h => chipHTML(h, "fx-recente", 0)).join("")}

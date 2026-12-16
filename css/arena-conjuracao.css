@@ -1,0 +1,41 @@
+/* § ACERVO — conjuração/combate estilo Arena: carta grande no centro,
+   glow da cor do Tempo, partículas e voo até o campo. Camada visual,
+   pointer-events:none: nunca bloqueia clique nem escolha de alvo. */
+#arena-layer{position:fixed;inset:0;z-index:86;pointer-events:none;overflow:hidden;
+  font-family:Georgia,'Times New Roman',serif}
+.arena-dim{position:absolute;inset:0;background:radial-gradient(ellipse 62% 54% at 50% 46%,
+  transparent 30%,rgba(2,6,8,.52) 78%,rgba(2,6,8,.78));opacity:0;will-change:opacity}
+.arena-cast{position:fixed;left:0;top:0;will-change:transform,opacity;transform-origin:center;
+  filter:drop-shadow(0 34px 54px rgba(0,0,0,.82))}
+.arena-cast img{display:block;width:100%;height:100%;object-fit:cover;border-radius:4.5%/3.2%;
+  border:3px solid color-mix(in srgb,var(--arena-cor,#e8c877) 78%,white);
+  box-shadow:0 0 0 2px rgba(0,0,0,.65),0 0 42px var(--arena-cor,#e8c877),
+    0 0 110px color-mix(in srgb,var(--arena-cor,#e8c877) 55%,transparent)}
+.arena-halo{position:fixed;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  background:radial-gradient(circle,color-mix(in srgb,var(--arena-cor,#e8c877) 46%,transparent) 0,
+    color-mix(in srgb,var(--arena-cor,#e8c877) 18%,transparent) 42%,transparent 70%)}
+.arena-ring{position:fixed;border-radius:50%;pointer-events:none;will-change:transform,opacity;
+  border:4px solid var(--arena-cor,#e8c877);
+  box-shadow:0 0 26px var(--arena-cor,#e8c877),inset 0 0 22px var(--arena-cor,#e8c877)}
+.arena-particle{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;
+  background:var(--arena-cor,#ffe9b0);box-shadow:0 0 12px var(--arena-cor,#ffe9b0);
+  will-change:transform,opacity}
+.arena-spark{position:fixed;width:4px;height:22px;border-radius:999px;pointer-events:none;
+  background:linear-gradient(180deg,#fff,var(--arena-cor,#ff6b5e),transparent);
+  box-shadow:0 0 12px var(--arena-cor,#ff6b5e);will-change:transform,opacity;transform-origin:center}
+.arena-banner{position:fixed;left:50%;transform:translateX(-50%);z-index:87;pointer-events:none;
+  padding:7px 20px;border-radius:999px;white-space:nowrap;max-width:calc(100vw - 24px);
+  overflow:hidden;text-overflow:ellipsis;font-weight:bold;letter-spacing:.05em;
+  font-size:clamp(16px,2.6vw,25px);color:#fff7dc;background:rgba(6,12,13,.92);
+  border:2px solid var(--arena-cor,#e8c877);text-shadow:0 3px 10px #000;
+  box-shadow:0 14px 34px rgba(0,0,0,.65),0 0 30px color-mix(in srgb,var(--arena-cor,#e8c877) 45%,transparent);
+  will-change:transform,opacity}
+.arena-impact-flash{position:absolute;inset:0;opacity:0;will-change:opacity;
+  background:radial-gradient(ellipse 58% 48% at 50% 48%,transparent 46%,
+    color-mix(in srgb,var(--arena-cor,#ff6b5e) 34%,transparent) 100%)}
+@media(max-width:640px){
+  .arena-banner{font-size:16px;padding:6px 14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .arena-dim,.arena-impact-flash{display:none}
+}

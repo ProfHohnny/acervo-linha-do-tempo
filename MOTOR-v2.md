@@ -10,8 +10,10 @@ a partir da fonte canônica; `../cartas-v2.csv` é a mesma lista), `js/motor.js`
   Habilidade: 1 Energia, **1x por turno**. Tese: 3 Energia + 1◆ de cada
   Tempo, **1x por turno** (não é mais 1x por partida). Ambos usáveis na
   fase principal e na janela de resposta.
-- **Vitória por nocaute**: vida **20**; dano não bloqueado baixa a vida.
-  Deck-out também perde. Sem Marco.
+- **Vitória por nocaute**: **todos os historiadores começam com 20 de
+  Memória**, sem exceção. Balanceamento não usa mais vida inicial:
+  fica em cartas, custos de habilidade/Tese e total de Fontes.
+  Dano não bloqueado baixa a Memória. Deck-out também perde. Sem Marco.
 - **Deck 40 singleton** (1 cópia), **1 Mito transformável por deck**:
   1 linha por Tempo (Luzia, Alexandre, Joana, Leonardo, Voz das Ruas),
   obrigatoriamente de um Tempo do historiador; `montarDeck(chave, mitoId)`
